@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
   if (!util.methodGuard(req, res, ['GET'])) return;
   try {
     var key = supa.anonKey();
-    var chapter = (req.query && req.query.chapter) === 'ch4' ? 'ch4' : 'ch3';
+    var chapter = util.normalizeChapter(req.query && req.query.chapter);
     var results = await Promise.all([
       supa.rest('submissions', { key: key, query: '?select=density,text_lang&chapter=eq.' + chapter + '&limit=1000' }),
       supa.rest('votes', { key: key, query: '?select=hypothesis,choice&chapter=eq.' + chapter + '&limit=1000' }),

@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
   if (!util.methodGuard(req, res, ['GET', 'POST'])) return;
   try {
     if (req.method === 'GET') {
-      var chapter = (req.query && req.query.chapter) === 'ch4' ? 'ch4' : 'ch3';
+      var chapter = util.normalizeChapter(req.query && req.query.chapter);
       var rows = await supa.rest('submissions', {
         key: supa.anonKey(),
         query: '?select=*&chapter=eq.' + chapter + '&order=created_at.desc&limit=200'
@@ -24,7 +24,7 @@ module.exports = async function handler(req, res) {
 
     var b = util.readJson(req);
     var row = {
-      chapter: b.chapter === 'ch4' ? 'ch4' : 'ch3',
+      chapter: util.normalizeChapter(b.chapter),
       nickname: String(b.nickname || '匿名').slice(0, 20),
       text_lang: b.text_lang === 'zh' ? 'zh' : 'en',
       word_count: Math.max(0, Math.floor(Number(b.word_count) || 0)),

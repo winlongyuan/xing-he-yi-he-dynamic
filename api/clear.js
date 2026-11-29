@@ -25,7 +25,7 @@ module.exports = async function handler(req, res) {
       return util.send(res, 403, { ok: false, error: 'PIN 不正确' });
     }
     var key = supa.serviceKey();
-    var chapter = b.chapter === 'ch4' ? 'ch4' : 'ch3';
+    var chapter = util.normalizeChapter(b.chapter);
     var tables = ['submissions', 'votes', 'quiz_results'];
     for (var i = 0; i < tables.length; i++) {
       // PostgREST 的 DELETE 必须带过滤条件；只清该章节（chapter=eq.<值>），不碰另一章
