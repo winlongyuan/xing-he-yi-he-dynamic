@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Unit 3 翻译点读 · The Surprising Purpose of Travel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --paper:#f6f1e5; --paper2:#efe7d3; --card:#fffdf6; --ink:#22303c; --ink-soft:#5a6a76;
+  --sea:#14486e; --sea-deep:#0d3350; --red:#b03a26; --red-soft:#f6ddd3; --gold:#b98a1d;
+  --line:#ddd2b8; --sent-line:#c7a870; --hl:#ffe9a8; --hl-border:#e3b93c; --chip:#eef3f6; --shadow:0 10px 30px rgba(20,50,80,.14);
+  --radius:14px; --good:#1e7a4c;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0d1a24; --paper2:#12242f; --card:#162a38; --ink:#e8e2d2; --ink-soft:#a7b6bf;
+    --sea:#7db8dd; --sea-deep:#a9d2ec; --red:#e88a72; --red-soft:#3d2620; --gold:#d9ae4a;
+    --line:#2c4656; --sent-line:#7d6530; --hl:#5c4d16; --hl-border:#a8871f; --chip:#1d3547; --shadow:0 10px 30px rgba(0,0,0,.45);
+    --good:#7bc47f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased}
+button,select{font-family:inherit}
+button,[role="button"],select,summary{min-height:2.25rem}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 90px}
+
+/* ---------- 标题 ---------- */
+.title-block{padding:26px 4px 6px}
+.unit-tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--red);
+  border:1.5px solid var(--red);border-radius:99px;padding:3px 12px;margin-bottom:12px}
+h1{font-family:"Source Serif 4","Noto Serif SC",serif;font-size:clamp(28px,4.6vw,44px);line-height:1.18;margin:0 0 8px;color:var(--sea-deep)}
+.title-zh{font-family:"Noto Serif SC",serif;font-size:clamp(17px,2.4vw,22px);color:var(--ink-soft);margin:0 0 14px}
+.stat-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.stat-chips span{background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;color:var(--ink-soft)}
+.stat-chips b{color:var(--sea);font-family:"Source Serif 4",serif}
+.flow-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 2px}
+.flow-nav a{display:inline-flex;align-items:center;background:var(--card);border:1.5px solid var(--sea);
+  color:var(--sea-deep);border-radius:99px;padding:7px 16px;font-size:14.5px;font-weight:700;text-decoration:none;min-height:2.5rem}
+.flow-nav a:hover{background:var(--red-soft)}
+.flow-arrow{color:var(--ink-soft);font-weight:700}
+
+/* ---------- 工具栏 ---------- */
+.toolbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--paper) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:14px -18px 0;padding:10px 18px}
+.toolbar-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 16px;font-size:15px;font-weight:700;color:var(--ink-soft);cursor:pointer;min-height:2.5rem}
+.seg button[aria-pressed="true"]{background:var(--sea);color:#fff}
+@media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{color:#0d1a24}}
+.tbtn{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-height:2.5rem}
+.tbtn:hover{border-color:var(--sea)}
+.tbtn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.tbtn.primary:hover{filter:brightness(1.08)}
+.tbtn.primary.is-playing{background:var(--sea);border-color:var(--sea)}
+.tbtn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;font-size:14px;min-height:2.5rem}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;padding:6px 4px;min-height:2.5rem}
+.switch input{width:20px;height:20px;accent-color:var(--sea)}
+.progress-line{flex-basis:100%;display:none;align-items:center;gap:10px;font-size:13px;color:var(--ink-soft)}
+.progress-line.on{display:flex}
+.progress-track{flex:1;height:6px;background:var(--paper2);border-radius:99px;overflow:hidden}
+.progress-bar{height:100%;width:0;background:var(--red);border-radius:99px;transition:width .3s}
+
+.howto{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 4px;font-size:14px;color:var(--ink-soft)}
+.howto b{color:var(--sea)}
+.mode-hint{font-size:14px;color:var(--red);font-weight:600;margin:6px 0 0;min-height:1.4em}
+.play-note{display:none;font-size:14px;color:var(--red);font-weight:600;margin:4px 0 0}
+
+/* ---------- 布局 ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:start;margin-top:8px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+
+/* ---------- 课文 ---------- */
+.para{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px 16px;margin:0 0 18px;box-shadow:0 2px 10px rgba(20,50,80,.05)}
+.para-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.para-no{font-family:"Source Serif 4",serif;font-weight:700;color:#fff;background:var(--sea);border-radius:8px;
+  min-width:2rem;height:2rem;display:inline-flex;align-items:center;justify-content:center;font-size:15px;padding:0 6px}
+@media (prefers-color-scheme: dark){.para-no{color:#0d1a24}}
+.para-gist{font-family:"Noto Serif SC",serif;font-weight:700;font-size:16px;color:var(--sea-deep)}
+.para-play{margin-left:auto;border:1px solid var(--line);background:var(--paper);color:var(--sea);
+  border-radius:99px;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;min-height:2rem}
+.para-play:hover{background:var(--red-soft)}
+.para p{font-family:"Source Serif 4",Georgia,serif;font-size:19.5px;line-height:1.95;margin:0;color:var(--ink)}
+.sent{border-radius:6px;padding:3px 2px;transition:background .15s;border-bottom:2px dotted var(--sent-line)}
+.sent,.w,.tbtn,.para-play,.seg button,.vocab-chips button,.gloss button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body[data-mode="read"] .sent{cursor:pointer}
+body[data-mode="read"] .sent:hover{background:var(--red-soft)}
+.sent.playing{background:var(--hl);box-shadow:0 0 0 1.5px var(--hl-border)}
+.sent.done{border-bottom:2px dotted var(--gold)}
+.sent.located{background:var(--hl);box-shadow:0 0 0 2px var(--gold)}
+.w.found{background:#ffd94d;color:#231a00;font-weight:700;border-radius:4px;
+  box-shadow:0 0 0 2px #b8860b;animation:foundPulse 1s ease-in-out 3}
+@keyframes foundPulse{50%{box-shadow:0 0 0 7px rgba(255,180,0,.45)}}
+@media (prefers-reduced-motion: reduce){ .w.found{animation:none} }
+.w{border-radius:4px}
+body[data-mode="word"] .w{cursor:pointer}
+body[data-mode="word"] .w:hover{background:var(--hl);text-decoration:underline dotted var(--gold) 2px;text-underline-offset:3px}
+.w.key{font-weight:600;color:var(--sea-deep);border-bottom:2px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+body[data-mode="word"] .w.key:hover{background:var(--hl)}
+.tr-line{display:none;font-family:"Noto Sans SC",sans-serif;font-size:14.5px;line-height:1.7;color:var(--ink-soft);
+  background:var(--chip);border-radius:8px;padding:7px 12px;margin:6px 0 10px}
+article.show-tr .tr-line{display:block}
+.tr-line b{color:var(--red);font-weight:700;margin-right:6px}
+.tr-line.tr-one{display:block;background:var(--hl);color:var(--ink);border:1px solid var(--hl-border)}
+.tr-act{display:none;margin-left:8px;border:1px solid var(--hl-border);background:var(--card);color:var(--sea);
+  border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:1.8rem}
+.tr-line.tr-one .tr-act{display:inline-block}
+.tr-act:hover{background:var(--red-soft)}
+
+/* ---------- 学习卡（右侧面板） ---------- */
+aside{position:sticky;top:86px}
+@media (max-width:1020px){aside{position:static}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 14px}
+.card h2{font-family:"Noto Serif SC",serif;font-size:17px;margin:0 0 4px;color:var(--sea-deep)}
+.card .kind{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--red)}
+.card-en{font-family:"Source Serif 4",Georgia,serif;font-size:18.5px;line-height:1.6;margin:8px 0}
+.card-word{font-family:"Source Serif 4",serif;font-size:30px;font-weight:700;color:var(--sea-deep);margin:4px 0 0}
+.card-phon{font-size:15px;color:var(--ink-soft);margin:2px 0 6px}
+.card-zh{font-size:16px;line-height:1.75;background:var(--chip);border-radius:10px;padding:10px 12px;margin:10px 0}
+.card-zh:empty{display:none}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.vocab-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vocab-chips button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 12px;
+  font-size:13.5px;cursor:pointer;color:var(--sea-deep);font-family:"Source Serif 4",serif;font-weight:600;min-height:2rem}
+.vocab-chips button:hover{background:var(--hl)}
+.card-empty{color:var(--ink-soft);font-size:14.5px}
+.card-note{font-size:13px;color:var(--ink-soft);margin-top:8px}
+
+/* ---------- 选段浮动条 ---------- */
+#selbar{position:fixed;z-index:60;display:none;gap:6px;background:var(--sea-deep);border-radius:12px;padding:6px;box-shadow:var(--shadow)}
+@media (prefers-color-scheme: dark){#selbar{background:#e8e2d2}}
+#selbar button{border:0;border-radius:8px;background:transparent;color:#fff;font-size:14px;font-weight:700;padding:8px 12px;cursor:pointer;min-height:2.25rem}
+@media (prefers-color-scheme: dark){#selbar button{color:#0d1a24}}
+#selbar button:hover{background:rgba(255,255,255,.18)}
+@media (prefers-color-scheme: dark){#selbar button:hover{background:rgba(0,0,0,.12)}}
+
+/* ---------- 单词 ⇄ 课文 双向跳转的返回条 ---------- */
+#backbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
+  z-index:65;display:none;align-items:center;gap:4px;background:var(--sea-deep);border-radius:99px;
+  padding:5px 5px 5px 8px;box-shadow:var(--shadow);max-width:min(94vw,560px)}
+#backbar.on{display:flex}
+@media (prefers-color-scheme: dark){#backbar{background:#e8e2d2}}
+#backBtn{border:0;background:transparent;color:#fff;font-size:15px;font-weight:700;padding:9px 10px 9px 12px;
+  cursor:pointer;min-height:2.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-color-scheme: dark){#backBtn{color:#0d1a24}}
+#backBtn:hover{text-decoration:underline}
+#backClose{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:2rem;height:2rem;
+  min-height:2rem;cursor:pointer;font-size:13px;line-height:1;flex:none}
+@media (prefers-color-scheme: dark){#backClose{background:rgba(0,0,0,.12);color:#0d1a24}}
+
+/* ---------- 就近浮窗（点词 / 划线结果） ---------- */
+#popcard{position:fixed;z-index:70;display:none;width:min(430px,calc(100vw - 16px));max-height:54vh;overflow-y:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px 10px}
+.pop-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pop-head .kind{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--red);padding-top:6px}
+#popClose{border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);border-radius:50%;
+  width:2rem;height:2rem;min-height:2rem;cursor:pointer;font-size:13px;line-height:1;flex:none}
+#popClose:hover{background:var(--red-soft)}
+
+/* ---------- 板块 ---------- */
+section.block{margin-top:38px}
+section.block>h2{font-family:"Noto Serif SC",serif;font-size:24px;color:var(--sea-deep);margin:0 0 6px;
+  display:flex;align-items:center;gap:12px}
+section.block>h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.block-sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 16px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.num{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:center}
+.num b{display:block;font-family:"Source Serif 4",serif;font-size:29px;color:var(--red);line-height:1.1;white-space:nowrap}
+.num span{font-size:14px;color:var(--ink-soft)}
+.quiz-q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px}
+.quiz-q p{margin:0 0 10px;font-weight:600;font-size:15.5px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;
+  padding:10px 14px;font-size:15px;cursor:pointer;color:var(--ink)}
+.opts button:hover{border-color:var(--sea)}
+.opts button.right{background:#e2f2df;border-color:#5d9c52;color:#274d20}
+.opts button.wrong{background:#f9e3de;border-color:var(--red);color:#7c2415}
+@media (prefers-color-scheme: dark){
+  .opts button.right{background:#1e3a1e;border-color:#5d9c52;color:#bfe3b6}
+  .opts button.wrong{background:#42231d;color:#f0b8aa}
+}
+.opts button:disabled{cursor:default;opacity:.92}
+.quiz-q .fb{font-size:14px;margin-top:8px;display:none;color:var(--ink-soft)}
+.quiz-score{font-size:16px;font-weight:700;color:var(--sea);margin-top:6px;min-height:1.5em}
+section.block,#article{scroll-margin-top:96px}
+
+/* ---------- 文章脉络 ---------- */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.tl div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tl b{color:var(--sea-deep);font-family:"Noto Serif SC",serif;display:block;margin-bottom:3px;font-size:15.5px}
+.tl span{font-size:13.5px;color:var(--ink-soft)}
+
+/* ---------- 单词档案袋 ---------- */
+.bag-meta{font-size:14.5px;color:var(--ink-soft);margin:0 0 10px}
+.bag-meta b{color:var(--sea-deep)}
+.bag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+.bag-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px 11px;scroll-margin-top:110px}
+.bag-top{display:flex;align-items:flex-start;gap:8px}
+.bag-no{font-family:"Source Serif 4",serif;font-size:12.5px;font-weight:700;color:#fff;background:var(--sea);
+  border-radius:6px;min-width:1.6rem;height:1.6rem;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:3px}
+@media (prefers-color-scheme: dark){.bag-no{color:#0d1a24}}
+.bag-word{font-family:"Source Serif 4",serif;font-weight:700;font-size:20px;color:var(--sea-deep);line-height:1.25}
+.bag-say{margin-left:auto;flex:none;width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--line);
+  background:var(--paper);color:var(--red);font-size:16px;cursor:pointer}
+.bag-say:hover{background:var(--red-soft)}
+.bag-phon{font-size:13.5px;color:var(--ink-soft);margin:2px 0 0 40px}
+.bag-zh{font-size:15.5px;margin:6px 0 0 40px}
+.bag-fam{font-size:13px;color:var(--ink-soft);line-height:1.6;margin:6px 0 0 40px}
+.bag-loc{font-size:13.5px;margin:8px 0 0 40px;color:var(--ink-soft)}
+.loc-link{border:1px solid var(--sea);background:transparent;color:var(--sea);border-radius:99px;
+  padding:2px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:1.9rem}
+.loc-link:hover{background:var(--red-soft)}
+.bag-card.bag-found{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),var(--shadow);
+  animation:bagPulse 1s ease-in-out 3}
+@keyframes bagPulse{50%{box-shadow:0 0 0 7px rgba(255,180,0,.4)}}
+@media (prefers-reduced-motion: reduce){ .bag-card.bag-found{animation:none} }
+.mark-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:11px;border-top:1px dashed var(--line);padding-top:10px}
+.mark-label{font-size:12.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.06em}
+.mark-row button{border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);border-radius:99px;
+  padding:4px 11px;font-size:13px;font-weight:600;cursor:pointer;min-height:2rem}
+.mark-row button[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:#fff}
+@media (prefers-color-scheme: dark){.mark-row button[aria-pressed="true"]{color:#0d1a24}}
+.mark-row button[data-mark="0"][aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ---------- 统计与反思 ---------- */
+.reflect-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px}
+.reflect-box label{font-weight:700;color:var(--sea-deep);font-size:15px;display:block;margin-bottom:8px}
+textarea{width:100%;min-height:74px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:10px;font:inherit}
+textarea:focus{outline:none;border-color:var(--sea)}
+.copy-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.copy-msg{color:var(--good);font-size:14px;font-weight:600}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink-soft);font-size:13.5px}
+::selection{background:var(--hl)}
+</style>
+</head>
+<body data-mode="read">
+<div class="wrap">
+  <div class="title-block">
+    <span class="unit-tag">UNIT 3 · SECTION A</span>
+    <h1>The surprising purpose of travel</h1>
+    <p class="title-zh">旅行的意外目的——距离与差异，是创造力的秘密基石</p>
+    <div class="stat-chips">
+      <span><b>41</b> 个档案袋词条 · 先学词再读文</span>
+      <span><b>9</b> 段</span>
+      <span><b>53</b> 句全文点读</span>
+      <span><b>41+</b> 个重点词带发音</span>
+      <span>任意选段可 <b>划线翻译</b></span>
+      <span>配套 <b>脉络 + 小测</b></span>
+    </div>
+    <nav class="flow-nav" aria-label="本课流程">
+      <a href="#wordstudy">第一步 · 先学单词（档案袋）</a><span class="flow-arrow">→</span>
+      <a href="#reading">第二步 · 读课文（点读精读）</a><span class="flow-arrow">→</span>
+      <a href="#closing">第三步 · 统计与反思</a>
+    </nav>
+  </div>
+
+  <div class="toolbar" role="region" aria-label="学习工具栏">
+    <div class="toolbar-in">
+      <div class="seg" role="group" aria-label="学习模式">
+        <button type="button" data-mode-btn="read" aria-pressed="true">🔊 点读</button>
+        <button type="button" data-mode-btn="word" aria-pressed="false">abc 点词</button>
+        <button type="button" data-mode-btn="select" aria-pressed="false">✏️ 划线</button>
+      </div>
+      <button type="button" class="tbtn primary" id="playAll">▶ 全文朗读</button>
+      <button type="button" class="tbtn" id="stopBtn" disabled>■ 停止</button>
+      <label class="tbtn" style="cursor:default">语速
+        <select id="rate" aria-label="朗读语速">
+          <option value="0.8">0.8× 慢速</option>
+          <option value="1" selected>1.0× 正常</option>
+          <option value="1.15">1.15× 快速</option>
+        </select>
+      </label>
+      <label class="switch"><input type="checkbox" id="trToggle" /> 显示全文译文</label>
+      <div class="progress-line" id="progLine">
+        <span id="progText"></span>
+        <div class="progress-track"><div class="progress-bar" id="progBar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="howto">
+    <span><b>点读：</b>点任意句子，听录音看译文</span>
+    <span><b>点词：</b>切换模式后点单词查音标和释义（带下划线的是重点词）；词卡里可跳到档案袋看完整学习卡，再从页面底部按钮回到课文原句</span>
+    <span><b>划线：</b>用鼠标或手指拖选任意文字，再点「翻译选段」</span>
+  </div>
+  <p class="mode-hint" id="modeHint"></p>
+  <p class="play-note" id="playNote" role="status"></p>
+  <button type="button" class="tbtn" id="resumeBtn" style="display:none;margin:6px 0 0">▶ 继续朗读</button>
+
+  <section class="block" id="wordstudy" aria-label="全息单词学习档案袋" style="margin-top:26px">
+    <h2>全息单词学习档案袋 · 先学单词</h2>
+    <p class="block-sub">本课的配套单词表，共 41 个词条，顺序与原档案袋完全一致。点喇叭听发音；「课文定位」一键跳回课文原句，跳过去后页面底部会出现「↩ 回到单词卡」按钮，看完原句一点就回来；反过来，在课文里点词查释义时，词卡里也能一键跳到这里看这个词的完整学习卡。单词和课文两个方向都能走。每张卡下方的按钮就是纸质档案袋的「熟悉程度」栏：学一个点一个，页面下方的统计会跟着变。</p>
+    <p class="bag-meta"><b>课程单元：</b>Unit 3（Section A · The surprising purpose of travel）　　<b>姓名：</b>＿＿＿＿＿＿＿＿</p>
+    <div class="bag-grid" id="vocabGrid"></div>
+  </section>
+
+  <section class="block" id="reading" aria-label="课文点读">
+    <h2>课文点读 · The Surprising Purpose of Travel</h2>
+    <p class="block-sub">全文 9 段 53 句。点读模式下点句子即朗读：所点句子下方展开黄色译文行（带「重听 / 慢速」按钮），右侧学习卡同步出现整句、英文译文和句中重点词；带金色下划线的是档案袋重点词。读过的句子会留下金色虚线标记，并计入下方统计。</p>
+    <div class="layout">
+      <main>
+        <article id="article"></article>
+      </main>
+      <aside>
+        <div class="card" id="studyCard" aria-live="polite">
+          <span class="kind" id="cardKind">学习卡 · STUDY CARD</span>
+          <div id="cardBody">
+            <p class="card-empty">还没有选中内容。<br /><br />· <b>点读模式</b>：点任意句子，这里会出现整句译文和句中重点词；<br />· <b>点词模式</b>：点任意单词，查音标、发音和释义；<br />· <b>划线模式</b>：拖选任意一段文字，这里会出现选段所在句子的译文和选段中的重点词。</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" aria-label="文章脉络">
+    <h2>文章脉络 · 从苦旅到顿悟</h2>
+    <div class="tl">
+      <div><b>① 苦旅开场（第 1–2 段）</b><span>凌晨赶飞机、航班取消——旅行是一连串奔波与等待。</span></div>
+      <div><b>② 为何旅行（第 3–4 段）</b><span>少数出于必需，多数出于自愿：新鲜、减压、巴黎就是巴黎。</span></div>
+      <div><b>③ 旅行即思考（第 5 段）</b><span>远行是高效思考的必要习惯；最难的问题常在左岸咖啡馆里解开。</span></div>
+      <div><b>④ 距离松动思维（第 6 段）</b><span>熟悉感让创造力让位于效率；一点距离能松开认知的锁链。</span></div>
+      <div><b>⑤ 文化差异（第 6–8 段）</b><span>保加利亚的点头与摇头；差异带来开放与思维的灵活性。</span></div>
+      <div><b>⑥ 回家之变（第 9 段）</b><span>家还是老样子，但头脑已经改变——而这改变了一切。</span></div>
+    </div>
+  </section>
+
+  <section class="block" aria-label="理解小测">
+    <h2>理解小测 · 5 题</h2>
+    <div id="quiz"></div>
+    <p class="quiz-score" id="quizScore"></p>
+  </section>
+
+  <section class="block" id="closing" aria-label="统计与反思">
+    <h2>统计与反思</h2>
+    <div class="nums">
+      <div class="num"><b id="stKnown">0</b><span>已点「会用」的词</span></div>
+      <div class="num"><b id="stSeen">0</b><span>已点「认识」的词</span></div>
+      <div class="num"><b id="stUnknown">0</b><span>标为「不认识」的词</span></div>
+      <div class="num"><b id="stRead">0 / 53</b><span>已点读的句子</span></div>
+      <div class="num"><b id="stQuiz">0 / 5</b><span>小测答对</span></div>
+    </div>
+    <p class="block-sub" style="margin-top:14px">对照纸质档案袋的「数理统计与分析」：生词占比越高，文章读起来越吃力。把你标为「不认识」的词抄回纸质档案袋，补上发音、构成和考点应用，期末检查时一并核对。</p>
+    <div class="reflect-box">
+      <label for="reflect">读完这篇，我的反思（写完可点下方按钮复制下来，粘贴到作业里）</label>
+      <textarea id="reflect" placeholder="例如：这篇文章难不难？哪个句子最难译？「距离与差异是创造力的基石」对我有什么启示？"></textarea>
+      <div class="copy-row"><button type="button" class="tbtn" id="copyBtn">复制我的反思</button> <span class="copy-msg" id="copyMsg"></span></div>
+    </div>
+  </section>
+
+  <footer>全息单词学习档案袋由袁卫民（2020）设计，是其多年研究成果，允许自己学生学习使用；他人在论文或著作中使用，须标明出处。本页课文为 Unit 3 Section A《The surprising purpose of travel》，译文为课堂精读参考译文。本页课文与单词朗读为配套录音，与郑和点读课件同一个声音，语速可调；划线选段等临时文字仍用设备自带语音朗读。</footer>
+</div>
+
+<div id="selbar" role="toolbar" aria-label="选段操作">
+  <button type="button" id="selTranslate">🌐 翻译选段</button>
+  <button type="button" id="selPlay">🔊 朗读选段</button>
+  <button type="button" id="selClear">✕</button>
+</div>
+
+<div id="popcard" role="dialog" aria-label="学习卡浮窗">
+  <div class="pop-head"><span class="kind" id="popKind">学习卡</span><button type="button" id="popClose" aria-label="关闭浮窗">✕</button></div>
+  <div id="popBody"></div>
+</div>
+
+<div id="backbar" role="navigation" aria-label="返回刚才学习的位置">
+  <button type="button" id="backBtn">↩ 回去</button>
+  <button type="button" id="backClose" aria-label="关闭返回条">✕</button>
+</div>
+
+<script>
+var VOCAB = [
+["groan","/ɡrəʊn/","v. / n.","呻吟；叹息；抱怨","groan-（词干，拟声）","I groan, remembering that I'm going to the airport."],
+["terminal","/ˈtɜːmɪnl/","n. / adj.","航站楼，候机楼；终点站；末端的","termin-（终点）+-al","I'm stuck in this terminal for the next 218 minutes."],
+["burdensome","/ˈbɜːdnsəm/","adj.","繁重的；累赘的，麻烦的","burden（负担）+-some","a burdensome series of running and waiting"],
+["airborne","/ˈeəbɔːn/","adj.","在空中的；空运的；空降的","air + borne（被运送）","the wonder of being airborne in a dense metal bird"],
+["cluster","/ˈklʌstə(r)/","n. / v.","簇，群，串；聚集","cluster-（词干）","airport malls selling clusters of keepsakes"],
+["keepsake","/ˈkiːpseɪk/","n.","纪念品，纪念物","keep + sake（缘故）","clusters of keepsakes"],
+["decidedly","/dɪˈsaɪdɪdli/","adv.","明显地，断然；果断地","decide + -edly","But most travel is decidedly optional."],
+["corporate","/ˈkɔːpərət/","adj.","公司的；团体的，全体的","corpor-（团体）+-ate","Only corporate travel … is truly compulsory."],
+["compulsory","/kəmˈpʌlsəri/","adj.","强制的；必修的，义务的","compel（强迫）变体 + -ory","is truly compulsory"],
+["offset","/ˈɒfset/","v.","抵消，弥补，补偿","off + set","the annoyances … are offset by the thrill"],
+["tropical","/ˈtrɒpɪkl/","adj.","热带的","tropic（热带）+-al","a vacation somewhere tropical"],
+["aviation","/ˌeɪviˈeɪʃn/","n.","航空，飞行；航空业","avi-（鸟/飞）+-ation","Thanks to modern aviation"],
+["hemisphere","/ˈhemɪsfɪə(r)/","n.","半球","hemi-（半）+ sphere（球）","move from one hemisphere to another"],
+["solve","/sɒlv/","v.","解决，解答","solve-（词干）","Our mind is most likely to solve our most stubborn problems."],
+["stubborn","/ˈstʌbən/","adj.","顽固的；难对付的，棘手的","stubborn-（词干）","our most stubborn problems"],
+["contemplate","/ˈkɒntəmpleɪt/","v.","沉思，凝思；考虑（文中 contemplating）","con- + templ-（神殿/注视）","instead of contemplating that buttery dessert"],
+["saturate","/ˈsætʃəreɪt/","v.","使浸透；使饱和（文中 saturated）","satur-（满）+-ate","our thoughts are saturated with the familiar"],
+["infinite","/ˈɪnfɪnət/","adj.","无限的，无穷的","in-（不）+ finite","a space of near-infinite possibility"],
+["finite","/ˈfaɪnaɪt/","adj.","有限的，有界限的","fin-（终点）+-ite","we think in finite, literal prose"],
+["prose","/prəʊz/","n.","散文；平淡无奇的文字","prose-（词干）","literal prose, not symbolic verse"],
+["verse","/vɜːs/","n.","诗，韵文；诗节","verse-（词干）","not symbolic verse"],
+["loosen","/ˈluːsn/","v.","放松，松开；解开","loose（松的）+-en","helps loosen the cognitive chains"],
+["cognitive","/ˈkɒɡnətɪv/","adj.","认知的，认识的","cogn-（知道）+-itive","the cognitive chains that imprison us"],
+["imprison","/ɪmˈprɪzn/","v.","监禁，关押；束缚","im- + prison（监狱）","chains that imprison us"],
+["mingle","/ˈmɪŋɡl/","v.","混合，交融；交往","mingle-（词干）","mingle the new with the old"],
+["mundane","/mʌnˈdeɪn/","adj.","平凡的，世俗的；单调的","mund-（世界）+-ane","the mundane is grasped from a slightly more abstract perspective"],
+["endow","/ɪnˈdaʊ/","v.","赋予，给予（文中 endows）；捐赠","en- + dow-（赠与）","endows us with a valuable open-mindedness"],
+["trivial","/ˈtrɪviəl/","adj.","琐碎的，不重要的","trivi-（三岔路/寻常）+-al","even a trivial thing can have multiple meanings"],
+["versus","/ˈvɜːsəs/","prep.","与……相对；与……相比","versus-（拉丁语，对）","positive versus negative response"],
+["denote","/dɪˈnəʊt/","v.","表示，指示；意味着（文中 denotes）","de- + note（标记）","nodding one's head denotes positivity"],
+["ambiguity","/ˌæmbɪˈɡjuːəti/","n.","歧义，含糊；模棱两可","ambi-（双）+ -guity","seasoned travelers are open to ambiguity"],
+["circumference","/səˈkʌmfərəns/","n.","圆周，周长；范围","circum-（环绕）+ fer（带）","expand the circumference of their “cognitive inputs”"],
+["latitude","/ˈlætɪtjuːd/","n.","纬度；自由，范围","lat-（宽）+-itude","a simple change in latitude and longitude"],
+["longitude","/ˈlɒŋɡɪtjuːd/","n.","经度","long-（长）+-itude","latitude and longitude"],
+["renaissance","/rɪˈneɪsns/","n.","复兴，新生；文艺复兴","re-（再）+ naiss-（出生）","this renaissance of creativity"],
+["diversity","/daɪˈvɜːsəti/","n.","多样性，多样化","divers-（不同）+-ity","the disorienting diversity of human traditions"],
+["facet","/ˈfæsɪt/","n.","方面；（宝石的）小平面（文中 facets）","facet-（小脸/面）","The same facets of foreign travel"],
+["insular","/ˈɪnsjələ(r)/","adj.","狭隘的，孤立的；岛屿的","insul-（岛）+-ar","we're less insular"],
+["globalize","/ˈɡləʊbəlaɪz/","v.","使全球化（文中 globalized）","global（全球的）+-ize","a globalized world / this globalized age"],
+["drawback","/ˈdrɔːbæk/","n.","缺点，不利条件（文中 drawbacks）","draw + back","travel doesn't have its drawbacks"],
+["jet lag","/ˈdʒet læɡ/","n.","时差反应，飞行时差综合征","jet（喷气式飞机）+ lag（滞后）","we endure jet lag for pleasure"]
+];
+var EXTRA = [
+["complimentary","/ˌkɒmplɪˈmentri/","adj.","免费赠送的；赞美的"],
+["consolation","/ˌkɒnsəˈleɪʃn/","n.","安慰，慰藉"],
+["tedious","/ˈtiːdiəs/","adj.","乏味的，冗长单调的"],
+["anniversary","/ˌænɪˈvɜːsəri/","n.","周年纪念日"],
+["irony","/ˈaɪrəni/","n.","讽刺意味；出乎意料的情形"],
+["exotic","/ɪɡˈzɒtɪk/","adj.","异国情调的；外来的"],
+["seasoned","/ˈsiːznd/","adj.","经验丰富的，老练的"],
+["disorienting","/dɪsˈɔːrientɪŋ/","adj.","令人迷失方向的；使人困惑的"],
+["endure","/ɪnˈdjʊə(r)/","v.","忍耐，忍受"],
+["cornerstone","/ˈkɔːnəstəʊn/","n.","基石，基础"],
+["luggage","/ˈlʌɡɪdʒ/","n.","行李"],
+["conscious","/ˈkɒnʃəs/","adj.","意识到的；有意识的"]
+];
+var SENT = [
+[1,"It's 4:15 in the morning, and my alarm clock has just stolen away a lovely dream.","凌晨4点15分，闹钟刚刚偷走我的一个美梦。"],
+[1,"I almost go back to sleep before my eye catches my packed suitcase and I groan, remembering that I'm going to the airport.","我差点又睡过去，直到目光落在收拾好的行李箱上，我才呻吟一声，想起自己要去机场。"],
+[1,"The taxi is late and then lost, and I'm getting increasingly nervous that I'll miss my flight.","出租车先是迟到，接着又迷了路，我越来越紧张，怕赶不上航班。"],
+[1,"I run in when we arrive, stagger through security, and finally get to my gate.","车一到我就冲进去，踉踉跄跄地过完安检，终于来到登机口。"],
+[1,"After all the trouble of this morning, my flight is canceled and I'm stuck in this terminal for the next 218 minutes, and my only consolation is a cup of complimentary airport coffee.","折腾了整整一个早上，我的航班却取消了，我被困在航站楼里，接下来218分钟唯一的安慰，就是一杯免费的机场咖啡。"],
+[1,"This is traveling, a burdensome series of running and waiting, and after countless hours, finally getting there.","这就是旅行：一连串累人的奔波与等待，熬过无数个小时，最后总算到达。"],
+[2,"Why do we travel?","我们为什么要旅行？"],
+[2,"I don't mind the actual flying, the wonder of being airborne in a dense metal bird.","我并不介意真正的飞行本身——乘着一只沉重的金属大鸟翱翔空中，那种奇妙感还是有的。"],
+[2,"The rest of the journey, however, can feel like a tedious lesson in the ills of modernity, from the predawn x-ray screening to the sad airport malls selling clusters of keepsakes.","然而旅途的其余部分，却像一堂乏味的课，让人领教现代生活的种种弊病：从天没亮就开始的X光安检，到卖着一堆纪念品、冷冷清清的机场商场。"],
+[2,"It's the result of a globalized world, and it sucks.","这是全球化世界的结果，糟透了。"],
+[3,"Sometimes, of course, we travel because we need to.","当然，有时候我们旅行是因为不得不去。"],
+[3,"Because in this digital age, there is still something important about the handshake at a business luncheon.","因为在这个数字时代，商务午餐会上的一次握手，仍然有它不可替代的重要性。"],
+[3,"Or eating Mom's special food on Thanksgiving.","或者在感恩节吃妈妈做的拿手菜。"],
+[3,"Or seeing your girlfriend on your two-year anniversary.","或者在两周年纪念日去见女朋友。"],
+[4,"But most travel is decidedly optional.","但大多数旅行显然是可以选择的。"],
+[4,"Only corporate travel, about 30 percent of trips over 50 miles, is truly compulsory.","只有公司出差——约占50英里以上行程的30%——才是真正强制性的。"],
+[4,"In most cases, we travel because we want to, because the annoyances of the airport are offset by the thrill of being someplace new.","大多数情况下，我们旅行是因为我们想去，因为机场的种种烦恼，会被身处一个新地方的兴奋所抵消。"],
+[4,"Because work is stressful and our blood pressure is too high and we need a vacation somewhere tropical.","因为工作压力大、血压太高，我们需要去某个热带地方度个假。"],
+[4,"Because home is boring.","因为家里太无聊。"],
+[4,"Because the flights are on sale.","因为机票在打折。"],
+[4,"Because Paris is Paris.","因为巴黎就是巴黎。"],
+[5,"Travel, in other words, is a basic human desire.","换句话说，旅行是人类的一种基本欲望。"],
+[5,"But do we travel just for fun?","但我们旅行仅仅是为了好玩吗？"],
+[5,"I'm afraid not.","恐怕不是。"],
+[5,"Actually, getting away is an essential habit of effective thinking.","事实上，出走远行是高效思考不可或缺的习惯。"],
+[5,"Thanks to modern aviation, we can now move through space at an inhuman speed.","多亏了现代航空，我们如今能以超乎人力的速度穿越空间。"],
+[5,"For the first time in human history, we can outrun the sun and move from one hemisphere to another in a single day.","人类历史上第一次，我们能跑得比太阳还快，一天之内从一个半球到另一个半球。"],
+[5,"Of course, it's not enough to simply get on a plane.","当然，光坐上飞机还不够。"],
+[5,"If we want to realize the creative benefits of travel, then we have to rethink its overall purpose.","如果我们想获得旅行带来的创造性益处，就必须重新思考旅行的整体目的。"],
+[5,"Most people, after all, escape to Paris so they don't have to think about those troubles they left behind.","毕竟，大多数人逃到巴黎，就是为了不用去想那些被抛在身后的烦恼。"],
+[5,"But here's the irony: Our mind is most likely to solve our most stubborn problems while we are sitting in a Left Bank café.","但讽刺的是：当我们坐在左岸的咖啡馆里时，我们的大脑最有可能解决那些最棘手的问题。"],
+[5,"So, instead of contemplating that buttery dessert, we should be conscious of those domestic issues we just can't solve.","所以，与其对着那份黄油甜点发呆，我们不如有意识地去想那些在家里怎么也解决不了的问题。"],
+[6,"The larger lesson, though, is that our thoughts are saturated with the familiar.","不过，更大的启示是：我们的思想早已被熟悉的事物浸透了。"],
+[6,"The brain is a space of near-infinite possibility, which means that it spends a lot of time and energy choosing what not to notice.","大脑是一个近乎无限可能的空间，这意味着它要花大量的时间和精力，去选择不去注意什么。"],
+[6,"As a result, creativity is traded away for efficiency; we think in finite, literal prose, not symbolic verse.","结果，创造力被拿去换了效率；我们用有限的、字面的散文思考，而不是用象征的诗句思考。"],
+[6,"A bit of distance, however, helps loosen the cognitive chains that imprison us, making it easier to mingle the new with the old; the mundane is grasped from a slightly more abstract perspective.","然而，一点距离能帮我们松开束缚我们的认知锁链，让新与旧更容易交融；平凡的事物，也能从稍微抽象一点的角度去把握。"],
+[6,"According to research, the experience of an exotic culture endows us with a valuable open-mindedness, making it easier to realize that even a trivial thing can have multiple meanings.","研究表明，体验一种异域文化能赋予我们宝贵的开放心态，让我们更容易意识到：即便一件琐碎小事，也可以有多种含义。"],
+[6,"Take head movement, which is commonly used to communicate positive versus negative response, as an example.","以头部动作来举例——它常被用来传达肯定或否定的回应。"],
+[6,"In most cultures, nodding one's head denotes positivity, meaning “yes”, and shaking the head is associated with negativity, meaning “no”.","在大多数文化里，点头表示肯定，意思是“是”；摇头则与否定联系在一起，意思是“不”。"],
+[6,"In Bulgaria, however, this response pattern is reversed – that is, head shaking means “yes” and head nodding means “no”.","然而在保加利亚，这种回应方式恰好相反——也就是说，摇头表示“是”，点头表示“不”。"],
+[7,"Such cultural contrasts mean that seasoned travelers are open to ambiguity, willing to realize that there are decidedly different (and equally valid) ways of interpreting the world.","这样的文化反差意味着，经验丰富的旅行者能容忍含糊，愿意承认：解读世界的方式可以截然不同，而且同样成立。"],
+[7,"This, in turn, allows them to expand the circumference of their “cognitive inputs” as they refuse to settle for their first answers and initial guesses.","这反过来又让他们能扩大自己“认知输入”的范围，因为他们拒绝满足于最初的答案和第一反应式的猜测。"],
+[8,"Of course, this mental flexibility doesn't come from mere distance, a simple change in latitude and longitude.","当然，这种思维的灵活性并不来自单纯的距离，并不只是经纬度的简单改变。"],
+[8,"Instead, this renaissance of creativity appears to be a side effect of difference: We need to change cultures, to experience the disorienting diversity of human traditions.","相反，这种创造力的复兴似乎是“差异”的副产品：我们需要更换文化，去体验人类传统那种令人晕头转向的多样性。"],
+[8,"The same facets of foreign travel that are so confusing (Do I tip the waiter? Where is this train taking me?) turn out to have a lasting impact, making us more creative because we're less insular.","异国旅行的那些最让人困惑的方面（要给服务员小费吗？这趟火车要把我带到哪儿去？）最终产生了持久的影响，让我们更有创造力，因为我们的心胸不再狭隘。"],
+[8,"We're reminded of all that we don't know, which is nearly everything; we're surprised by the constant stream of surprises.","我们被提醒：我们不知道的东西，几乎就是一切；我们被接连不断的意外弄得惊讶不已。"],
+[8,"Even in this globalized age, we can still be amazed at all the earthly things that weren't included in the guidebooks and that certainly don't exist back home.","即便在这个全球化的时代，我们仍会惊叹于世上那些旅游指南里没写、家里也肯定没有的事物。"],
+[9,"So, let's not pretend that travel doesn't have its drawbacks, or that we endure jet lag for pleasure.","所以，别假装旅行没有它的缺点，也别假装我们忍受时差是为了享乐。"],
+[9,"We don't spend 10 hours lost in the Louvre because we like it, and the view from the top of Machu Picchu probably doesn't make up for the trouble of lost luggage.","我们在卢浮宫里迷路10个小时，并不是因为我们喜欢；马丘比丘山顶的景色，大概也抵不过行李丢失的麻烦。"],
+[9,"(More often than not, I need a vacation after my vacation.)","（十有八九，我度完假还得再放个假。）"],
+[9,"We travel because we need to, because distance and difference are the secret cornerstones of creativity.","我们旅行是因为我们需要旅行，因为距离与差异，是创造力秘密的基石。"],
+[9,"When we get home, home is still the same.","回到家时，家还是老样子。"],
+[9,"But something in our mind has been changed, and that changes everything.","但我们头脑里的某种东西已经改变了，而这，改变了一切。"]
+];
+var QUIZ = [
+["作者凌晨赶飞机的那天，最后发生了什么？",["航班取消，被困在航站楼218分钟","顺利登机，只是晚点了一会儿","改签到了第二天的航班"],0,"第1段：航班取消，唯一的安慰是一杯免费咖啡。"],
+["文中说，真正「强制性」的旅行约占多少？",["约10%","约30%（公司出差）","约50%"],1,"第4段：Only corporate travel, about 30 percent … is truly compulsory."],
+["作者认为，最难的问题最可能在什么时候被解决？",["在飞机上睡觉时","坐在巴黎左岸咖啡馆里时","回到家安顿下来之后"],1,"第5段的反讽：Our mind is most likely to solve our most stubborn problems while we are sitting in a Left Bank café."],
+["在保加利亚，点头和摇头的意思是？",["和大多数文化一样：点头是、摇头不","恰好相反：摇头是、点头不","点头摇头都表示不确定"],1,"第6段：this response pattern is reversed."],
+["全文的中心论点是哪一句？",["旅行就是一连串奔波与等待","距离与差异是创造力的秘密基石","巴黎就是巴黎"],1,"第9段：distance and difference are the secret cornerstones of creativity."]
+];
+</script><script>
+function $(s, r){ return (r||document).querySelector(s); }
+function $all(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+var mode='read', readSet={}, famState={}, quizRight=0, quizDone={};
+var lemmaMap={};
+VOCAB.forEach(function(v,i){ lemmaMap[v[0].toLowerCase()]=i; });
+lemmaMap['clusters']=4; lemmaMap['keepsakes']=5; lemmaMap['contemplating']=15; lemmaMap['saturated']=16;
+lemmaMap['endows']=26; lemmaMap['denotes']=29; lemmaMap['facets']=36; lemmaMap['globalized']=38; lemmaMap['drawbacks']=39;
+var extraMap={}; EXTRA.forEach(function(v){ extraMap[v[0].toLowerCase()]=v; });
+var GISTS={1:'苦旅开场：凌晨赶飞机，航班却取消了',2:'为何旅行：飞行的奇妙与旅途的乏味',3:'不得不去的旅行：握手、家宴与纪念日',4:'多数旅行是自愿的：只有公司出差才强制',5:'旅行即思考：难题常在左岸咖啡馆里解开',6:'距离松动思维：熟悉浸透了我们的思想',7:'文化反差：保加利亚的点头与摇头',8:'差异的副产品：创造力的复兴',9:'回家之变：家还是老样子，头脑已经改变'};
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+/* ==== 播放引擎：与郑和点读课件同一套（队列 + 逐句全新元素 + 看门狗自愈）
+   课文句子与单词用配套录音（assets/audio/，与郑和课件同一个声音录制）；
+   划线选段原文、词表外的词这类临时文字没有现成录音，仍用设备自带语音。
+   进度条实时显示；play() 被打断先在同一元素上重试；2.5 秒没出声就换新
+   元素重拉一次；被浏览器拦截时记住断点，点「继续朗读」接着读；加载
+   失败明确提示并自动跳下一句，绝不无声卡死。 ==== */
+function rateVal(){ var r=parseFloat(document.getElementById('rate').value); return isNaN(r)?1:r; }
+function pad2(n){ return (n<10?'0':'')+n; }
+function sentAudio(i){ return 'assets/audio/s'+pad2(i+1)+'.mp3'; }
+function wordKey(w){ return w.toLowerCase().replace(/[^a-z]/g,''); }
+function wordAudio(w){ return 'assets/audio/v_'+wordKey(w)+'.mp3'; }
+function cancelTTS(){ try{ speechSynthesis.cancel(); }catch(e){} }
+
+var queue=[], queueTotal=0, queueLabel='', currentIdx=-1, playing=false;
+var clipSeq=0, curEl=null, resumeState=null, stallRetries=0;
+var playAllBtn=document.getElementById('playAll'), stopBtnEl=document.getElementById('stopBtn');
+var progLine=document.getElementById('progLine'), progText=document.getElementById('progText'), progBar=document.getElementById('progBar');
+var playNote=document.getElementById('playNote'), resumeBtn=document.getElementById('resumeBtn');
+var loaderEl=new Audio(); loaderEl.preload='auto';
+
+function showPlayNote(msg){ if(!playNote) return; playNote.textContent=msg||''; playNote.style.display=msg?'block':'none'; }
+function showResumeBtn(on){ if(resumeBtn) resumeBtn.style.display=on?'inline-flex':'none'; }
+function sentEl(i){ return document.querySelector('.sent[data-s="'+(i+1)+'"]'); }
+function setPlayingUI(i){
+  document.querySelectorAll('.sent.playing').forEach(function(e){e.classList.remove('playing');});
+  if(i>=0){
+    var el=sentEl(i);
+    if(el){ el.classList.add('playing');
+      if(queueTotal>1) el.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    revealInline(i+1);
+    readSet[i]=1; updateStats();
+  }
+}
+function updatePlayAllBtn(){
+  var full=playing&&queueTotal>1;
+  playAllBtn.textContent=full?'🔊 全文朗读中…':'▶ 全文朗读';
+  playAllBtn.classList.toggle('is-playing', !!full);
+}
+function updateProgress(frac){
+  if(!playing){ progLine.classList.remove('on'); return; }
+  progLine.classList.add('on');
+  if(queueTotal>1){
+    var doneCount=queueTotal-queue.length-1;
+    progText.textContent=queueLabel+' · 正在读第 '+(currentIdx+1)+' 句（共 '+queueTotal+' 句）';
+    progBar.style.width=Math.max(0,Math.min(100,(doneCount+(frac||0))/queueTotal*100))+'%';
+  } else {
+    progText.textContent=queueLabel+' · 第 '+(currentIdx+1)+' 句';
+    progBar.style.width=((frac||0)*100)+'%';
+  }
+}
+function finishPlayback(){
+  playing=false; stopBtnEl.disabled=true; setPlayingUI(-1);
+  progBar.style.width='100%';
+  progText.textContent=queueLabel+' · 朗读完毕 ✓';
+  updatePlayAllBtn();
+}
+function stopPlayback(){
+  clipSeq++;
+  resumeState=null; showResumeBtn(false);
+  if(curEl){ try{ curEl.pause(); }catch(e){} curEl=null; }
+  queue=[]; queueTotal=0; currentIdx=-1; playing=false;
+  setPlayingUI(-1); stopBtnEl.disabled=true; updatePlayAllBtn();
+  progLine.classList.remove('on');
+}
+function prefetch(i){
+  if(i<0||i>=SENT.length) return;
+  var s=sentAudio(i);
+  if(loaderEl.getAttribute('src')!==s){ loaderEl.src=s; try{ loaderEl.load(); }catch(e){} }
+}
+function startClip(i, rate){
+  var mySeq=++clipSeq;
+  currentIdx=i; stallRetries=0;
+  playing=true; stopBtnEl.disabled=false;
+  setPlayingUI(i); updateProgress(0); updatePlayAllBtn();
+  if(queue.length) prefetch(queue[0]);
+  launchClip(i, rate, mySeq);
+}
+function launchClip(i, rate, mySeq){
+  if(curEl){ try{ curEl.pause(); }catch(e){} }
+  var el=new Audio(); curEl=el;
+  el.preload='auto'; el.src=sentAudio(i); el.playbackRate=rate;
+  var heard=false;
+  el.addEventListener('playing', function(){
+    if(mySeq!==clipSeq||el!==curEl) return;
+    heard=true; showPlayNote('');
+  });
+  el.addEventListener('timeupdate', function(){
+    if(mySeq!==clipSeq||el!==curEl) return;
+    if(el.duration>0) updateProgress(el.currentTime/el.duration);
+  });
+  el.addEventListener('ended', function(){
+    if(mySeq!==clipSeq||el!==curEl) return;
+    var se=sentEl(i); if(se) se.classList.add('done');
+    if(queue.length) startClip(queue.shift(), rateVal());
+    else finishPlayback();
+  });
+  el.addEventListener('error', function(){
+    if(mySeq!==clipSeq||el!==curEl) return;
+    if(el.getAttribute('src')!==sentAudio(i)) return;
+    advanceAfterError(i);
+  });
+  var pr=el.play();
+  if(pr&&pr.catch) pr.catch(function(err){
+    if(mySeq!==clipSeq||el!==curEl) return;
+    if(err&&err.name==='AbortError'&&stallRetries<1){
+      stallRetries++;
+      setTimeout(function(){ if(mySeq===clipSeq) retryPlay(el,i,mySeq); },80);
+      return;
+    }
+    blockPlayback(i);
+  });
+  setTimeout(function(){
+    if(mySeq!==clipSeq||el!==curEl||heard) return;
+    if(el.currentTime>0) return;
+    if(el.readyState>=2&&!el.paused) return;
+    if(stallRetries<1){ stallRetries++; launchClip(i, rate, mySeq); }
+    else advanceAfterError(i);
+  },2500);
+}
+function retryPlay(el, i, mySeq){
+  var pr=el.play();
+  if(pr&&pr.catch) pr.catch(function(){ if(mySeq===clipSeq&&el===curEl) blockPlayback(i); });
+}
+function blockPlayback(i){
+  resumeState={ ids:[i].concat(queue), total:queueTotal, label:queueLabel };
+  playing=false; stopBtnEl.disabled=true; updatePlayAllBtn();
+  showPlayNote('播放被浏览器拦了一下，进度已记住——点「继续朗读」就能接着读。');
+  showResumeBtn(true);
+}
+function advanceAfterError(i){
+  showPlayNote('第 '+(i+1)+' 句录音没能加载出来'+(queue.length?'，已自动跳到下一句。':'，请检查网络后再点一次。'));
+  if(queue.length){ startClip(queue.shift(), rateVal()); }
+  else { playing=false; stopBtnEl.disabled=true; setPlayingUI(-1); updatePlayAllBtn(); progLine.classList.remove('on'); }
+}
+function playQueue(ids, label, totalOverride){
+  stopPlayback(); cancelTTS(); showPlayNote('');
+  if(!ids.length) return;
+  queue=ids.slice(); queueTotal=totalOverride||ids.length; queueLabel=label||'朗读';
+  startClip(queue.shift(), rateVal());
+}
+function playSentenceSlow(i){
+  stopPlayback(); cancelTTS(); showPlayNote('');
+  queue=[]; queueTotal=1; queueLabel='慢速点读';
+  startClip(i, 0.8);
+}
+function resumePlayback(){
+  if(!resumeState) return;
+  var r=resumeState; showPlayNote('');
+  playQueue(r.ids, r.label, r.total);
+}
+
+/* ============ 单词发音（同一个词可以反复听） ============
+   每次点词都新建一个全新的 Audio 元素，播完即弃，绝不复用。
+   旧写法用一个常驻元素换 src：在部分手机浏览器（尤其安卓
+   WebView）里，换源后元素内部仍残留上一个词已解码的音频，
+   canplay 也可能为旧资源触发，于是第一次点新词先播出旧词、
+   点第二次才对——等 canplay 再播的修法在该设备上没能拦住。
+   全新元素从未装过任何资源，第一次点就只能播当前这个词，
+   从根上杜绝串音。旧元素在新元素接管前先 pause 并摘除，
+   避免两个词的声音叠在一起。
+   另在页面打开后把全部单词录音逐个预加载进浏览器缓存
+   （preload 元素只加载、不播放、不进 DOM），点词时新元素
+   直接命中缓存，出声快且稳。 ==== */
+var wordLiveEl=null, wordSeq=0;
+function retireWordEl(el){
+  if(!el) return;
+  try{ el.pause(); }catch(e){}
+  try{ el.removeAttribute('src'); el.load(); }catch(e){}
+  if(el.parentNode){ try{ el.parentNode.removeChild(el); }catch(e){} }
+}
+function playWordAudio(word){ playWordAttempt(word, 0); }
+function playWordAttempt(word, tries){
+  stopPlayback(); cancelTTS();
+  var req=++wordSeq;
+  retireWordEl(wordLiveEl); wordLiveEl=null;
+  var el=new Audio();
+  el.preload='auto';
+  el.style.display='none';
+  document.body.appendChild(el);
+  wordLiveEl=el;
+  var heard=false;
+  el.addEventListener('playing', function(){
+    if(el!==wordLiveEl||req!==wordSeq) return;
+    heard=true; showPlayNote('');
+  });
+  el.addEventListener('ended', function(){
+    if(el!==wordLiveEl) return;
+    wordLiveEl=null; retireWordEl(el);
+  });
+  el.addEventListener('error', function(){
+    if(el!==wordLiveEl||req!==wordSeq) return;
+    if(!el.getAttribute('src')) return;
+    if(tries>=1){
+      showPlayNote('「'+word+'」的发音没能加载出来，请检查网络后再点一次喇叭。');
+    } else {
+      /* 加载失败：再换一个全新元素重试一次 */
+      retireWordEl(el); wordLiveEl=null;
+      playWordAttempt(word, tries+1);
+    }
+  });
+  try{ el.playbackRate=rateVal(); }catch(e){}
+  el.src=wordAudio(word);
+  var pr=el.play();
+  if(pr&&pr.catch) pr.catch(function(err){
+    if(el!==wordLiveEl||req!==wordSeq) return;
+    if(err&&err.name==='AbortError'){
+      setTimeout(function(){
+        if(el!==wordLiveEl||req!==wordSeq) return;
+        var p2=el.play();
+        if(p2&&p2.catch) p2.catch(function(){
+          if(el===wordLiveEl&&req===wordSeq)
+            showPlayNote('「'+word+'」的发音被浏览器拦住了，请再点一次喇叭。');
+        });
+      },60);
+    } else {
+      showPlayNote('「'+word+'」的发音被浏览器拦住了，请再点一次喇叭。');
+    }
+  });
+  /* 看门狗：2.5 秒还没出声，再换一个全新元素重播这一次 */
+  setTimeout(function(){
+    if(req!==wordSeq||el!==wordLiveEl||heard||tries>=1) return;
+    if(el.currentTime>0) return;
+    if(el.readyState>=2&&!el.paused) return;
+    retireWordEl(el); wordLiveEl=null;
+    playWordAttempt(word, tries+1);
+  },2500);
+}
+function playWord(w){ playWordAudio(w); }
+/* 页面打开后逐个预热单词录音缓存：只加载不播放，让点词的新元素秒命中缓存 */
+(function preloadWordAudio(){
+  var files=[], seen={};
+  function add(u){ if(!seen[u]){ seen[u]=1; files.push(u); } }
+  VOCAB.forEach(function(v){ add(wordAudio(v[0])); });
+  EXTRA.forEach(function(v){ add(wordAudio(v[0])); });
+  var i=0;
+  function next(){
+    if(i>=files.length) return;
+    var a=new Audio();
+    a.preload='auto';
+    a.addEventListener('canplaythrough', function(){ i++; next(); });
+    a.addEventListener('error', function(){ i++; next(); });
+    a.src=files[i];
+    try{ a.load(); }catch(e){ i++; next(); }
+    /* 单个文件卡住也不能堵住后面的预热 */
+    setTimeout(function(){ if(a.readyState<3){ i++; next(); } },4000);
+  }
+  if('requestIdleCallback' in window) requestIdleCallback(function(){ next(); },{timeout:3000});
+  else setTimeout(next, 1200);
+})();
+/* 设备自带语音：只给没有录音的临时文字用（划线选段原文、词表外的词） */
+function speak(text, onend){
+  try{
+    stopPlayback();
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=rateVal();
+    var vs=speechSynthesis.getVoices(); for(var i=0;i<vs.length;i++){ if(/^en[-_]/i.test(vs[i].lang)){ u.voice=vs[i]; break; } }
+    if(onend){ u.onend=function(){ onend(true); }; u.onerror=function(){ onend(false); }; }
+    speechSynthesis.speak(u); return u;
+  }catch(e){ if(onend) onend(false); return null; }
+}
+if('speechSynthesis' in window){ speechSynthesis.getVoices(); }
+
+/* ============ 单词档案袋（郑和课件同款学习卡） ============ */
+var grid=document.getElementById('vocabGrid');
+VOCAB.forEach(function(v,i){
+  var d=document.createElement('div'); d.className='bag-card'; d.id='vc'+i;
+  d.innerHTML='<div class="bag-top"><span class="bag-no">'+(i+1)+'</span><span class="bag-word">'+esc(v[0])+'</span>'
+    +'<button type="button" class="bag-say" aria-label="播放 '+esc(v[0])+' 的发音">🔊</button></div>'
+    +'<div class="bag-phon">'+esc(v[1])+' · '+esc(v[2])+'</div>'
+    +'<div class="bag-zh">'+esc(v[3])+'</div>'
+    +'<div class="bag-fam">构成：'+esc(v[4])+'<br />课文原句：'+esc(v[5])+'</div>'
+    +'<div class="bag-loc"><button type="button" class="loc-link">课文定位 →</button></div>'
+    +'<div class="mark-row" role="group" aria-label="熟悉程度自评"><span class="mark-label">熟悉程度</span>'
+    +'<button type="button" data-mark="0" aria-pressed="false">× 不认识</button>'
+    +'<button type="button" data-mark="1" aria-pressed="false">认识</button>'
+    +'<button type="button" data-mark="2" aria-pressed="false">√ 会用</button></div>';
+  d.querySelector('.bag-say').onclick=function(){ playWord(v[0]); };
+  d.querySelector('.loc-link').onclick=function(){ locateWord(i); };
+  var btns=d.querySelectorAll('[data-mark]');
+  btns.forEach(function(b){ b.onclick=function(){
+    famState[i]=+b.getAttribute('data-mark');
+    btns.forEach(function(x){x.setAttribute('aria-pressed','false');}); b.setAttribute('aria-pressed','true'); updateStats();
+  };});
+  grid.appendChild(d);
+});
+function sentIdxOfWord(vi){
+  var key=VOCAB[vi][0].toLowerCase();
+  for(var i=0;i<SENT.length;i++){ var t=' '+SENT[i][1].toLowerCase().replace(/[^a-z' ]/g,' ')+' ';
+    var forms=[key];
+    Object.keys(lemmaMap).forEach(function(k){ if(lemmaMap[k]===vi) forms.push(k); });
+    for(var f=0;f<forms.length;f++){ if(t.indexOf(' '+forms[f]+' ')>=0 || t.indexOf(' '+forms[f]+',')>=0) return i; }
+    if(SENT[i][1].toLowerCase().indexOf(key)>=0) return i;
+  }
+  return 0;
+}
+function findTokenFor(vi, si){
+  var toks=SENT[si][1].toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/);
+  for(var j=0;j<toks.length;j++){ if(lemmaMap[toks[j]]===vi) return toks[j]; }
+  if(SENT[si][1].toLowerCase().indexOf(VOCAB[vi][0].toLowerCase())>=0) return VOCAB[vi][0].toLowerCase().split(' ')[0];
+  return null;
+}
+function locateWord(vi){
+  var si=sentIdxOfWord(vi);
+  jumpToSentence(si, findTokenFor(vi, si), vi);
+}
+
+/* ============ 课文（郑和课件同款段落结构） ============ */
+var article=document.getElementById('article');
+(function buildPassage(){
+  var curPara=0, paraEl=null, pEl=null, paraIdx={};
+  SENT.forEach(function(s,i){
+    if(s[0]!==curPara){
+      curPara=s[0]; paraIdx[curPara]=[];
+      paraEl=document.createElement('div'); paraEl.className='para'; paraEl.setAttribute('data-para',curPara);
+      var head=document.createElement('div'); head.className='para-head';
+      head.innerHTML='<span class="para-no">¶'+curPara+'</span><span class="para-gist">'+esc(GISTS[curPara]||'')+'</span>'
+        +'<button type="button" class="para-play" data-para="'+curPara+'">▶ 朗读本段</button>';
+      paraEl.appendChild(head);
+      pEl=document.createElement('p'); paraEl.appendChild(pEl);
+      article.appendChild(paraEl);
+    }
+    paraIdx[curPara].push(i);
+    var span=document.createElement('span'); span.className='sent'; span.setAttribute('data-s', i+1);
+    span.textContent=s[1];
+    pEl.appendChild(span);
+    pEl.appendChild(document.createTextNode(' '));
+  });
+  $all('.para-play', article).forEach(function(b){
+    b.addEventListener('click', function(){
+      playQueue(paraIdx[+b.getAttribute('data-para')], '朗读本段');
+    });
+  });
+  /* 把每个句子拆成可点单词（与郑和课件同一拆法），并在句后插入译文行 */
+  $all('.sent', article).forEach(function(sent){
+    var text=sent.textContent;
+    var frag=document.createDocumentFragment();
+    var re=/([A-Za-zÀ-Þà-ÿ]+(?:[’'][A-Za-zÀ-Þà-ÿ]+)?)/g, last=0, m;
+    while((m=re.exec(text))!==null){
+      if(m.index>last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var w=document.createElement('span');
+      w.className='w';
+      var key=m[1].toLowerCase().replace(/’/g,"'");
+      w.setAttribute('data-w', key);
+      if(lemmaMap.hasOwnProperty(key)||extraMap.hasOwnProperty(key)) w.classList.add('key');
+      w.textContent=m[1];
+      frag.appendChild(w);
+      last=m.index+m[1].length;
+    }
+    if(last<text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    sent.textContent='';
+    sent.appendChild(frag);
+    var sn=+sent.getAttribute('data-s');
+    var tr=document.createElement('div');
+    tr.className='tr-line';
+    tr.setAttribute('data-tr-for', sn);
+    tr.innerHTML='<b>译</b>'+esc(SENT[sn-1][2])
+      +'<button type="button" class="tr-act" data-act="play" data-n="'+sn+'">🔊 重听</button>'
+      +'<button type="button" class="tr-act" data-act="slow" data-n="'+sn+'">🐢 慢速</button>';
+    sent.parentNode.insertBefore(tr, sent.nextSibling);
+  });
+})();
+
+/* ============ 学习卡（右侧面板 + 就近浮窗） ============ */
+var cardKind=document.getElementById('cardKind'), cardBody=document.getElementById('cardBody');
+var pop=document.getElementById('popcard'), popKind=document.getElementById('popKind'), popBody=document.getElementById('popBody');
+function hidePop(){ if(pop) pop.style.display='none'; }
+function placePop(rect){
+  if(!rect||!pop) return;
+  pop.style.display='block';
+  var w=pop.offsetWidth, h=pop.offsetHeight;
+  var vw=window.innerWidth, vh=window.innerHeight;
+  var x=Math.max(8, Math.min(vw-w-8, rect.left));
+  var y=rect.bottom+8;
+  if(y+h>vh-8) y=rect.top-h-8;
+  if(y<8) y=Math.max(8, vh-h-8);
+  pop.style.left=x+'px';
+  pop.style.top=y+'px';
+}
+document.getElementById('popClose').addEventListener('click', hidePop);
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ hidePop(); hideSelbar(); hideBackbar(); } });
+window.addEventListener('resize', hidePop);
+
+var lastInlineTr=null;
+function revealInline(n){
+  if(lastInlineTr) lastInlineTr.classList.remove('tr-one');
+  var tr=document.querySelector('.tr-line[data-tr-for="'+n+'"]');
+  if(tr){ tr.classList.add('tr-one'); lastInlineTr=tr; }
+}
+function chipsFor(i){
+  var seen={}, out=[];
+  SENT[i][1].toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).forEach(function(tok){
+    if(lemmaMap.hasOwnProperty(tok)&&!seen[tok]){ seen[tok]=1; out.push({tok:tok, label:VOCAB[lemmaMap[tok]][0]}); }
+  });
+  return out;
+}
+function showSentenceCard(i, autoplay){
+  var s=SENT[i];
+  cardKind.textContent='句子点读 · SENTENCE '+(i+1)+' / 53';
+  var chips=chipsFor(i);
+  cardBody.innerHTML='<p class="card-en">'+esc(s[1])+'</p>'
+    +'<div class="card-actions"><button type="button" class="tbtn primary js-play">🔊 听录音</button>'
+    +'<button type="button" class="tbtn js-slow">🐢 慢速听</button></div>'
+    +'<div class="card-zh">'+esc(s[2])+'</div>'
+    +(chips.length?'<p class="card-note">句中重点词（点词卡听发音、看释义）：</p><div class="vocab-chips">'
+      +chips.map(function(c){ return '<button type="button" data-chip="'+c.tok+'">'+esc(c.label)+' 🔊</button>'; }).join('')+'</div>':'');
+  cardBody.querySelector('.js-play').addEventListener('click', function(){ playQueue([i], '点读'); });
+  cardBody.querySelector('.js-slow').addEventListener('click', function(){ playSentenceSlow(i); });
+  $all('[data-chip]', cardBody).forEach(function(b){
+    b.addEventListener('click', function(){ showWordCard(b.getAttribute('data-chip'), null, i); });
+  });
+  revealInline(i+1);
+  hidePop();
+  if(autoplay) playQueue([i], '点读');
+}
+function wordCardHTML(clean){
+  if(lemmaMap.hasOwnProperty(clean)){ var vi=lemmaMap[clean]; var v=VOCAB[vi];
+    return {kind:'单词精讲 · WORD', html:
+      '<p class="card-word">'+esc(v[0])+'</p>'
+      +'<p class="card-phon">'+esc(v[1])+' · '+esc(v[2])+'</p>'
+      +'<div class="card-actions"><button type="button" class="tbtn primary js-wplay">🔊 听发音</button></div>'
+      +'<div class="card-zh">'+esc(v[3])+'</div>'
+      +'<p class="card-note">构成：'+esc(v[4])+'<br />课文原句：'+esc(v[5])+'</p>'
+      +'<div class="card-actions"><button type="button" class="tbtn js-gobag" data-bag-i="'+vi+'">📖 在档案袋里看「'+esc(v[0])+'」的完整学习卡</button></div>'
+      +'<p class="card-note">跳过去看完，点页面底部的「↩ 回到课文」就能回到这一句。</p>'};
+  }
+  if(extraMap.hasOwnProperty(clean)){ var e2=extraMap[clean];
+    return {kind:'单词精讲 · WORD', html:
+      '<p class="card-word">'+esc(e2[0])+'</p>'
+      +'<p class="card-phon">'+esc(e2[1])+'</p>'
+      +'<div class="card-actions"><button type="button" class="tbtn primary js-wplay">🔊 听发音</button></div>'
+      +'<div class="card-zh">'+esc(e2[2])+'</div>'
+      +'<p class="card-note">课文补充词（不在档案袋 41 词内），同样有配套录音。</p>'};
+  }
+  return {kind:'单词精讲 · WORD', html:
+    '<p class="card-word">'+esc(clean)+'</p>'
+    +'<div class="card-actions"><button type="button" class="tbtn primary js-wspeak">🔊 听发音</button></div>'
+    +'<p class="card-empty">这个词不在本课重点词表中，点喇叭可听发音（设备语音）；生词请记回纸质档案袋的「课堂补充 / 课外补充」栏。想听它在句中的读音，切回「点读」模式点它所在的句子。</p>'};
+}
+function bindWordBox(box, clean, sentIdx){
+  var wp=box.querySelector('.js-wplay');
+  if(wp) wp.addEventListener('click', function(){
+    if(lemmaMap.hasOwnProperty(clean)) playWord(VOCAB[lemmaMap[clean]][0]);
+    else if(extraMap.hasOwnProperty(clean)) playWord(extraMap[clean][0]);
+  });
+  var ws=box.querySelector('.js-wspeak');
+  if(ws) ws.addEventListener('click', function(){ speak(clean); });
+  var gb=box.querySelector('.js-gobag');
+  if(gb) gb.addEventListener('click', function(){
+    hidePop();
+    goToBagCard(+gb.getAttribute('data-bag-i'), sentIdx>=0?{n:sentIdx, find:clean}:null);
+  });
+}
+function showWordCard(clean, anchorRect, sentIdx){
+  var c=wordCardHTML(clean);
+  cardKind.textContent=c.kind;
+  cardBody.innerHTML=c.html;
+  bindWordBox(cardBody, clean, sentIdx);
+  if(anchorRect){
+    popKind.textContent=c.kind;
+    popBody.innerHTML=c.html;
+    bindWordBox(popBody, clean, sentIdx);
+    placePop(anchorRect);
+  }
+}
+function showSelectionCard(text, ids1){
+  var glosses=[], seen={};
+  text.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).forEach(function(tok){
+    if(seen[tok]) return;
+    if(lemmaMap.hasOwnProperty(tok)){ seen[tok]=1; var v=VOCAB[lemmaMap[tok]]; glosses.push('<b>'+esc(v[0])+'</b> '+esc(v[3].split('；')[0])); }
+    else if(extraMap.hasOwnProperty(tok)){ seen[tok]=1; glosses.push('<b>'+esc(extraMap[tok][0])+'</b> '+esc(extraMap[tok][2])); }
+  });
+  cardKind.textContent='划线翻译 · SELECTION';
+  cardBody.innerHTML='<p class="card-en">'+esc(text)+'</p>'
+    +'<div class="card-actions"><button type="button" class="tbtn primary js-selplay">🔊 朗读选段所在句</button>'
+    +'<button type="button" class="tbtn js-selspeak">🔊 朗读选段原文</button></div>'
+    +ids1.map(function(n){ return '<div class="card-zh">'+esc(SENT[n-1][2])+'</div>'; }).join('')
+    +(glosses.length?'<p class="card-note">选段重点词：'+glosses.join(' · ')+'</p>'
+      :'<p class="card-note">选段中暂无档案袋重点词，可结合所在整句的译文理解。</p>');
+  cardBody.querySelector('.js-selplay').addEventListener('click', function(){
+    playQueue(ids1.map(function(n){return n-1;}), '朗读选段');
+  });
+  cardBody.querySelector('.js-selspeak').addEventListener('click', function(){ speak(text); });
+  hidePop();
+}
+
+/* ============ 单词 ⇄ 课文 双向跳转（返回条） ============ */
+var backbar=document.getElementById('backbar'), backBtn=document.getElementById('backBtn'), backTarget=null;
+function showBackbar(label, target){
+  backTarget=target;
+  backBtn.textContent=label;
+  backbar.classList.add('on');
+}
+function hideBackbar(){ backTarget=null; backbar.classList.remove('on'); }
+document.getElementById('backClose').addEventListener('click', hideBackbar);
+backBtn.addEventListener('click', function(){
+  var t=backTarget;
+  hideBackbar();
+  if(!t) return;
+  if(t.type==='bag') goToBagCard(t.i, null);
+  else if(t.type==='sent') jumpToSentence(t.n, t.find, null);
+});
+var bagFoundTimer=null;
+function clearBagFound(){ $all('.bag-card.bag-found').forEach(function(el){ el.classList.remove('bag-found'); }); }
+function goToBagCard(i, fromSent){
+  var card=document.getElementById('vc'+i);
+  if(!card) return;
+  clearBagFound();
+  card.classList.add('bag-found');
+  card.scrollIntoView({block:'center', behavior:'smooth'});
+  clearTimeout(bagFoundTimer);
+  bagFoundTimer=setTimeout(clearBagFound, 6000);
+  if(fromSent) showBackbar('↩ 回到课文第 '+(fromSent.n+1)+' 句 · '+(fromSent.find||''), {type:'sent', n:fromSent.n, find:fromSent.find});
+  else hideBackbar();
+}
+function wordStem(x){ return x.replace(/ies$/,'y').replace(/(es|ed|s)$/,''); }
+var locatedTimer=null;
+function clearLocated(){
+  $all('.sent.located').forEach(function(el){ el.classList.remove('located'); });
+  $all('.w.found').forEach(function(el){ el.classList.remove('found'); });
+}
+function jumpToSentence(i, find, bagIdx){
+  setMode('read');
+  var el=sentEl(i);
+  if(!el) return;
+  showSentenceCard(i, false);
+  clearLocated();
+  el.classList.add('located');
+  var target=el;
+  if(find){
+    var spans=$all('.w', el);
+    for(var j=0;j<spans.length;j++){
+      var w=spans[j].getAttribute('data-w');
+      if(w===find||wordStem(w)===wordStem(find)){ spans[j].classList.add('found'); target=spans[j]; break; }
+    }
+  }
+  target.scrollIntoView({block:'center', behavior:'smooth'});
+  clearTimeout(locatedTimer);
+  locatedTimer=setTimeout(clearLocated, 6000);
+  if(bagIdx!==null&&bagIdx!==undefined) showBackbar('↩ 回到单词卡「'+VOCAB[bagIdx][0]+'」', {type:'bag', i:bagIdx});
+  else hideBackbar();
+}
+
+/* ============ 课文点击（点读 / 点词 / 译文行按钮） ============ */
+article.addEventListener('click', function(e){
+  var act=e.target.closest?e.target.closest('.tr-act'):null;
+  if(act){
+    var n=parseInt(act.getAttribute('data-n'),10)-1;
+    if(act.getAttribute('data-act')==='slow') playSentenceSlow(n);
+    else playQueue([n], '点读');
+    return;
+  }
+  if(mode==='select') return;
+  var sEl=e.target.closest?e.target.closest('.sent'):null;
+  if(mode==='word'){
+    var wEl=e.target.closest?e.target.closest('.w'):null;
+    if(!wEl) return;
+    var si=sEl?parseInt(sEl.getAttribute('data-s'),10)-1:-1;
+    showWordCard(wEl.getAttribute('data-w'), wEl.getBoundingClientRect(), si);
+    return;
+  }
+  if(sEl) showSentenceCard(parseInt(sEl.getAttribute('data-s'),10)-1, true);
+});
+
+/* ============ 模式切换 ============ */
+var hints={read:'点读模式：点任意句子听录音，整句译文会直接出现在所点句子的下方，右侧学习卡里还有句中重点词。',
+word:'点词模式：点课文里的任意单词查发音与释义，带金色下划线的是档案袋重点词；词卡里可跳到档案袋看完整学习卡。',
+sel:'划线模式：用鼠标或手指拖选任意文字，松手后点浮条上的「翻译选段」，右侧学习卡会给出选段所在句子的译文和选段中的重点词。'};
+function setMode(m){ mode=m;
+  document.body.setAttribute('data-mode', m==='sel'?'select':m);
+  $all('[data-mode-btn]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-mode-btn')===m?'true':'false'); });
+  document.getElementById('modeHint').textContent=hints[m];
+}
+$all('[data-mode-btn]').forEach(function(b){
+  b.addEventListener('click', function(){ setMode(b.getAttribute('data-mode-btn')); });
+});
+
+/* ============ 划线选段（浮条，与郑和课件同一套） ============ */
+var selbar=document.getElementById('selbar'), lastSelText='', lastSelSents=[], lastSelRect=null;
+function hideSelbar(){ if(selbar) selbar.style.display='none'; }
+function collectSelection(){
+  var sel=window.getSelection();
+  if(!sel||sel.isCollapsed) return null;
+  var text=sel.toString().trim().replace(/\s+/g,' ');
+  if(text.length<2) return null;
+  var range=sel.getRangeAt(0);
+  if(!article.contains(range.commonAncestorContainer)) return null;
+  var ids=[];
+  $all('.sent', article).forEach(function(s){
+    var hit=false;
+    try{ hit=range.intersectsNode(s); }catch(err){ hit=sel.containsNode(s, true); }
+    if(hit) ids.push(parseInt(s.getAttribute('data-s'),10));
+  });
+  if(!ids.length){
+    var node=range.commonAncestorContainer;
+    var sEl=(node.nodeType===1?node:node.parentElement).closest('.sent');
+    if(sEl) ids.push(parseInt(sEl.getAttribute('data-s'),10));
+  }
+  if(!ids.length) return null;
+  return { text:text, ids:ids, rect:range.getBoundingClientRect() };
+}
+function onSelectChange(){
+  var info=collectSelection();
+  if(!info){ hideSelbar(); return; }
+  lastSelText=info.text; lastSelSents=info.ids; lastSelRect=info.rect;
+  hidePop();
+  var x=Math.max(8, Math.min(window.innerWidth-250, info.rect.left+info.rect.width/2-120));
+  var y=info.rect.top-56; if(y<8) y=info.rect.bottom+10;
+  selbar.style.left=x+'px'; selbar.style.top=y+'px';
+  selbar.style.display='flex';
+}
+document.addEventListener('selectionchange', function(){
+  clearTimeout(window.__selT);
+  window.__selT=setTimeout(onSelectChange, 180);
+});
+document.addEventListener('mousedown', function(e){
+  if(!selbar.contains(e.target)) hideSelbar();
+});
+document.getElementById('selTranslate').addEventListener('click', function(){
+  if(lastSelText) showSelectionCard(lastSelText, lastSelSents);
+  hideSelbar();
+});
+document.getElementById('selPlay').addEventListener('click', function(){
+  if(lastSelSents.length) playQueue(lastSelSents.map(function(n){return n-1;}), '朗读选段');
+  hideSelbar();
+});
+document.getElementById('selClear').addEventListener('click', function(){
+  hideSelbar();
+  var sel=window.getSelection(); if(sel) sel.removeAllRanges();
+});
+
+/* ============ 全文译文开关 ============ */
+document.getElementById('trToggle').addEventListener('change', function(){
+  article.classList.toggle('show-tr', this.checked);
+});
+
+/* ============ 播放控制 ============ */
+playAllBtn.onclick=function(){
+  if(resumeState){ resumePlayback(); return; }
+  var ids=[]; for(var i=0;i<SENT.length;i++) ids.push(i);
+  playQueue(ids, '全文朗读');
+};
+stopBtnEl.onclick=function(){ stopPlayback(); cancelTTS(); showPlayNote(''); };
+resumeBtn.onclick=function(){ resumePlayback(); };
+document.getElementById('rate').onchange=function(){
+  if(curEl){ try{ curEl.playbackRate=rateVal(); }catch(e){} }
+  if(wordLiveEl){ try{ wordLiveEl.playbackRate=rateVal(); }catch(e){} }
+};
+
+/* ============ 理解小测 ============ */
+var qz=document.getElementById('quiz');
+QUIZ.forEach(function(q,qi){
+  var d=document.createElement('div'); d.className='quiz-q';
+  d.innerHTML='<p>'+(qi+1)+'. '+esc(q[0])+'</p>';
+  var opts=document.createElement('div'); opts.className='opts';
+  q[1].forEach(function(o,oi){ var b=document.createElement('button'); b.type='button'; b.textContent='ABCD'[oi]+'. '+o;
+    b.onclick=function(){ if(quizDone[qi])return; quizDone[qi]=1;
+      if(oi===q[2]){ b.classList.add('right'); quizRight++; } else { b.classList.add('wrong'); opts.children[q[2]].classList.add('right'); }
+      $all('button', opts).forEach(function(x){ x.disabled=true; });
+      fb.style.display='block'; updateStats();
+      document.getElementById('quizScore').textContent='小测进度：已答对 '+quizRight+' / 5 题。';
+    }; opts.appendChild(b); });
+  d.appendChild(opts);
+  var fb=document.createElement('div'); fb.className='fb'; fb.textContent='解析：'+q[3]; d.appendChild(fb);
+  qz.appendChild(d);
+});
+function updateStats(){
+  var k=0,s=0,u=0; Object.keys(famState).forEach(function(i){ if(famState[i]===2)k++; else if(famState[i]===1)s++; else u++; });
+  document.getElementById('stKnown').textContent=k; document.getElementById('stSeen').textContent=s; document.getElementById('stUnknown').textContent=u;
+  document.getElementById('stRead').textContent=Object.keys(readSet).length+' / 53';
+  document.getElementById('stQuiz').textContent=quizRight+' / 5';
+}
+document.getElementById('copyBtn').onclick=function(){
+  var t=document.getElementById('reflect').value;
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ document.getElementById('copyMsg').textContent='已复制 ✓'; }); }
+  else { document.getElementById('reflect').select(); try{document.execCommand('copy'); document.getElementById('copyMsg').textContent='已复制 ✓';}catch(e){} }
+};
+setMode('read');
+updateStats();
+</script>
+</body>
+</html>

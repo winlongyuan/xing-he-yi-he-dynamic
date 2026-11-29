@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物称与人称 · 课堂数据互动实验室（动态版）| 英汉语言对比数据工程 第五章</title>
+<style>
+  :root {
+    --ink: #1c2b3a;
+    --brand: #14557e;
+    --brand-dark: #0e3d5c;
+    --accent: #c96a1b;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --line: #d7e0e8;
+    --muted: #5a6b7a;
+    --good: #1e7d4f;
+    --bad: #b3261e;
+    --bar-bg: #e8eef3;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header.topbar {
+    background: var(--brand-dark);
+    color: #fff;
+    padding: 28px 20px 22px;
+    text-align: center;
+  }
+  header.topbar h1 { margin: 0 0 8px; font-size: 1.7rem; line-height: 1.4; }
+  header.topbar p { margin: 4px 0; opacity: 0.92; font-size: 1rem; }
+  header.topbar a.back-link { color: #fff; }
+  .topbar-row {
+    display: flex; justify-content: center; align-items: center;
+    gap: 14px; flex-wrap: wrap; margin-top: 12px;
+  }
+  .lang-toggle {
+    background: #fff; color: var(--brand-dark); border: none;
+    font-size: 1rem; font-weight: 700; padding: 8px 18px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .backend-status {
+    font-size: 0.95rem; background: rgba(255,255,255,0.14);
+    padding: 6px 14px; border-radius: 999px;
+  }
+  .backend-status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .dot.ok { background: #58d68d; }
+  .dot.warn { background: #f5b041; }
+  nav.mainnav {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--brand); color: #fff;
+    display: flex; flex-wrap: wrap; justify-content: center;
+    padding: 0 8px;
+  }
+  nav.mainnav a {
+    color: #fff; text-decoration: none; font-size: 1rem;
+    padding: 12px 14px; display: block;
+  }
+  nav.mainnav a:hover { background: var(--brand-dark); }
+  nav.coursenav {
+    background: #fdf6ec; color: var(--ink);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 8px; padding: 12px 8px; border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+  }
+  nav.coursenav span { font-weight: 700; color: var(--accent); }
+  nav.coursenav a {
+    color: var(--brand-dark); text-decoration: none; font-weight: 700;
+    padding: 6px 16px; border: 1.5px solid var(--brand); border-radius: 999px;
+    background: #fff;
+  }
+  nav.coursenav a:hover { background: var(--brand); color: #fff; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+  section.card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 24px 22px; margin-bottom: 26px;
+  }
+  section.card h2 {
+    margin: 0 0 6px; font-size: 1.45rem; color: var(--brand-dark);
+    border-bottom: 3px solid var(--accent); padding-bottom: 8px;
+  }
+  section.card h3 { margin: 22px 0 8px; font-size: 1.15rem; color: var(--brand); }
+  .subtitle { color: var(--muted); font-size: 0.98rem; margin: 0 0 14px; }
+  .note {
+    background: #fdf6ec; border-left: 5px solid var(--accent);
+    padding: 12px 16px; border-radius: 6px; margin: 14px 0; font-size: 0.98rem;
+  }
+  .note.blue { background: #eef5fb; border-left-color: var(--brand); }
+  .note.green { background: #edf7f1; border-left-color: var(--good); }
+  .btn {
+    background: var(--brand); color: #fff; border: none; cursor: pointer;
+    font-size: 1.05rem; font-weight: 700; padding: 12px 24px;
+    border-radius: 8px; margin: 6px 6px 6px 0;
+  }
+  .btn:hover { background: var(--brand-dark); }
+  .btn.secondary { background: #e8eef3; color: var(--brand-dark); }
+  .btn.warn { background: var(--bad); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.small { font-size: 0.95rem; padding: 8px 16px; }
+  input[type="text"], textarea, select {
+    font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line);
+    border-radius: 8px; width: 100%; font-family: inherit;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  label { font-weight: 700; display: block; margin: 12px 0 6px; }
+  .radio-row { display: flex; gap: 20px; align-items: center; margin: 6px 0; }
+  .radio-row label { display: inline; font-weight: 400; margin: 0; }
+  .text-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 12px 0; }
+  .text-cols.two { grid-template-columns: repeat(2, 1fr); }
+  .text-card {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 14px;
+    background: #fbfcfe;
+  }
+  .text-card .tag {
+    display: inline-block; font-size: 0.85rem; font-weight: 700;
+    background: var(--brand); color: #fff; border-radius: 999px; padding: 2px 10px;
+    margin-bottom: 8px;
+  }
+  .text-card .tag.zh { background: var(--accent); }
+  .text-card p { margin: 6px 0; }
+  .text-card .en-text { font-size: 1.02rem; }
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0;
+  }
+  .metric {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 10px;
+    text-align: center; background: #fff;
+  }
+  .metric .num { font-size: 1.6rem; font-weight: 800; color: var(--brand-dark); line-height: 1.2; }
+  .metric .lbl { font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+  .metric.hl { border-color: var(--accent); background: #fdf6ec; }
+  .metric.hl .num { color: var(--accent); }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.98rem; }
+  .bar { height: 22px; background: var(--bar-bg); border-radius: 5px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--brand); border-radius: 5px; min-width: 2px; }
+  .bar > i.orange { background: var(--accent); }
+  .bar > i.green { background: var(--good); }
+  .bar-val { text-align: right; font-weight: 700; }
+  details { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+  summary { cursor: pointer; font-weight: 700; color: var(--brand); font-size: 1.05rem; }
+  table.wall { width: 100%; border-collapse: collapse; font-size: 0.98rem; margin-top: 10px; }
+  table.wall th, table.wall td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  table.wall th { background: #eef5fb; }
+  .vote-btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; margin: 8px 0;
+    background: #fbfcfe; border: 1.5px solid var(--line); color: var(--ink);
+    font-size: 1.02rem; padding: 12px 16px; border-radius: 8px; cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--brand); }
+  .quiz-opt:disabled { cursor: default; opacity: 0.75; }
+  .quiz-opt.correct { border-color: var(--good); background: #edf7f1; }
+  .quiz-opt.wrong { border-color: var(--bad); background: #fdecea; }
+  .explain { font-size: 0.98rem; margin: 6px 0 14px; display: none; }
+  .explain.show { display: block; }
+  .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 0.92rem; padding: 10px 16px 40px; }
+  .msg { margin: 10px 0; font-weight: 700; }
+  .msg.ok { color: var(--good); }
+  .msg.err { color: var(--bad); }
+  .chain-steps { margin: 10px 0; }
+  .chain-steps p { margin: 4px 0; }
+  .cls-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .cls-btns .btn { margin: 0; }
+  .cls-btns .btn:disabled { opacity: 0.55; }
+  .cls-btns .btn.picked-correct { background: var(--good); }
+  .cls-btns .btn.picked-wrong { background: var(--bad); }
+  .sent-row { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .sent-row:last-child { border-bottom: none; }
+  .sent-row .en-text { font-size: 1.05rem; }
+  .sent-row .zh-text { color: var(--muted); font-size: 0.98rem; margin: 4px 0; }
+  .sent-row .fb { font-size: 0.98rem; margin: 6px 0 0; display: none; }
+  .sent-row .fb.show { display: block; }
+  .sent-row .fb.ok { color: var(--good); font-weight: 700; }
+  .sent-row .fb.no { color: var(--bad); font-weight: 700; }
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    .text-cols, .text-cols.two { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    .bar-row { grid-template-columns: 110px 1fr 56px; }
+    section.card { padding: 18px 14px; }
+    nav.mainnav a { padding: 10px 8px; font-size: 0.95rem; }
+  }
+  /* 课堂口令门：未解锁时隐藏全部课件内容，只显示口令卡 */
+  body.locked header, body.locked nav, body.locked main { display: none; }
+  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .gate-card { max-width: 480px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08); }
+  .gate-card h1 { font-size: 1.35rem; margin: 0 0 8px; }
+  .gate-card p { color: var(--muted); }
+  .gate-card label { display: block; font-weight: 700; margin: 14px 0 6px; }
+  .gate-card input { width: 100%; box-sizing: border-box; font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; }
+  .gate-card .btn { margin-top: 14px; }
+</style>
+</head>
+<body class="locked">
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h1>物称与人称 · 课堂数据互动实验室</h1>
+    <p>《英汉语言对比数据工程》第五章 · 动态版</p>
+    <p>请输入课堂口令进入实验室（口令由老师在课上公布）。</p>
+    <form id="gateForm">
+      <label for="gatePin">课堂口令</label>
+      <input type="password" id="gatePin" autocomplete="off" placeholder="请输入课堂口令">
+      <button class="btn" id="gateBtn" type="submit">进入实验室</button>
+      <p class="msg" id="gateMsg"></p>
+    </form>
+  </div>
+</div>
+
+<header class="topbar">
+  <h1>物称与人称 · 课堂数据互动实验室</h1>
+  <p>Impersonal vs. Personal — 《英汉语言对比数据工程》第五章</p>
+  <p>教材：连淑能《英汉对比研究》第五章（第 104–117 页） · 适用：翻译专业 / 智能翻译工程</p>
+  <p><a class="back-link" href="fanfu-yujian.html">← 第四章：繁复与简短</a></p>
+  <div class="topbar-row">
+    <button class="lang-toggle" id="langToggle" type="button">EN</button>
+    <span class="backend-status" id="backendStatus"><span class="dot warn"></span>正在连接云端数据库…</span>
+  </div>
+</header>
+
+<nav class="mainnav">
+  <a href="#theory" data-i18n="nav_theory">理论导读</a>
+  <a href="#lab" data-i18n="nav_lab">数据实验室</a>
+  <a href="#mine" data-i18n="nav_mine">学生动手</a>
+  <a href="#verify" data-i18n="nav_verify">验证环节</a>
+  <a href="#discuss" data-i18n="nav_discuss">课堂讨论</a>
+  <a href="#quiz" data-i18n="nav_quiz">课堂小测</a>
+  <a href="#guide" data-i18n="nav_guide">教师指南</a>
+  <a href="#stats" data-i18n="nav_stats">教师统计</a>
+  <a href="#model" data-i18n="nav_model">物称指数</a>
+</nav>
+
+<nav class="coursenav">
+  <span>章节导航：</span>
+  <a href="index.html">第三章 形合与意合</a>
+  <span>|</span>
+  <a href="fanfu-yujian.html">第四章 繁复与简短</a>
+  <span>|</span>
+  <span>第五章 物称与人称（本章）</span>
+</nav>
+
+<main>
+
+<!-- ============ 1. 理论导读 ============ -->
+<section class="card" id="theory">
+  <h2 data-i18n="sec_theory">1 · 理论导读</h2>
+  <p class="subtitle">先读懂概念，再用数据验证。Theory first, then verify with data.</p>
+
+  <h3>核心论点 · 英语重物称，汉语重人称（书 104 页）</h3>
+  <p>英语较常用物称表达法：不用人称主语来叙述，而是让事物以客观的口气呈现出来，表达客观事物如何作用于人的感知。汉语则较注重主体思维，以“万物皆备于我”作主导，常用人称主语。汉语重人称、英语重物称，主要表现在如何使用主语和动词这两方面。</p>
+  <div class="note blue">
+    英语的物称句常常带有隐喻或拟人化（personification）修辞色彩，语气含蓄，令人回味；而汉语的“有灵动词”一般只能与人称搭配，汉语“无灵主语”与“有灵动词”搭配，通常只用作拟人化修辞。
+  </div>
+
+  <h3>第一类 · 抽象名词或无生命事物作主语 + 有灵动词（书 104–106 页）</h3>
+  <p>英语这类句式用“无灵主语”（inanimate subject）+“有灵动词”（animate verb）：主语是抽象名词或无生命的事物名称，谓语动词本来是表示人的动作或行为的。常用的有灵动词有 see、find、bring、give、escape、surround、kill、deprive、seize、send、know、tell、permit、invite、take、drive、prevent … from 等。</p>
+  <p>例：<em>Words fail me!</em>（我惊得/吓得就是说不出话来！）<em>An idea suddenly struck me.</em>（我突然想到了一个主意。）<em>A strange peace came over her when she was alone.</em>（她独处时便感到一种特殊的安宁。）<em>The year 1959 saw the first appearance of a real flying ship in the world.</em>（1959 年，世界上第一艘真正的飞船出现了。）</p>
+  <p>汉英转换时，用“物称”代替“人称”常常是有效的手段。例：<em>The sight of the big tree always reminds me of my childhood.</em>（一看到那棵大树，我便想起了童年的情景。）<em>Your name obstinately escapes me.</em>（我怎么也想不起你的名字。）<em>Sleep did not visit him …</em>（他还是毫无睡意。）</p>
+
+  <h3>第二类 · 用非人称代词 it 作主语（书 106–107 页）</h3>
+  <p>it 作主语有三种用法：</p>
+  <p>（1）用作先行词（preparatory “it”），代替真正的主语或宾语：<em>It never occurred to me that she was so dishonest.</em>（我从来也没有想到她这么不老实。）</p>
+  <p>（2）用作虚义词（unspecified “it”），代替的主语是难以言明的现象或情形，如自然现象、时间、空间以及惯用语：<em>It's only half an hour's walk to the ferry.</em>（只要走半个钟头就可以到轮渡。）</p>
+  <p>（3）用作强调词（emphatic “it”），引导所要强调的成分：<em>It is in the hour of trial that a man finds his true profession.</em>（人总是在面临考验的关头，才发现自己的专长。）</p>
+
+  <h3>第三类 · There be 句式及不定代词 one 作主语（书 107 页）</h3>
+  <p><em>In 1958, there was a strike participated in by five thousand workers.</em>（1958 年，五千个工人参加了一次罢工。）汉语则采用比较具体的人称或事物作主语，或不用主语。用不定代词 one 作主语的句子也具有非人称倾向。</p>
+
+  <h3>汉英转换四法 · 用“物称”代替“人称”</h3>
+  <p>① 把非人称主语转换成汉语的人称主语；② 把非人称主语句转换成汉语的无主句或主语泛称句（例：<em>The mastery of a language requires painstaking effort.</em> → 要掌握一门语言，必须下苦功夫。<em>Dusk found the little girl crying in the street.</em> → 黄昏时分，人们发现这个小女孩在街上哭泣。）；③ 把非人称主语转换成汉语的状语或介词短语（例：<em>March 1940 found me working in a small construction firm.</em> → 1940年3月，我在一家小型建筑公司工作。<em>Investigation led us to the foregoing conclusion.</em> → 经过调查，我们得出了上述的结论。）；④ 教材后半部分还有更多转换方法，待补读第 6、7、9、11、12、13 页后补充。</p>
+
+  <h3>文化根源 · 主体思维与客体思维</h3>
+  <p>汉语注重主体思维，“万物皆备于我”，从自我出发来叙述客观事物；英语注重客体思维，让事物以客观的口气呈现出来。洪堡特认为：“汉语是一种充盈着人的主体意识、具有很强的人文性的语言。”</p>
+
+  <h3>书中参照值（数量化表述）</h3>
+  <div class="metric-grid">
+    <div class="metric"><div class="num">18 句</div><div class="lbl">教材第五章英文例句总数</div></div>
+    <div class="metric"><div class="num">100%</div><div class="lbl">18 句例句的物称指数（全是物称句）</div></div>
+    <div class="metric"><div class="num">14 / 3 / 1</div><div class="lbl">三类分布：第一类 14 句、it 3 句、there be 1 句</div></div>
+  </div>
+  <div class="note">
+    <strong>教学提示 · 18 句是挑选的例句，不是随机抽样：</strong>100% 的物称指数说明教材特意挑物称句来讲清概念，不能直接当作“英语平均每 100 句里有 100 句物称”。英语的真实物称指数要靠学生自带文本实测——议论文偏高、叙事文偏低，一般在 40%–70% 之间。这一点和第四章的 parody 句一样：极端值只能说明“能够达到何种程度”，不能代表常规水平。
+  </div>
+</section>
+
+<!-- ============ 2. 数据实验室 ============ -->
+<section class="card" id="lab">
+  <h2 data-i18n="sec_lab">2 · 数据实验室</h2>
+  <p class="subtitle">先给 18 句例句分类，再练汉英转换，最后看物称指数与繁复指数的对照。Click to run the numbers.</p>
+
+  <div class="note blue">
+    <strong>统计口径（全课统一）：</strong>物称指数 = 非人称主语句数 ÷ 句子总数 × 100。非人称主语四类：① 抽象名词主语；② 无生命事物主语；③ it 作主语；④ there be 句式。<strong>被动句不单独计入</strong>（主语是物称名词时按其名词类别计入）。英文按 . ! ? 切句，按词计；平均句长 = 总词数 ÷ 句子数。判定是规则判定的“近似口径”，主语拿不准的句子标为“待判断”，计入分母、不计入分子，课堂上由学生人工判定。
+  </div>
+
+  <h3>实验一 · 教材 18 句例句分类标注</h3>
+  <p class="subtitle">每句点一个类别：第一类是抽象名词/无生命事物主语，第二类是 it 作主语，第三类是 there be 句式。首次答对才计分，答错可以再试。</p>
+  <p><strong>首次答对 <span id="clsScore">0</span> / 18</strong>
+  <button class="btn small secondary" id="btnClsAll" type="button">显示全部答案</button>
+  <button class="btn small secondary" id="btnClsReset" type="button">重新开始</button></p>
+  <div id="clsGroups"></div>
+  <p><button class="btn" id="btnClsStats" type="button">一键统计 18 句</button></p>
+  <div id="clsStatsResult"></div>
+
+  <h3>实验二 · 汉英转换练习（物称翻译）</h3>
+  <p class="subtitle">先自己试着把汉语句子译成英文（要求用物称主语），再点“显示英文译文”对照。练 3–5 句即可。</p>
+  <div id="convList"></div>
+
+  <h3>实验三 · 繁复指数对照（模仿第四章）</h3>
+  <p class="subtitle">同一段文本，同时测物称指数和繁复指数（第四章模型：句长分 × 45% + 从属密度分 × 30% + 长句占比 × 25%），看两者是否相关。</p>
+  <div class="text-cols two">
+    <div class="text-card"><span class="tag">A 组 · 教材 18 句例句串联</span><p class="en-text" id="cmpTextA"></p></div>
+    <div class="text-card"><span class="tag zh">B 组 · 人称叙事示例（自编教学示例）</span><p class="en-text" id="cmpTextB"></p></div>
+  </div>
+  <button class="btn" id="btnCompare" type="button">对照两组</button>
+  <div id="compareResult"></div>
+</section>
+
+<!-- ============ 3. 学生动手 ============ -->
+<section class="card" id="mine">
+  <h2 data-i18n="sec_mine">3 · 学生动手 · 我的数据</h2>
+  <p class="subtitle">粘贴一段英文，先点分析；算完可以提交到班级汇总。Your text, your data.</p>
+
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="myLang" value="en" checked> 英文 English（物称指数）</label>
+    <label><input type="radio" name="myLang" value="zh"> 中文 Chinese（人称句占比对照，仅本地计算）</label>
+  </div>
+
+  <label for="myText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="myText" placeholder="例如：粘贴一段英语课文，再点下面的"分析我的文本"。"></textarea>
+  <div>
+    <button class="btn" id="btnAnalyzeMine" type="button" data-i18n="btn_analyze">分析我的文本</button>
+  </div>
+  <div id="myResult"></div>
+  <div id="mySentences"></div>
+
+  <h3>第三步：提交到班级汇总（仅英文）</h3>
+  <p class="subtitle">物称指数是针对英文的指标；中文只做人称句占比对照，不提交（避免两种指标混在同一个班级平均数里）。</p>
+  <label for="myNickname">昵称 / 学号后两位（用于班级数据墙，不收集真实姓名）</label>
+  <input type="text" id="myNickname" maxlength="20" placeholder="例如：小林 / 07">
+  <div>
+    <button class="btn" id="btnSubmitMine" type="button" data-i18n="btn_submit" disabled>提交到班级汇总</button>
+  </div>
+  <p class="msg" id="submitMsg"></p>
+
+  <h3>班级数据墙（全班提交，实时同步）</h3>
+  <p>
+    <button class="btn small secondary" id="btnRefreshWall" type="button" data-i18n="btn_refresh">刷新数据墙</button>
+  </p>
+  <div id="wallSummary"><p>正在加载班级数据…</p></div>
+  <div style="overflow-x:auto;">
+    <table class="wall">
+      <thead>
+        <tr><th>昵称</th><th>语言</th><th>词数</th><th>平均句长</th><th>物称句数</th><th>物称指数</th><th>提交时间</th></tr>
+      </thead>
+      <tbody id="wallBody"><tr><td colspan="8">正在加载…</td></tr></tbody>
+    </table>
+  </div>
+
+  <h3>教师清空（需 PIN）</h3>
+  <p class="subtitle">下课或新一轮实验前清空全班数据。清空后提交、投票、小测记录全部删除，不可恢复。只清第五章的数据，不动第三、四章。</p>
+  <label for="clearPin">教师 PIN</label>
+  <input type="text" id="clearPin" maxlength="20" placeholder="输入教师 PIN" autocomplete="off">
+  <div>
+    <button class="btn warn" id="btnClear" type="button" data-i18n="btn_clear">清空班级数据</button>
+  </div>
+  <p class="msg" id="clearMsg"></p>
+</section>
+
+<!-- ============ 4. 验证环节 ============ -->
+<section class="card" id="verify">
+  <h2 data-i18n="sec_verify">4 · 验证环节 · 假设检验</h2>
+  <p class="subtitle">先看"数据怎么说"，再投票：证实 / 证伪 / 存疑。Vote after reading the data.</p>
+  <div id="hypotheses"></div>
+  <div class="note green">
+    <strong>引导总结：</strong>教材 18 句例句物称指数 100%，是因为例句是特意挑选的；学生自带文本的实测指数才是验证论点的关键。物称与繁复是两个维度：18 句例句物称指数 100%、繁复指数却只有 11.15 分（简短），叙事示例物称指数 0%、繁复指数 9.74 分（也是简短）——<strong>物称指数高不等于句子繁复</strong>，物称看主语选择，繁复看句长与从属结构。汉译英要把人称主语换成物称主语，英译汉则反过来，这是翻译时最实在的落点。
+  </div>
+</section>
+
+<!-- ============ 5. 课堂讨论 ============ -->
+<section class="card" id="discuss">
+  <h2 data-i18n="sec_discuss">5 · 课堂讨论</h2>
+  <p class="subtitle">结合刚才的数据，小组讨论 3–5 分钟，派代表发言。Discuss in groups, then share.</p>
+  <ol>
+    <li>
+      <strong>物称与客观性：英语多用物称主语，是不是就更客观？</strong>
+      <details><summary>讨论提示</summary>
+      <p>物称句常被说成“客观”，因为主语不是“我”而是事物本身。但 <em>Words fail me!</em>（我惊得说不出话来）明明是很主观的感受，用的却是物称主语 <em>Words</em>。再想想 <em>Your name obstinately escapes me</em>（我怎么也想不起你的名字）里的 <em>obstinately</em>（固执地）——物称主语 + 拟人化副词，感情色彩一点也不比人称句淡。所以：物称带来的是“客观的口气”，不等于客观的内容；翻译时既要换主语，也要留住语气。</p></details>
+    </li>
+    <li>
+      <strong>机器翻译怎么处理物称句？</strong>
+      <details><summary>讨论提示</summary>
+      <p>机翻常常把物称句直译成人称句，或者把主语译得很生硬。比如 <em>Words fail me!</em> 如果直译成“话失败了我”，问题出在哪？再试一句：<em>Sleep did not visit him.</em> 直译“睡眠没有拜访他”为什么别扭？想想教材的译法（他还是毫无睡意）是怎么把“物称”转成汉语习惯的表达的。机器翻译要翻好物称句，关键不是换词，而是换主语、换句式。</p></details>
+    </li>
+    <li>
+      <strong>汉语“万物皆备于我”：汉语重人称，反映了什么样的思维方式？</strong>
+      <details><summary>讨论提示</summary>
+      <p>教材说汉语注重主体思维，“万物皆备于我”，从自我出发来叙述客观事物；洪堡特说汉语“是一种充盈着人的主体意识、具有很强的人文性的语言”。结合刚才的汉英转换练习想想：为什么汉语句子常常以“我”开头，而英译时要把“我”藏起来、让事物作主语？这种差异是语言习惯，还是思维方式？翻译时应该顺着译入语的习惯走，还是保留原文的主语视角？</p></details>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ 6. 课堂小测 ============ -->
+<section class="card" id="quiz">
+  <h2 data-i18n="sec_quiz">6 · 评价 · 课堂小测</h2>
+  <p class="subtitle">三道题，点选项即时判对错；答完显示得分，可以提交到班级统计。3 questions, instant feedback.</p>
+  <div>
+    <button class="btn small secondary" id="btnToggleAllAnswers" type="button">查看全部答案</button>
+    <button class="btn small secondary" id="btnRetakeQuiz" type="button" style="display:none;">重答</button>
+  </div>
+  <p class="subtitle">提示：查看过答案的题，在判分时计为未答对；重答会清掉已展开的答案。</p>
+  <div id="quizBox"></div>
+  <div id="quizResult"></div>
+</section>
+
+<!-- ============ 7. 教师指南 ============ -->
+<section class="card" id="guide">
+  <h2 data-i18n="sec_guide">7 · 教师指南</h2>
+  <p class="subtitle">点击展开查看 45 分钟课堂流程、教学提示与课后作业。For the teacher.</p>
+  <details>
+    <summary>45 分钟课堂流程（点击展开）</summary>
+    <table class="wall">
+      <thead><tr><th>环节</th><th>时间</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>导入</td><td>5 分钟</td><td>用 <em>Words fail me!</em> 开场：先让学生直译，再公布教材译文“我惊得说不出话来”，问主语去哪了——引出物称与人称。</td></tr>
+        <tr><td>理论导读</td><td>10 分钟</td><td>讲清三类非人称主语（抽象名词/无生命事物、it、there be）与汉英转换四法，点明“英语重物称、汉语重人称”。</td></tr>
+        <tr><td>数据实验</td><td>15 分钟</td><td>学生做 18 句分类标注（首次答对计分），再练汉英转换 3–5 句，看繁复指数对照；每人粘贴一段自选英文，提交到班级汇总。</td></tr>
+        <tr><td>验证讨论</td><td>10 分钟</td><td>对照"数据怎么说"投票 H1–H3，讨论三道讨论题（物称与客观性、机器翻译、万物皆备于我）。</td></tr>
+        <tr><td>小测总结</td><td>5 分钟</td><td>三道小测即时反馈，总结“物称看主语、繁复看结构，两者是不同维度”，布置课后作业。</td></tr>
+      </tbody>
+    </table>
+    <h3>教学提示</h3>
+    <ul>
+      <li><strong>18 句是挑选例句，100% 不能当英语平均水平：</strong>教材例句是特意挑的物称句，物称指数 100% 只说明“英语可以这样表达”，不能代表常规水平；常规参照值要看学生自带文本的实测（议论文偏高、叙事文偏低，一般 40%–70%）。</li>
+      <li><strong>判定是近似口径，unknown 句人工判定：</strong>分析器按句首主语规则判定，主语拿不准的句子标为“待判断”，计入分母、不计入分子；课堂上可让学生讨论这些句子的主语到底算哪一类。</li>
+      <li><strong>被动句不计入物称指数：</strong>按本课口径，被动句不单独算一类；主语是物称名词时按其名词类别计入（例：<em>creativity is traded away</em> 的主语 creativity 是抽象名词，计入第一类）。</li>
+      <li><strong>物称指数高不等于句子繁复：</strong>18 句例句物称指数 100%、繁复指数却只有 11.15 分（简短），因为例句都很短（平均句长 8.83 词）；繁复看句长与从属结构，物称看主语选择，两者是不同维度，不要混为一谈。</li>
+      <li><strong>Supabase 休眠：</strong>免费项目闲置 7 天会暂停，上课前一天打开一次本页（或点一次刷新）即可唤醒；首次唤醒加载会慢几秒，属正常现象。</li>
+      <li><strong>网络不佳时：</strong>本地分析（数据实验室、学生动手分析、分类标注、小测判分）不依赖后端，断网也能做；只有提交、投票、数据墙、统计需要联网。</li>
+    </ul>
+    <h3>课后作业</h3>
+    <p>1. 用本页工具测一段自选英文的物称指数，逐句判断主语类别，写出实测句数、物称句数与指数，并说明哪几句是“待判断”、你是怎么判的。</p>
+    <p>2. 把 3 句汉语句子译成英文，要求用物称主语，再用本页工具测一测译文的物称指数，和中文原文的人称句占比对照。</p>
+  </details>
+</section>
+
+<!-- ============ 8. 教师统计 ============ -->
+<section class="card" id="stats">
+  <h2 data-i18n="sec_stats">8 · 教师统计视图</h2>
+  <p class="subtitle">全班数据汇总：平均物称指数、提交分布、投票分布、小测得分分布。Live class statistics.</p>
+  <p><button class="btn" id="btnRefreshStats" type="button" data-i18n="btn_stats">刷新统计</button></p>
+  <div id="statsBox"><p>点"刷新统计"查看全班数据。</p></div>
+</section>
+
+<!-- ============ 9. 物称指数模型 ============ -->
+<section class="card" id="model">
+  <h2 data-i18n="sec_model">9 · 物称指数模型</h2>
+  <p class="subtitle">把主语类型合成一个 0–100 的“物称指数”，测一段英文有多“物称”；再拿一对译文对照，看翻译是把人称换成了物称，还是把物称换回了人称。The Impersonal Index.</p>
+
+  <div class="note blue">
+    <strong>模型公式：</strong>物称指数 = 非人称主语句数 ÷ 句子总数 × 100。非人称主语四类：① 抽象名词主语；② 无生命事物主语；③ it 作主语；④ there be 句式。分档：40 分以下偏人称（Personal-leaning），40–70 分居中（Mixed），70 分以上偏物称（Impersonal-leaning）。
+    <br><strong>判定口径：</strong>分析器按句首主语规则判定，是“近似口径”；主语拿不准的句子标为“待判断”，计入分母、不计入分子。被动句不单独计入（主语是物称名词时按其名词类别计入）。
+    <br><strong>繁复指数对照：</strong>同一段文本可同时测繁复指数（第四章模型：句长分 × 45% + 从属密度分 × 30% + 长句占比 × 25%）。物称看主语选择，繁复看句长与从属结构，两者是不同维度：教材 18 句物称指数 100%、繁复指数只有 11.15 分（简短）。
+    <br><strong>注意：</strong>指数只在本地计算，不提交到班级数据墙；数据墙只收句子数、词数、平均句长、物称句数与物称指数。
+  </div>
+
+  <h3>用法一 · 单文本检测</h3>
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelLang" value="en" checked> 英文 English</label>
+    <label><input type="radio" name="modelLang" value="zh"> 中文 Chinese（只看人称句占比）</label>
+  </div>
+  <label for="modelText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="modelText" placeholder="例如：粘贴一段英语课文，再点下面的“测一测物称指数”。"></textarea>
+  <div>
+    <button class="btn" id="btnModelSingle" type="button">测一测物称指数</button>
+  </div>
+  <div id="modelSingleResult"></div>
+
+  <h3>用法二 · 翻译对照</h3>
+  <p class="subtitle">贴一对译文，看两边物称指数怎么变，验证人称与物称的互换。先选翻译方向，再贴文本。</p>
+  <label>翻译方向 / Direction</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelDir" value="en2zh" checked> 英译汉（英文是原文）</label>
+    <label><input type="radio" name="modelDir" value="zh2en"> 汉译英（中文是原文）</label>
+  </div>
+  <label for="modelPairEn">英文 / English</label>
+  <textarea id="modelPairEn" placeholder="英文原文或英文译文"></textarea>
+  <label for="modelPairZh">中文 / Chinese</label>
+  <textarea id="modelPairZh" placeholder="中文译文或中文原文"></textarea>
+  <div>
+    <button class="btn" id="btnModelPair" type="button">对照两边指数</button>
+  </div>
+  <div id="modelPairResult"></div>
+
+  <h3>教材参照组（实时算出）</h3>
+  <p class="subtitle">下面这张表是拿教材例句实时算出来的，不是写死的数字；点“刷新参照”可重算。</p>
+  <p><button class="btn small" id="btnModelRef" type="button">刷新参照</button></p>
+  <div id="modelRefTable"><p>点“刷新参照”查看教材各组物称指数。</p></div>
+</section>
+
+</main>
+
+<footer>
+  <p>《英汉语言对比数据工程》第五章《物称与人称》· 课堂数据互动实验室（动态版）</p>
+  <p>例句来源：连淑能《英汉对比研究》第五章（第 104–117 页），例句、数字、译文均为教材原句；数据口径见"数据实验室"说明（物称指数 = 非人称主语句数 ÷ 句子总数 × 100，四类判定，被动句不计；判定为近似口径）；统计在浏览器内完成，提交结果存入班级数据库。</p>
+  <p>隐私说明：仅收集昵称 / 学号后两位与分析结果，不收集真实姓名、学号全号等个人信息；教师清空后数据不可恢复。</p>
+</footer>
+
+<script src="./fanfu-analyze.js"></script>
+<script src="./wucheng-analyze.js"></script>
+<script>
+(function () {
+  'use strict';
+  var W = window.WuchengAnalyze;
+  var F = window.FanfuAnalyze;
+
+  /* ================= 数据（教材例句、数字、译文一律照设计方案原样） ================= */
+  // cls: abstract = 第一类（抽象名词/无生命事物主语），it = 第二类（it 作主语），therebe = 第三类（there be）
+  var EXAMPLES = [
+    { id: 'E1', cls: 'abstract', en: "Words fail me!", zh: "我惊得/吓得就是说不出话来！" },
+    { id: 'E2', cls: 'abstract', en: "What has happened to you?", zh: "（译文见教材）" },
+    { id: 'E3', cls: 'abstract', en: "An idea suddenly struck me.", zh: "我突然想到了一个主意。" },
+    { id: 'E4', cls: 'abstract', en: "A strange peace came over her when she was alone.", zh: "她独处时便感到一种特殊的安宁。" },
+    { id: 'E5', cls: 'abstract', en: "Not a sound reached our ears.", zh: "（译文见教材）" },
+    { id: 'E6', cls: 'abstract', en: "The year 1959 saw the first appearance of a real flying ship in the world.", zh: "（译文见教材）" },
+    { id: 'E7', cls: 'abstract', en: "Friday started with a morning visit.", zh: "（译文见教材）" },
+    { id: 'E8', cls: 'abstract', en: "The sight of the big tree always reminds me of my childhood.", zh: "一看到那棵大树，我便想起了童年的情景。" },
+    { id: 'E9', cls: 'abstract', en: "Your name obstinately escapes me.", zh: "我怎么也想不起你的名字。" },
+    { id: 'E10', cls: 'abstract', en: "Sleep did not visit him although the silence of a dead world was on the jungle.", zh: "丛林中死一般沉寂，他还是毫无睡意。" },
+    { id: 'E11', cls: 'abstract', en: "The mastery of a language requires painstaking effort.", zh: "要掌握一门语言，必须下苦功夫。" },
+    { id: 'E12', cls: 'abstract', en: "Dusk found the little girl crying in the street.", zh: "黄昏时分，人们发现这个小女孩在街上哭泣。" },
+    { id: 'E13', cls: 'abstract', en: "March 1940 found me working in a small construction firm.", zh: "1940年3月，我在一家小型建筑公司工作。" },
+    { id: 'E14', cls: 'abstract', en: "Investigation led us to the foregoing conclusion.", zh: "经过调查，我们得出了上述的结论。" },
+    { id: 'E15', cls: 'it', en: "It never occurred to me that she was so dishonest.", zh: "我从来也没有想到她这么不老实。" },
+    { id: 'E16', cls: 'it', en: "It's only half an hour's walk to the ferry.", zh: "只要走半个钟头就可以到轮渡。" },
+    { id: 'E17', cls: 'it', en: "It is in the hour of trial that a man finds his true profession.", zh: "人总是在面临考验的关头，才发现自己的专长。" },
+    { id: 'E18', cls: 'therebe', en: "In 1958, there was a strike participated in by five thousand workers.", zh: "1958 年，五千个工人参加了一次罢工。" }
+  ];
+  var CLS_LABEL = { abstract: '第一类（抽象名词/无生命事物主语）', it: '第二类（it 作主语）', therebe: '第三类（there be 句式）' };
+  var CLS_SHORT = { abstract: '第一类', it: '第二类', therebe: '第三类' };
+
+  var CONV = [
+    { zh: "一看到那棵大树，我便想起了童年的情景。", en: "The sight of the big tree always reminds me of my childhood.", subject: "The sight", cls: "第一类" },
+    { zh: "近来忙于其他事务，未能早些复信，深感抱歉。", en: "I am very sorry that the pressure of other occupations has prevented me from sending an earlier reply to your letter.", subject: "the pressure of other occupations", cls: "第一类", note: "主句主语仍是 I，但真正的原因“压力”作了从句主语（物称）——这也是“转人称主语”的一种。" },
+    { zh: "恕我孤陋寡闻，对此关系一无所知。", en: "My total ignorance of the connection must plead my apology.", subject: "My total ignorance", cls: "第一类" },
+    { zh: "凭良心讲，你待我礼貌有加，我却受之有愧。", en: "My conscience told me that I deserved no extraordinary politeness.", subject: "My conscience", cls: "第一类" },
+    { zh: "调查结果证明，他就是那婴儿的生父。", en: "Investigation fathered the baby on him.", subject: "Investigation", cls: "第一类" },
+    { zh: "他走起路来，不知从何时起给人一种庄重的印象。", en: "A new dignity crept into his steps.", subject: "A new dignity", cls: "第一类" },
+    { zh: "我怎么也想不起你的名字。", en: "Your name obstinately escapes me.", subject: "Your name", cls: "第一类" },
+    { zh: "丛林中死一般沉寂，他还是毫无睡意。", en: "Sleep did not visit him although the silence of a dead world was on the jungle.", subject: "Sleep", cls: "第一类" },
+    { zh: "发怒之后，我不难过，也不后悔。", en: "Neither sorrow nor regret followed my passionate outburst.", subject: "Neither sorrow nor regret", cls: "第一类" }
+  ];
+
+  var NARRATIVE = "I got up at six this morning. I packed my bag and went to the airport. I met my friend at the gate. We talked about our trip. I felt excited because I had waited for this holiday for a long time.";
+
+  var HYPS = [
+    { id: 'H1', title: 'H1 · 英语科技文的物称指数高于日常对话',
+      dataSay: '实测：教材 18 句例句物称指数 100%（但这是挑选的例句，不能直接证实）；人称叙事示例 5 句物称指数 0%。两组繁复指数都很低（11.15 vs 9.74），同属“简短”档，说明物称差异与繁复无关。科技文、议论文的物称指数通常高于日常对话——你的自带文本数据是多少？投完票去数据墙看看全班的分布。' },
+    { id: 'H2', title: 'H2 · 汉语译文的物称指数低于英文原文',
+      dataSay: '实测 3 组对照：英文 3/3 物称（Words fail me! / An idea suddenly struck me. / The sight of the big tree always reminds me of my childhood.），汉译 0/3 物称——主语都是“我”（我惊得说不出话来。/ 我突然想到了一个主意。/ 一看到那棵大树，我便想起了童年的情景——第三句的“我”在句中，不在句首）。英译汉要把物称主语转成人称主语，汉译英则反过来。' },
+    { id: 'H3', title: 'H3 · it 作主语在正式文体中更常见',
+      dataSay: '实测：教材 18 句中 it 句 3 句（占 17%），其中先行词 1 句、虚义词 1 句、强调词 1 句；人称叙事示例 5 句中 it 句 0 句。it 的三种用法里，先行词 it（It never occurred to me …）最常见于正式文体。还需要更多文体的数据来验证。' }
+  ];
+
+  var QUIZ = [
+    { q: 'Q1 · 下列哪一句用了物称主语？',
+      opts: ['A. I can\'t describe it.', 'B. Words fail me!', 'C. I don\'t know what to say.', 'D. I\'m speechless.'],
+      answer: 1,
+      explain: '答案是 B。Words fail me! 的主语是 Words（无生命事物）+ 有灵动词 fail，是第一类物称句。A 句主语是 I，C 句主语是 I，D 句主语也是 I（I\'m = I am），三句都是人称句。' },
+    { q: 'Q2 · It never occurred to me that she was so dishonest. 中的 it 是什么用法？',
+      opts: ['A. 指代前文提到的事物', 'B. 先行词', 'C. 强调词', 'D. 虚义词'],
+      answer: 1,
+      explain: '答案是 B。it 在这里是先行词（preparatory "it"），代替真正的主语 that she was so dishonest（她这么不老实这件事）。虚义词 it 指自然现象、时间、空间（如 It\'s raining）；强调词 it 是 It is … that … 结构（如 It is in the hour of trial that …）。' },
+    { q: 'Q3 · 汉译英时，把“他走起路来，不知从何时起给人一种庄重的印象”译成 A new dignity crept into his steps.，这用了什么方法？',
+      opts: ['A. 把人称主语换成物称主语', 'B. 把物称主语换成人称主语', 'C. 用被动句', 'D. 用 there be 句式'],
+      answer: 0,
+      explain: '答案是 A。原文主语是“他”（人称），译文主语是 A new dignity（一种新的庄重，抽象名词），把人称主语换成了物称主语——这正是汉译英时用“物称”代替“人称”的典型做法。' }
+  ];
+
+  /* ================= i18n（切换导航、标题与按钮文字） ================= */
+  var I18N = {
+    zh: { nav_theory: '理论导读', nav_lab: '数据实验室', nav_mine: '学生动手', nav_verify: '验证环节',
+      nav_discuss: '课堂讨论', nav_quiz: '课堂小测', nav_guide: '教师指南', nav_stats: '教师统计', nav_model: '物称指数',
+      sec_theory: '1 · 理论导读', sec_lab: '2 · 数据实验室', sec_mine: '3 · 学生动手 · 我的数据',
+      sec_verify: '4 · 验证环节 · 假设检验', sec_discuss: '5 · 课堂讨论', sec_quiz: '6 · 评价 · 课堂小测',
+      sec_guide: '7 · 教师指南', sec_stats: '8 · 教师统计视图', sec_model: '9 · 物称指数模型',
+      btn_analyze: '分析我的文本', btn_submit: '提交到班级汇总', btn_refresh: '刷新数据墙',
+      btn_clear: '清空班级数据', btn_stats: '刷新统计', toggle: 'EN' },
+    en: { nav_theory: 'Theory', nav_lab: 'Data Lab', nav_mine: 'My Data', nav_verify: 'Verify',
+      nav_discuss: 'Discuss', nav_quiz: 'Quiz', nav_guide: 'Teacher Guide', nav_stats: 'Statistics', nav_model: 'Impersonal Index',
+      sec_theory: '1 · Theory', sec_lab: '2 · Data Lab', sec_mine: '3 · Hands-on · My Data',
+      sec_verify: '4 · Verify · Hypotheses', sec_discuss: '5 · Discussion', sec_quiz: '6 · Quiz',
+      sec_guide: '7 · Teacher Guide', sec_stats: '8 · Class Statistics', sec_model: '9 · Impersonal Index',
+      btn_analyze: 'Analyze my text', btn_submit: 'Submit to class wall', btn_refresh: 'Refresh wall',
+      btn_clear: 'Clear class data', btn_stats: 'Refresh statistics', toggle: '中文' }
+  };
+  var uiLang = 'zh';
+  function applyI18n() {
+    var dict = I18N[uiLang];
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.getElementById('langToggle').textContent = dict.toggle;
+  }
+  document.getElementById('langToggle').addEventListener('click', function () {
+    uiLang = uiLang === 'zh' ? 'en' : 'zh';
+    applyI18n();
+  });
+
+  /* ================= 工具 ================= */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+  function mean(arr) { return arr.length ? arr.reduce(function (s, x) { return s + x; }, 0) / arr.length : 0; }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    var res = await fetch(path, {
+      method: opts.method || 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.ok === false) {
+      throw new Error((data && data.error) || ('HTTP ' + res.status));
+    }
+    return data;
+  }
+
+  /* ================= 课堂口令门（服务器端验证 /api/gate） ================= */
+  var GATE_KEY = 'lab_gate_ok';
+  function bootAfterUnlock() {
+    checkBackend().then(function () {
+      loadWall();
+      loadVotes();
+    });
+  }
+  function unlockGate() {
+    document.body.classList.remove('locked');
+    var g = document.getElementById('gate');
+    if (g) g.remove();
+    try { sessionStorage.setItem(GATE_KEY, '1'); } catch (e) {}
+    bootAfterUnlock();
+  }
+  function initGate() {
+    var ok = false;
+    try { ok = sessionStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
+    if (ok) {
+      document.body.classList.remove('locked');
+      var g0 = document.getElementById('gate');
+      if (g0) g0.remove();
+      bootAfterUnlock();
+      return;
+    }
+    document.getElementById('gateForm').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var pin = document.getElementById('gatePin').value.trim();
+      var msg = document.getElementById('gateMsg');
+      var btn = document.getElementById('gateBtn');
+      if (!pin) {
+        msg.textContent = '请先输入课堂口令。';
+        msg.className = 'msg err';
+        return;
+      }
+      btn.disabled = true;
+      msg.textContent = '正在验证…';
+      msg.className = 'msg';
+      try {
+        await api('/api/gate', { method: 'POST', body: { pin: pin } });
+        unlockGate();
+      } catch (e) {
+        msg.textContent = e.message || '口令不对，请重新输入';
+        msg.className = 'msg err';
+        document.getElementById('gatePin').value = '';
+        document.getElementById('gatePin').focus();
+        btn.disabled = false;
+      }
+    });
+    document.getElementById('gatePin').focus();
+  }
+
+  /* ================= 物称指标卡片 ================= */
+  function impersonalLevel(idx) {
+    return idx < 40 ? '偏人称' : (idx <= 70 ? '居中' : '偏物称');
+  }
+  function impersonalCards(r) {
+    var items = [
+      { n: r.sentences, l: '句子数' },
+      { n: r.units, l: '词数' },
+      { n: fmt(r.avgLen), l: '平均句长', hl: true },
+      { n: r.impersonal, l: '物称句数', hl: true },
+      { n: fmt(r.impersonalIndex) + '%', l: '物称指数', hl: true },
+      { n: impersonalLevel(r.impersonalIndex), l: '分档（<40 偏人称；40–70 居中；>70 偏物称）' },
+      { n: r.byType.abstract, l: '第一类：抽象/无生命主语' },
+      { n: r.byType.it, l: '第二类：it 作主语' },
+      { n: r.byType.therebe, l: '第三类：there be' },
+      { n: r.unknown, l: '待判断（计入分母，不计入分子）' },
+      { n: r.personal, l: '人称句数' }
+    ];
+    var html = '<div class="metric-grid">' + items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('') + '</div>';
+    return html;
+  }
+  function sentenceTable(r) {
+    var typeLabel = { abstract: '第一类', it: '第二类', therebe: '第三类', personal: '人称', unknown: '待判断' };
+    var rows = r.items.map(function (it, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + esc(it.subject || '—') + '</td><td>' + typeLabel[it.type] + '</td></tr>';
+    }).join('');
+    return '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>#</th><th>句子</th><th>主语</th><th>类别</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="subtitle">“待判断”的句子是规则拿不准的，课堂上由学生人工判定；判定结果不同时，物称指数会相应变化——这正是“近似口径”要讨论的地方。</p>';
+  }
+  function bars(rows) {
+    var max = 0;
+    rows.forEach(function (r) { if (r.value > max) max = r.value; });
+    if (max === 0) max = 1;
+    return rows.map(function (r) {
+      var w = Math.max(1, Math.round((r.value / max) * 100));
+      return '<div class="bar-row"><span>' + esc(r.label) + '</span>' +
+        '<div class="bar"><i class="' + (r.cls || '') + '" style="width:' + w + '%"></i></div>' +
+        '<span class="bar-val">' + fmt(r.value) + '</span></div>';
+    }).join('');
+  }
+
+  /* ================= 2. 数据实验室：实验一 分类标注 ================= */
+  var clsFirstCorrect = 0;
+  var clsDone = {};
+  var clsTried = {};
+  function renderClsGroups() {
+    var groups = [
+      { cls: 'abstract', title: '第一类 · 抽象名词 / 无生命事物主语 + 有灵动词（14 句）' },
+      { cls: 'it', title: '第二类 · it 作主语（3 句）' },
+      { cls: 'therebe', title: '第三类 · there be 句式（1 句）' }
+    ];
+    var html = '';
+    groups.forEach(function (g) {
+      html += '<h3>' + esc(g.title) + '</h3>';
+      EXAMPLES.forEach(function (ex, idx) {
+        if (ex.cls !== g.cls) return;
+        var live = W.classifySentence(ex.en);
+        html += '<div class="sent-row" id="sent-' + ex.id + '">' +
+          '<p class="en-text"><strong>' + ex.id.replace('E', '') + '.</strong> ' + esc(ex.en) + '</p>' +
+          '<p class="zh-text">' + esc(ex.zh) + '</p>' +
+          '<div class="cls-btns">' +
+          '<button class="btn small" type="button" data-sent="' + idx + '" data-cls="abstract">第一类</button>' +
+          '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-cls="it">第二类</button>' +
+          '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-cls="therebe">第三类</button>' +
+          '</div>' +
+          '<p class="fb" id="fb-' + ex.id + '"></p>' +
+          '<p class="subtitle" style="display:none;" id="ans-' + ex.id + '">主语：<strong>' + esc(live.subject) + '</strong>，属于' + esc(CLS_LABEL[live.type] || CLS_LABEL[ex.cls]) + '。</p>' +
+          '</div>';
+      });
+    });
+    $('clsGroups').innerHTML = html;
+    document.querySelectorAll('#clsGroups [data-sent]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = Number(btn.getAttribute('data-sent'));
+        var picked = btn.getAttribute('data-cls');
+        var ex = EXAMPLES[idx];
+        if (clsDone[ex.id]) return;
+        var fb = $('fb-' + ex.id);
+        var ans = $('ans-' + ex.id);
+        if (picked === ex.cls) {
+          clsDone[ex.id] = true;
+          if (!clsTried[ex.id]) clsFirstCorrect++;
+          clsTried[ex.id] = true;
+          btn.classList.add('picked-correct');
+          document.querySelectorAll('#sent-' + ex.id + ' [data-sent]').forEach(function (b) { b.disabled = true; });
+          fb.textContent = '✓ 答对了！';
+          fb.className = 'fb show ok';
+          ans.style.display = '';
+          $('clsScore').textContent = String(clsFirstCorrect);
+        } else {
+          clsTried[ex.id] = true;
+          btn.classList.add('picked-wrong');
+          btn.disabled = true;
+          fb.textContent = '✗ 不是这一类，再想想主语是什么。';
+          fb.className = 'fb show no';
+        }
+      });
+    });
+  }
+  $('btnClsAll').addEventListener('click', function () {
+    EXAMPLES.forEach(function (ex) {
+      var ans = $('ans-' + ex.id);
+      if (ans) ans.style.display = '';
+      document.querySelectorAll('#sent-' + ex.id + ' [data-sent]').forEach(function (b) {
+        if (b.getAttribute('data-cls') === ex.cls) b.classList.add('picked-correct');
+        b.disabled = true;
+      });
+      clsDone[ex.id] = true;
+    });
+  });
+  $('btnClsReset').addEventListener('click', function () {
+    clsFirstCorrect = 0;
+    clsDone = {};
+    clsTried = {};
+    $('clsScore').textContent = '0';
+    $('clsStatsResult').innerHTML = '';
+    renderClsGroups();
+  });
+  $('btnClsStats').addEventListener('click', function () {
+    var text = EXAMPLES.map(function (ex) { return ex.en; }).join(' ');
+    var r = W.analyzeImpersonal(text, 'en');
+    $('clsStatsResult').innerHTML = impersonalCards(r) +
+      '<p class="subtitle">18 句例句全是物称句，物称指数 100%——但记住：这是挑选的例句，不是随机抽样，不能直接当作英语的平均水平。</p>';
+  });
+  renderClsGroups();
+
+  /* ================= 2. 数据实验室：实验二 汉英转换 ================= */
+  function renderConv() {
+    var html = '';
+    CONV.forEach(function (c, i) {
+      html += '<div class="sent-row">' +
+        '<p><strong>' + (i + 1) + '.</strong> ' + esc(c.zh) + '</p>' +
+        '<button class="btn small" type="button" data-conv="' + i + '">显示英文译文</button>' +
+        '<div class="explain" id="convAns' + i + '"><p class="en-text">' + esc(c.en) + '</p>' +
+        '<p class="subtitle">物称主语：<strong>' + esc(c.subject) + '</strong>（' + esc(c.cls) + '）。' + (c.note ? esc(c.note) : '原文主语是人称，译文把主语换成了物称。') + '</p></div>' +
+        '</div>';
+    });
+    $('convList').innerHTML = html;
+    document.querySelectorAll('#convList [data-conv]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = Number(btn.getAttribute('data-conv'));
+        var ans = $('convAns' + i);
+        var show = !ans.classList.contains('show');
+        ans.classList.toggle('show', show);
+        btn.textContent = show ? '收起英文译文' : '显示英文译文';
+      });
+    });
+  }
+  renderConv();
+
+  /* ================= 2. 数据实验室：实验三 繁复指数对照 ================= */
+  $('cmpTextA').textContent = EXAMPLES.map(function (ex) { return ex.en; }).join(' ');
+  $('cmpTextB').textContent = NARRATIVE;
+  $('btnCompare').addEventListener('click', function () {
+    var textA = EXAMPLES.map(function (ex) { return ex.en; }).join(' ');
+    var ra = W.analyzeImpersonal(textA, 'en');
+    var fa = F.analyzeText(textA, 'en');
+    var ma = F.complexityIndex(fa, 'en');
+    var rb = W.analyzeImpersonal(NARRATIVE, 'en');
+    var fb = F.analyzeText(NARRATIVE, 'en');
+    var mb = F.complexityIndex(fb, 'en');
+    var html = '<div style="overflow-x:auto;"><table class="wall"><thead><tr>' +
+      '<th>组别</th><th>句子数</th><th>平均句长</th><th>物称指数</th><th>繁复指数</th><th>分级</th>' +
+      '</tr></thead><tbody>' +
+      '<tr><td>A 组 · 教材 18 句</td><td>' + ra.sentences + '</td><td>' + fmt(ra.avgLen) + ' 词</td><td><strong>' + fmt(ra.impersonalIndex) + '%</strong></td><td><strong>' + fmt(ma.index) + '</strong></td><td>' + esc(ma.level) + '</td></tr>' +
+      '<tr><td>B 组 · 人称叙事示例</td><td>' + rb.sentences + '</td><td>' + fmt(rb.avgLen) + ' 词</td><td><strong>' + fmt(rb.impersonalIndex) + '%</strong></td><td><strong>' + fmt(mb.index) + '</strong></td><td>' + esc(mb.level) + '</td></tr>' +
+      '</tbody></table></div>' +
+      '<h3>物称指数对照</h3>' + bars([
+        { label: 'A 组 · 教材 18 句', value: ra.impersonalIndex, cls: '' },
+        { label: 'B 组 · 叙事示例', value: rb.impersonalIndex, cls: 'orange' }
+      ]) +
+      '<h3>繁复指数对照</h3>' + bars([
+        { label: 'A 组 · 教材 18 句', value: ma.index, cls: '' },
+        { label: 'B 组 · 叙事示例', value: mb.index, cls: 'orange' }
+      ]) +
+      '<div class="note green"><strong>对照结论：</strong>物称指数一个 ' + fmt(ra.impersonalIndex) + '%、一个 ' + fmt(rb.impersonalIndex) + '%，天差地别；繁复指数却都在 10 分以下、同属“简短”档。' +
+      '物称看主语选择，繁复看句长与从属结构——<strong>物称指数高不等于句子繁复</strong>，两者是不同维度。教材例句都很短（A 组平均句长 ' + fmt(ra.avgLen) + ' 词），所以繁复指数很低。</div>';
+    $('compareResult').innerHTML = html;
+  });
+
+  /* ================= 后端连接状态 ================= */
+  async function checkBackend() {
+    try {
+      await api('/api/submissions?chapter=ch5');
+      $('backendStatus').innerHTML = '<span class="dot ok"></span>已连接云端数据库';
+      return true;
+    } catch (e) {
+      $('backendStatus').innerHTML = '<span class="dot warn"></span>未连接后端：仅本地分析可用（部署后自动连接）';
+      return false;
+    }
+  }
+
+  /* ================= 3. 学生动手 ================= */
+  var myLastResult = null;
+  var myLastLang = 'en';
+  $('btnAnalyzeMine').addEventListener('click', function () {
+    var text = $('myText').value;
+    var lang = document.querySelector('input[name="myLang"]:checked').value;
+    if (!text.trim()) {
+      $('myResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>';
+      $('mySentences').innerHTML = '';
+      return;
+    }
+    var r = W.analyzeImpersonal(text, lang);
+    myLastResult = r;
+    myLastLang = lang;
+    if (lang === 'zh') {
+      $('myResult').innerHTML =
+        '<div class="metric-grid">' +
+        '<div class="metric"><div class="num">' + r.sentences + '</div><div class="lbl">句子数</div></div>' +
+        '<div class="metric"><div class="num">' + r.units + '</div><div class="lbl">字数</div></div>' +
+        '<div class="metric"><div class="num">' + fmt(r.avgLen) + '</div><div class="lbl">平均句长</div></div>' +
+        '<div class="metric hl"><div class="num">' + r.personalStart + '</div><div class="lbl">人称主语开头句数</div></div>' +
+        '<div class="metric hl"><div class="num">' + fmt(r.personalRatio) + '%</div><div class="lbl">人称主语开头句占比</div></div>' +
+        '</div>' +
+        '<p class="subtitle">中文对照：这段中文里 ' + r.personalStart + ' / ' + r.sentences + ' 句以人称代词（我/我们/你/他/她/他们……）开头，人称句占比 ' + fmt(r.personalRatio) + '%。汉语重人称，物称指数是针对英文的指标，中文结果只作对照、<strong>不提交</strong>到班级数据墙。</p>';
+      $('mySentences').innerHTML = sentenceTableZh(r);
+      $('btnSubmitMine').disabled = true;
+      $('submitMsg').textContent = '中文结果不提交：物称指数只针对英文。';
+      $('submitMsg').className = 'msg';
+      return;
+    }
+    var fr = F.analyzeText(text, 'en');
+    var fm = F.complexityIndex(fr, 'en');
+    $('myResult').innerHTML = impersonalCards(r) +
+      '<h3>与教材 18 句参照值对比</h3>' +
+      '<p class="subtitle">物称指数对照（教材 18 句例句 100% 是挑选值，只作参照）</p>' + bars([
+        { label: '你的文本', value: r.impersonalIndex, cls: 'green' },
+        { label: '教材 18 句', value: 100, cls: '' }
+      ]) +
+      '<h3>繁复指数对照（第四章模型，本地计算，不提交）</h3>' +
+      '<p class="subtitle">你的文本繁复指数 <strong>' + fmt(fm.index) + '</strong>（' + esc(fm.level) + '），平均句长 ' + fmt(fr.avgLen) + ' 词、从属标记密度 ' + fmt(fr.subordDensity) + '、长句占比 ' + fmt(fr.longRatio) + '%。物称指数与繁复指数是不同维度：物称看主语，繁复看句长与从属结构。</p>';
+    $('mySentences').innerHTML = sentenceTable(r);
+    $('btnSubmitMine').disabled = false;
+    $('submitMsg').textContent = '';
+    $('submitMsg').className = 'msg';
+  });
+
+  function sentenceTableZh(r) {
+    var rows = r.items.map(function (it, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + (it.type === 'personal' ? '人称开头' : '其他') + '</td></tr>';
+    }).join('');
+    return '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>#</th><th>句子</th><th>开头类型</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  $('btnSubmitMine').addEventListener('click', async function () {
+    if (!myLastResult || myLastLang !== 'en') return;
+    var btn = $('btnSubmitMine');
+    btn.disabled = true;
+    try {
+      await api('/api/submissions', {
+        method: 'POST',
+        body: {
+          chapter: 'ch5',
+          nickname: $('myNickname').value.trim() || '匿名',
+          text_lang: 'en',
+          word_count: myLastResult.units,
+          connective_count: myLastResult.impersonal,
+          density: myLastResult.impersonalIndex,
+          avg_sentence_length: myLastResult.avgLen
+        }
+      });
+      $('submitMsg').textContent = '提交成功！已进入班级数据墙。';
+      $('submitMsg').className = 'msg ok';
+      loadWall();
+    } catch (e) {
+      $('submitMsg').textContent = '提交失败：' + e.message + '（请检查网络或后端连接）';
+      $('submitMsg').className = 'msg err';
+      btn.disabled = false;
+    }
+  });
+
+  async function loadWall() {
+    try {
+      var data = await api('/api/submissions?chapter=ch5');
+      var avg = (data.avgDensity === null || data.avgDensity === undefined) ? '' : '，班级平均物称指数 <strong>' + fmt(Number(data.avgDensity)) + '</strong>';
+      $('wallSummary').innerHTML = '<p>已提交 <strong>' + data.count + '</strong> 人' + avg + '。</p>';
+      var rows = data.items || [];
+      if (!rows.length) {
+        $('wallBody').innerHTML = '<tr><td colspan="7">还没有提交，快来做第一个吧。</td></tr>';
+        return;
+      }
+      $('wallBody').innerHTML = rows.map(function (r) {
+        var t = r.created_at ? new Date(r.created_at).toLocaleString('zh-CN', { hour12: false }) : '';
+        var avgL = (r.avg_sentence_length === null || r.avg_sentence_length === undefined) ? '—' : fmt(Number(r.avg_sentence_length));
+        return '<tr><td>' + esc(r.nickname || '匿名') + '</td><td>' + (r.text_lang === 'zh' ? '中文' : '英文') + '</td><td>' + r.word_count + '</td><td>' + avgL + '</td><td>' + r.connective_count + '</td><td>' + fmt(Number(r.density)) + '%</td><td>' + esc(t) + '</td></tr>';
+      }).join('');
+    } catch (e) {
+      $('wallSummary').innerHTML = '<p class="msg err">班级数据墙未连接：' + esc(e.message) + '</p>';
+      $('wallBody').innerHTML = '<tr><td colspan="7">未连接后端</td></tr>';
+    }
+  }
+  $('btnRefreshWall').addEventListener('click', loadWall);
+
+  $('btnClear').addEventListener('click', async function () {
+    var pin = $('clearPin').value.trim();
+    if (!pin) {
+      $('clearMsg').textContent = '请先输入教师 PIN。';
+      $('clearMsg').className = 'msg err';
+      return;
+    }
+    if (!window.confirm('确定要清空第五章的全部班级数据吗？提交、投票、小测记录都会被删除，不可恢复。第三、四章的数据不受影响。')) return;
+    try {
+      await api('/api/clear', { method: 'POST', body: { pin: pin, chapter: 'ch5' } });
+      $('clearMsg').textContent = '已清空。';
+      $('clearMsg').className = 'msg ok';
+      $('clearPin').value = '';
+      loadWall();
+      loadVotes();
+      loadStats();
+    } catch (e) {
+      $('clearMsg').textContent = '清空失败：' + e.message;
+      $('clearMsg').className = 'msg err';
+    }
+  });
+
+  /* ================= 4. 验证环节 ================= */
+  var CHOICE_LABEL = { confirm: '证实', refute: '证伪', unsure: '存疑' };
+  function renderHyps() {
+    var html = '';
+    HYPS.forEach(function (h) {
+      html += '<h3>' + esc(h.title) + '</h3>';
+      html += '<p><strong>数据怎么说：</strong>' + esc(h.dataSay) + '</p>';
+      html += '<div class="vote-btns">' +
+        '<button class="btn small" type="button" data-h="' + h.id + '" data-choice="confirm">证实</button>' +
+        '<button class="btn small secondary" type="button" data-h="' + h.id + '" data-choice="refute">证伪</button>' +
+        '<button class="btn small secondary" type="button" data-h="' + h.id + '" data-choice="unsure">存疑</button>' +
+        '</div>';
+      html += '<div id="voteBars-' + h.id + '"><p class="subtitle">正在加载票数…</p></div>';
+    });
+    $('hypotheses').innerHTML = html;
+    document.querySelectorAll('#hypotheses [data-h]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var h = btn.getAttribute('data-h');
+        var choice = btn.getAttribute('data-choice');
+        try {
+          await api('/api/votes', { method: 'POST', body: { hypothesis: h, choice: choice, chapter: 'ch5' } });
+          loadVotes();
+        } catch (e) {
+          window.alert('投票失败：' + e.message);
+        }
+      });
+    });
+  }
+
+  async function loadVotes() {
+    try {
+      var data = await api('/api/votes?chapter=ch5');
+      HYPS.forEach(function (h) {
+        var t = (data.tally && data.tally[h.id]) || { confirm: 0, refute: 0, unsure: 0, total: 0 };
+        var el = $('voteBars-' + h.id);
+        if (!el) return;
+        if (!t.total) {
+          el.innerHTML = '<p class="subtitle">还没有投票。</p>';
+          return;
+        }
+        el.innerHTML = ['confirm', 'refute', 'unsure'].map(function (c) {
+          var pct = Math.round((t[c] / t.total) * 100);
+          var cls = c === 'confirm' ? 'green' : (c === 'refute' ? 'orange' : '');
+          return '<div class="bar-row"><span>' + CHOICE_LABEL[c] + ' ' + t[c] + ' 票</span>' +
+            '<div class="bar"><i class="' + cls + '" style="width:' + Math.max(1, pct) + '%"></i></div>' +
+            '<span class="bar-val">' + pct + '%</span></div>';
+        }).join('') + '<p class="subtitle">共 ' + t.total + ' 票</p>';
+      });
+    } catch (e) {
+      HYPS.forEach(function (h) {
+        var el = $('voteBars-' + h.id);
+        if (el) el.innerHTML = '<p class="msg err">票数未连接：' + esc(e.message) + '</p>';
+      });
+    }
+  }
+
+  /* ================= 6. 课堂小测（含查看正确答案） ================= */
+  var quizAnswers = [null, null, null];
+  var quizSeen = [false, false, false];
+  var quizShown = [false, false, false];
+  var quizSubmitted = false;
+  var quizAllShown = false;
+
+  function quizExplainVisible(qi) {
+    return quizShown[qi] || quizAnswers[qi] !== null;
+  }
+  function refreshQuizExplain(qi) {
+    var ex = $('explain' + qi);
+    if (!ex) return;
+    if (quizExplainVisible(qi)) ex.classList.add('show');
+    else ex.classList.remove('show');
+    var btn = document.querySelector('#quizBox [data-reveal="' + qi + '"]');
+    if (btn) btn.textContent = quizShown[qi] ? '收起答案' : '查看正确答案';
+    var correctBtn = document.querySelector('#quizBox [data-q="' + qi + '"][data-o="' + QUIZ[qi].answer + '"]');
+    if (correctBtn) {
+      if (quizShown[qi] && quizAnswers[qi] === null) correctBtn.classList.add('correct');
+      else if (quizAnswers[qi] === null) correctBtn.classList.remove('correct');
+    }
+  }
+  function renderQuiz() {
+    var html = '';
+    QUIZ.forEach(function (q, qi) {
+      html += '<h3>' + esc(q.q) + '</h3>';
+      q.opts.forEach(function (opt, oi) {
+        html += '<button class="quiz-opt" type="button" data-q="' + qi + '" data-o="' + oi + '">' + esc(opt) + '</button>';
+      });
+      html += '<button class="btn small secondary" type="button" data-reveal="' + qi + '">查看正确答案</button>';
+      html += '<p class="explain" id="explain' + qi + '">' + esc(q.explain) + '</p>';
+    });
+    $('quizBox').innerHTML = html;
+    document.querySelectorAll('#quizBox .quiz-opt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = Number(btn.getAttribute('data-q'));
+        var oi = Number(btn.getAttribute('data-o'));
+        if (quizAnswers[qi] !== null) return;
+        quizAnswers[qi] = oi;
+        var q = QUIZ[qi];
+        document.querySelectorAll('#quizBox [data-q="' + qi + '"]').forEach(function (b) {
+          b.disabled = true;
+          var boi = Number(b.getAttribute('data-o'));
+          if (boi === q.answer) b.classList.add('correct');
+          else if (boi === oi) b.classList.add('wrong');
+        });
+        if (quizSeen[qi]) {
+          $('explain' + qi).textContent = q.explain + '（本题查看过答案，计为未答对。）';
+        }
+        refreshQuizExplain(qi);
+        if (quizAnswers.every(function (a) { return a !== null; })) showQuizResult();
+      });
+    });
+    document.querySelectorAll('#quizBox [data-reveal]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = Number(btn.getAttribute('data-reveal'));
+        quizSeen[qi] = true;
+        quizShown[qi] = !quizShown[qi];
+        refreshQuizExplain(qi);
+      });
+    });
+  }
+
+  $('btnToggleAllAnswers').addEventListener('click', function () {
+    quizAllShown = !quizAllShown;
+    QUIZ.forEach(function (q, qi) {
+      if (quizAllShown) quizSeen[qi] = true;
+      quizShown[qi] = quizAllShown;
+      refreshQuizExplain(qi);
+    });
+    $('btnToggleAllAnswers').textContent = quizAllShown ? '收起全部答案' : '查看全部答案';
+  });
+
+  function showQuizResult() {
+    var score = 0;
+    quizAnswers.forEach(function (a, i) { if (a === QUIZ[i].answer && !quizSeen[i]) score++; });
+    var cheer = score === 3 ? '满分！物称与人称已经掌握了。'
+      : score === 2 ? '不错！再想想错的那一题。'
+      : score === 1 ? '刚起步，别灰心，回看数据实验室再试一次。'
+      : '别灰心，先回看理论导读和数据实验室，下节课再测一次。';
+    $('quizResult').innerHTML =
+      '<div class="note green"><strong>得分 ' + score + ' / 3</strong> —— ' + cheer + '</div>' +
+      '<label for="quizNickname">昵称 / 学号后两位（提交得分用）</label>' +
+      '<input type="text" id="quizNickname" maxlength="20" placeholder="例如：小林 / 07">' +
+      '<div><button class="btn" id="btnSubmitQuiz" type="button">提交得分</button></div>' +
+      '<p class="msg" id="quizSubmitMsg"></p>';
+    $('btnRetakeQuiz').style.display = '';
+    $('btnSubmitQuiz').addEventListener('click', async function () {
+      if (quizSubmitted) return;
+      quizSubmitted = true;
+      try {
+        await api('/api/quiz', {
+          method: 'POST',
+          body: { chapter: 'ch5', nickname: $('quizNickname').value.trim() || '匿名', score: score, answers: quizAnswers.slice() }
+        });
+        $('quizSubmitMsg').textContent = '得分已提交。';
+        $('quizSubmitMsg').className = 'msg ok';
+      } catch (e) {
+        $('quizSubmitMsg').textContent = '提交失败：' + e.message;
+        $('quizSubmitMsg').className = 'msg err';
+        quizSubmitted = false;
+      }
+    });
+  }
+
+  $('btnRetakeQuiz').addEventListener('click', function () {
+    quizAnswers = [null, null, null];
+    quizSeen = [false, false, false];
+    quizShown = [false, false, false];
+    quizSubmitted = false;
+    quizAllShown = false;
+    $('btnToggleAllAnswers').textContent = '查看全部答案';
+    $('btnRetakeQuiz').style.display = 'none';
+    $('quizResult').innerHTML = '';
+    renderQuiz();
+  });
+
+  /* ================= 8. 教师统计 ================= */
+  function statCard(label, value) {
+    return '<div class="metric"><div class="num">' + esc(String(value)) + '</div><div class="lbl">' + esc(label) + '</div></div>';
+  }
+  function countBars(rows) {
+    var max = 0;
+    rows.forEach(function (r) { if (r.value > max) max = r.value; });
+    if (max === 0) max = 1;
+    return rows.map(function (r) {
+      var w = Math.max(1, Math.round((r.value / max) * 100));
+      return '<div class="bar-row"><span>' + esc(r.label) + '</span>' +
+        '<div class="bar"><i style="width:' + w + '%"></i></div>' +
+        '<span class="bar-val">' + r.value + '</span></div>';
+    }).join('');
+  }
+  async function loadStats() {
+    var box = $('statsBox');
+    box.innerHTML = '<p>正在加载统计…</p>';
+    try {
+      var d = await api('/api/stats?chapter=ch5');
+      var html = '<div class="stat-cards">' +
+        statCard('提交人数', d.submissionCount) +
+        statCard('班级平均物称指数', fmt(d.avgDensity)) +
+        statCard('小测人数', d.quizCount) +
+        statCard('小测平均分', fmt(d.avgScore) + ' / 3') +
+        '</div>';
+      html += '<h3>提交语言分布（份数）</h3>' + countBars([
+        { label: '英文文本', value: d.byLang.en },
+        { label: '中文文本', value: d.byLang.zh }
+      ]);
+      html += '<h3>投票分布</h3>';
+      ['H1', 'H2', 'H3'].forEach(function (h) {
+        var t = d.voteDist[h] || { confirm: 0, refute: 0, unsure: 0, total: 0 };
+        html += '<p><strong>' + h + '</strong>（共 ' + t.total + ' 票）：证实 ' + t.confirm + ' · 证伪 ' + t.refute + ' · 存疑 ' + t.unsure + '</p>';
+      });
+      html += '<h3>小测得分分布（人数）</h3>' + countBars([
+        { label: '0 分', value: d.scoreDist[0] || 0 },
+        { label: '1 分', value: d.scoreDist[1] || 0 },
+        { label: '2 分', value: d.scoreDist[2] || 0 },
+        { label: '3 分', value: d.scoreDist[3] || 0 }
+      ]);
+      box.innerHTML = html;
+    } catch (e) {
+      box.innerHTML = '<p class="msg err">统计未连接：' + esc(e.message) + '</p>';
+    }
+  }
+  $('btnRefreshStats').addEventListener('click', loadStats);
+
+  /* ================= 9. 物称指数模型 ================= */
+  function modelLevelText(idx) {
+    return impersonalLevel(idx) + (idx < 40 ? ' (Personal-leaning)' : idx <= 70 ? ' (Mixed)' : ' (Impersonal-leaning)');
+  }
+  function modelSingleCards(r, lang) {
+    if (lang === 'zh') {
+      return '<div class="metric-grid">' +
+        '<div class="metric hl"><div class="num">' + fmt(r.personalRatio) + '%</div><div class="lbl">人称主语开头句占比</div></div>' +
+        '<div class="metric"><div class="num">' + r.personalStart + ' / ' + r.sentences + '</div><div class="lbl">人称开头句 / 句子总数</div></div>' +
+        '<div class="metric"><div class="num">' + fmt(r.avgLen) + '</div><div class="lbl">平均句长（字）</div></div>' +
+        '</div>' +
+        '<p class="subtitle">中文不测物称指数：汉语重人称，这段中文里 ' + fmt(r.personalRatio) + '% 的句子以人称代词开头。想看物称指数，请贴英文。</p>';
+    }
+    var fr = F.analyzeText($('modelText').value, 'en');
+    var fm = F.complexityIndex(fr, 'en');
+    return '<div class="metric-grid">' +
+      '<div class="metric hl"><div class="num">' + fmt(r.impersonalIndex) + '%</div><div class="lbl">物称指数（0–100）</div></div>' +
+      '<div class="metric hl"><div class="num">' + esc(impersonalLevel(r.impersonalIndex)) + '</div><div class="lbl">分级</div></div>' +
+      '<div class="metric"><div class="num">' + r.byType.abstract + '</div><div class="lbl">第一类句数</div></div>' +
+      '<div class="metric"><div class="num">' + r.byType.it + '</div><div class="lbl">第二类句数</div></div>' +
+      '<div class="metric"><div class="num">' + r.byType.therebe + '</div><div class="lbl">第三类句数</div></div>' +
+      '<div class="metric"><div class="num">' + r.unknown + '</div><div class="lbl">待判断句数</div></div>' +
+      '</div>' +
+      '<p class="subtitle">繁复指数对照（第四章模型，本地计算）：繁复指数 <strong>' + fmt(fm.index) + '</strong>（' + esc(fm.level) + '），平均句长 ' + fmt(fr.avgLen) + ' 词、从属标记密度 ' + fmt(fr.subordDensity) + '、长句占比 ' + fmt(fr.longRatio) + '%。物称指数 ' + fmt(r.impersonalIndex) + '%、繁复指数 ' + fmt(fm.index) + ' 分——两个指数看的是不同维度。</p>';
+  }
+  $('btnModelSingle').addEventListener('click', function () {
+    var text = $('modelText').value;
+    var lang = document.querySelector('input[name="modelLang"]:checked').value;
+    if (!text.trim()) {
+      $('modelSingleResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>';
+      return;
+    }
+    var r = W.analyzeImpersonal(text, lang);
+    $('modelSingleResult').innerHTML = modelSingleCards(r, lang) + sentenceTable(r);
+  });
+
+  $('btnModelPair').addEventListener('click', function () {
+    var enText = $('modelPairEn').value;
+    var zhText = $('modelPairZh').value;
+    var dir = document.querySelector('input[name="modelDir"]:checked').value;
+    if (!enText.trim() || !zhText.trim()) {
+      $('modelPairResult').innerHTML = '<p class="msg err">请把英文和中文两边都贴上。</p>';
+      return;
+    }
+    var re = W.analyzeImpersonal(enText, 'en');
+    var rz = W.analyzeImpersonal(zhText, 'zh');
+    var fe = F.analyzeText(enText, 'en');
+    var fz = F.analyzeText(zhText, 'zh');
+    var me = F.complexityIndex(fe, 'en');
+    var mz = F.complexityIndex(fz, 'zh');
+    var verdict = '';
+    var good = false;
+    if (dir === 'en2zh') {
+      if (re.impersonalIndex >= 70 && rz.personalRatio >= 50) {
+        verdict = '英文物称指数 ' + fmt(re.impersonalIndex) + '%（偏物称）→ 中文人称开头句占比 ' + fmt(rz.personalRatio) + '%：英译汉把物称主语换回了人称主语，符合“英语重物称、汉语重人称”。';
+        good = true;
+      } else {
+        verdict = '英文物称指数 ' + fmt(re.impersonalIndex) + '%，中文人称开头句占比 ' + fmt(rz.personalRatio) + '%。英译汉时，英文的物称主语通常要转成中文的人称主语或无主句——对照一下你的译文有没有这样处理。';
+      }
+    } else {
+      if (re.impersonalIndex >= 70 && rz.personalRatio >= 50) {
+        verdict = '中文人称开头句占比 ' + fmt(rz.personalRatio) + '% → 英文物称指数 ' + fmt(re.impersonalIndex) + '%（偏物称）：汉译英把人称主语换成了物称主语，做到了用“物称”代替“人称”。';
+        good = true;
+      } else {
+        verdict = '中文人称开头句占比 ' + fmt(rz.personalRatio) + '%，英文物称指数 ' + fmt(re.impersonalIndex) + '%。汉译英时，中文的人称主语常常要换成英文的物称主语——对照一下你的译文有没有这样处理。';
+      }
+    }
+    var html = '<h3>英文</h3>' + impersonalCards(re);
+    html += '<h3>中文</h3>' +
+      '<div class="metric-grid">' +
+      '<div class="metric hl"><div class="num">' + fmt(rz.personalRatio) + '%</div><div class="lbl">人称主语开头句占比</div></div>' +
+      '<div class="metric"><div class="num">' + rz.personalStart + ' / ' + rz.sentences + '</div><div class="lbl">人称开头句 / 句子总数</div></div>' +
+      '<div class="metric"><div class="num">' + fmt(rz.avgLen) + '</div><div class="lbl">平均句长（字）</div></div>' +
+      '</div>';
+    html += '<div class="note' + (good ? ' green' : '') + '"><strong>对照结论：</strong>' + esc(verdict) + '</div>';
+    html += '<p class="subtitle">繁复指数对照（第四章模型）：英文 ' + fmt(me.index) + ' 分（' + esc(me.level) + '），中文 ' + fmt(mz.index) + ' 分（' + esc(mz.level) + '）。平均句长 ' + fmt(fe.avgLen) + ' 词 → ' + fmt(fz.avgLen) + ' 字；从属标记密度 ' + fmt(fe.subordDensity) + ' → ' + fmt(fz.subordDensity) + '；长句占比 ' + fmt(fe.longRatio) + '% → ' + fmt(fz.longRatio) + '%。（英文按词计、中文按字计，只作量级对照。）</p>';
+    $('modelPairResult').innerHTML = html;
+  });
+
+  function renderModelRef() {
+    var groups = [
+      { label: '教材 18 句例句', text: EXAMPLES.map(function (ex) { return ex.en; }).join(' '), lang: 'en' },
+      { label: '第一类 14 句', text: EXAMPLES.filter(function (ex) { return ex.cls === 'abstract'; }).map(function (ex) { return ex.en; }).join(' '), lang: 'en' },
+      { label: '第二类 it 3 句', text: EXAMPLES.filter(function (ex) { return ex.cls === 'it'; }).map(function (ex) { return ex.en; }).join(' '), lang: 'en' },
+      { label: '人称叙事示例（自编）', text: NARRATIVE, lang: 'en' },
+      { label: '汉译 3 句（对照）', text: '我惊得说不出话来。我突然想到了一个主意。一看到那棵大树，我便想起了童年的情景。', lang: 'zh' }
+    ];
+    var rows = groups.map(function (g) {
+      var r = W.analyzeImpersonal(g.text, g.lang);
+      var f = F.analyzeText(g.text, g.lang);
+      var m = F.complexityIndex(f, g.lang);
+      var impCell;
+      if (g.lang === 'zh') {
+        impCell = '—（人称占比 ' + fmt(r.personalRatio) + '%）';
+      } else {
+        impCell = '<strong>' + fmt(r.impersonalIndex) + '%</strong>（' + esc(impersonalLevel(r.impersonalIndex)) + '）';
+      }
+      return '<tr><td>' + esc(g.label) + '</td><td>' + r.sentences + '</td><td>' + impCell + '</td><td><strong>' + fmt(m.index) + '</strong></td><td>' + esc(m.level) + '</td></tr>';
+    }).join('');
+    $('modelRefTable').innerHTML = '<div style="overflow-x:auto;"><table class="wall"><thead><tr>' +
+      '<th>参照组</th><th>句子数</th><th>物称指数（中文行为人称占比）</th><th>繁复指数</th><th>分级</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="subtitle">教材 18 句物称指数 100%、繁复指数 11.15 分（简短）；人称叙事示例物称指数 0%、繁复指数 9.74 分（也是简短）：物称与繁复是两个维度。汉译 3 句人称开头句占比 66.67%（2/3 句以人称代词开头，第三句的“我”在句中）——中文重人称。</p>';
+  }
+  $('btnModelRef').addEventListener('click', renderModelRef);
+  renderModelRef();
+
+  /* ================= 初始化 ================= */
+  renderHyps();
+  renderQuiz();
+  initGate();
+})();
+</script>
+</body>
+</html>
