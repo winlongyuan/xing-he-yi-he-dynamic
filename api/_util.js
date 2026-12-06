@@ -43,10 +43,10 @@ function methodGuard(req, res, allowed) {
   return true;
 }
 
-// 章节归一化：只接受 ch3 / ch4 / ch5，其余一律缺省为 ch3（第三章）。
+// 章节归一化：只接受 ch3 / ch4 / ch5 / ch6，其余一律缺省为 ch3（第三章）。
 // 各章节的 API 与前端都传 chapter 参数；新章节上线时只须在这里加一个值。
 function normalizeChapter(v) {
-  return (v === 'ch4' || v === 'ch5') ? v : 'ch3';
+  return (v === 'ch4' || v === 'ch5' || v === 'ch6') ? v : 'ch3';
 }
 
 module.exports = { cors, send, readJson, handleError, methodGuard, normalizeChapter };

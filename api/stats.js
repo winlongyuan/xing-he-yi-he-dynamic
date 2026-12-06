@@ -38,7 +38,7 @@ module.exports = async function handler(req, res) {
       }
     });
 
-    var scoreDist = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    var scoreDist = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     quiz.forEach(function (r) {
       if (scoreDist[r.score] !== undefined) scoreDist[r.score]++;
     });
