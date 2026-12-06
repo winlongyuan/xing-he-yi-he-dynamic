@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>被动与主动 · 课堂数据互动实验室（动态版）| 英汉语言对比数据工程 第六章</title>
+<style>
+  :root {
+    --ink: #1c2b3a;
+    --brand: #14557e;
+    --brand-dark: #0e3d5c;
+    --accent: #c96a1b;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --line: #d7e0e8;
+    --muted: #5a6b7a;
+    --good: #1e7d4f;
+    --bad: #b3261e;
+    --bar-bg: #e8eef3;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header.topbar {
+    background: var(--brand-dark);
+    color: #fff;
+    padding: 28px 20px 22px;
+    text-align: center;
+  }
+  header.topbar h1 { margin: 0 0 8px; font-size: 1.7rem; line-height: 1.4; }
+  header.topbar p { margin: 4px 0; opacity: 0.92; font-size: 1rem; }
+  header.topbar a.back-link { color: #fff; }
+  .topbar-row {
+    display: flex; justify-content: center; align-items: center;
+    gap: 14px; flex-wrap: wrap; margin-top: 12px;
+  }
+  .lang-toggle {
+    background: #fff; color: var(--brand-dark); border: none;
+    font-size: 1rem; font-weight: 700; padding: 8px 18px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .backend-status {
+    font-size: 0.95rem; background: rgba(255,255,255,0.14);
+    padding: 6px 14px; border-radius: 999px;
+  }
+  .backend-status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .dot.ok { background: #58d68d; }
+  .dot.warn { background: #f5b041; }
+  nav.mainnav {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--brand); color: #fff;
+    display: flex; flex-wrap: wrap; justify-content: center;
+    padding: 0 8px;
+  }
+  nav.mainnav a {
+    color: #fff; text-decoration: none; font-size: 1rem;
+    padding: 12px 14px; display: block;
+  }
+  nav.mainnav a:hover { background: var(--brand-dark); }
+  nav.coursenav {
+    background: #fdf6ec; color: var(--ink);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 8px; padding: 12px 8px; border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+  }
+  nav.coursenav span { font-weight: 700; color: var(--accent); }
+  nav.coursenav a {
+    color: var(--brand-dark); text-decoration: none; font-weight: 700;
+    padding: 6px 16px; border: 1.5px solid var(--brand); border-radius: 999px;
+    background: #fff;
+  }
+  nav.coursenav a:hover { background: var(--brand); color: #fff; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+  section.card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 24px 22px; margin-bottom: 26px;
+  }
+  section.card h2 {
+    margin: 0 0 6px; font-size: 1.45rem; color: var(--brand-dark);
+    border-bottom: 3px solid var(--accent); padding-bottom: 8px;
+  }
+  section.card h3 { margin: 22px 0 8px; font-size: 1.15rem; color: var(--brand); }
+  .subtitle { color: var(--muted); font-size: 0.98rem; margin: 0 0 14px; }
+  .note {
+    background: #fdf6ec; border-left: 5px solid var(--accent);
+    padding: 12px 16px; border-radius: 6px; margin: 14px 0; font-size: 0.98rem;
+  }
+  .note.blue { background: #eef5fb; border-left-color: var(--brand); }
+  .note.green { background: #edf7f1; border-left-color: var(--good); }
+  .btn {
+    background: var(--brand); color: #fff; border: none; cursor: pointer;
+    font-size: 1.05rem; font-weight: 700; padding: 12px 24px;
+    border-radius: 8px; margin: 6px 6px 6px 0;
+  }
+  .btn:hover { background: var(--brand-dark); }
+  .btn.secondary { background: #e8eef3; color: var(--brand-dark); }
+  .btn.warn { background: var(--bad); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.small { font-size: 0.95rem; padding: 8px 16px; }
+  input[type="text"], textarea, select {
+    font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line);
+    border-radius: 8px; width: 100%; font-family: inherit;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  label { font-weight: 700; display: block; margin: 12px 0 6px; }
+  .radio-row { display: flex; gap: 20px; align-items: center; margin: 6px 0; }
+  .radio-row label { display: inline; font-weight: 400; margin: 0; }
+  .text-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 12px 0; }
+  .text-cols.two { grid-template-columns: repeat(2, 1fr); }
+  .text-card {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 14px;
+    background: #fbfcfe;
+  }
+  .text-card .tag {
+    display: inline-block; font-size: 0.85rem; font-weight: 700;
+    background: var(--brand); color: #fff; border-radius: 999px; padding: 2px 10px;
+    margin-bottom: 8px;
+  }
+  .text-card .tag.zh { background: var(--accent); }
+  .text-card p { margin: 6px 0; }
+  .text-card .en-text { font-size: 1.02rem; }
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0;
+  }
+  .metric {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 10px;
+    text-align: center; background: #fff;
+  }
+  .metric .num { font-size: 1.6rem; font-weight: 800; color: var(--brand-dark); line-height: 1.2; }
+  .metric .lbl { font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+  .metric.hl { border-color: var(--accent); background: #fdf6ec; }
+  .metric.hl .num { color: var(--accent); }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.98rem; }
+  .bar { height: 22px; background: var(--bar-bg); border-radius: 5px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--brand); border-radius: 5px; min-width: 2px; }
+  .bar > i.orange { background: var(--accent); }
+  .bar > i.green { background: var(--good); }
+  .bar-val { text-align: right; font-weight: 700; }
+  details { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+  summary { cursor: pointer; font-weight: 700; color: var(--brand); font-size: 1.05rem; }
+  table.wall { width: 100%; border-collapse: collapse; font-size: 0.98rem; margin-top: 10px; }
+  table.wall th, table.wall td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  table.wall th { background: #eef5fb; }
+  .vote-btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; margin: 8px 0;
+    background: #fbfcfe; border: 1.5px solid var(--line); color: var(--ink);
+    font-size: 1.02rem; padding: 12px 16px; border-radius: 8px; cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--brand); }
+  .quiz-opt:disabled { cursor: default; opacity: 0.75; }
+  .quiz-opt.correct { border-color: var(--good); background: #edf7f1; }
+  .quiz-opt.wrong { border-color: var(--bad); background: #fdecea; }
+  .explain { font-size: 0.98rem; margin: 6px 0 14px; display: none; }
+  .explain.show { display: block; }
+  .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 0.92rem; padding: 10px 16px 40px; }
+  .msg { margin: 10px 0; font-weight: 700; }
+  .msg.ok { color: var(--good); }
+  .msg.err { color: var(--bad); }
+  .chain-steps { margin: 10px 0; }
+  .chain-steps p { margin: 4px 0; }
+  .cls-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .cls-btns .btn { margin: 0; }
+  .cls-btns .btn:disabled { opacity: 0.55; }
+  .cls-btns .btn.picked-correct { background: var(--good); }
+  .cls-btns .btn.picked-wrong { background: var(--bad); }
+  .sent-row { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .sent-row:last-child { border-bottom: none; }
+  .sent-row .en-text { font-size: 1.05rem; }
+  .sent-row .zh-text { color: var(--muted); font-size: 0.98rem; margin: 4px 0; }
+  .sent-row .fb { font-size: 0.98rem; margin: 6px 0 0; display: none; }
+  .sent-row .fb.show { display: block; }
+  .sent-row .fb.ok { color: var(--good); font-weight: 700; }
+  .sent-row .fb.no { color: var(--bad); font-weight: 700; }
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    .text-cols, .text-cols.two { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    .bar-row { grid-template-columns: 110px 1fr 56px; }
+    section.card { padding: 18px 14px; }
+    nav.mainnav a { padding: 10px 8px; font-size: 0.95rem; }
+  }
+  /* 课堂口令门：未解锁时隐藏全部课件内容，只显示口令卡 */
+  body.locked header, body.locked nav, body.locked main { display: none; }
+  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .gate-card { max-width: 480px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08); }
+  .gate-card h1 { font-size: 1.35rem; margin: 0 0 8px; }
+  .gate-card p { color: var(--muted); }
+  .gate-card label { display: block; font-weight: 700; margin: 14px 0 6px; }
+  .gate-card input { width: 100%; box-sizing: border-box; font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; }
+  .gate-card .btn { margin-top: 14px; }
+</style>
+</head>
+<body class="locked">
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h1>被动与主动 · 课堂数据互动实验室</h1>
+    <p>《英汉语言对比数据工程》第六章 · 动态版</p>
+    <p>请输入课堂口令进入实验室（口令由老师在课上公布）。</p>
+    <form id="gateForm">
+      <label for="gatePin">课堂口令</label>
+      <input type="password" id="gatePin" autocomplete="off" placeholder="请输入课堂口令">
+      <button class="btn" id="gateBtn" type="submit">进入实验室</button>
+      <p class="msg" id="gateMsg"></p>
+    </form>
+  </div>
+</div>
+
+<header class="topbar">
+  <h1>被动与主动 · 课堂数据互动实验室</h1>
+  <p>Passive vs. Active — 《英汉语言对比数据工程》第六章</p>
+  <p>教材：连淑能《英汉对比研究》第六章（第 118–132 页） · 适用：翻译专业 / 智能翻译工程</p>
+  <p><a class="back-link" href="wucheng-yujian.html">← 第五章：物称与人称</a></p>
+  <div class="topbar-row">
+    <button class="lang-toggle" id="langToggle" type="button">EN</button>
+    <span class="backend-status" id="backendStatus"><span class="dot warn"></span>正在连接云端数据库…</span>
+  </div>
+</header>
+
+<nav class="mainnav">
+  <a href="#theory" data-i18n="nav_theory">理论导读</a>
+  <a href="#lab" data-i18n="nav_lab">数据实验室</a>
+  <a href="#mine" data-i18n="nav_mine">学生动手</a>
+  <a href="#verify" data-i18n="nav_verify">验证环节</a>
+  <a href="#discuss" data-i18n="nav_discuss">课堂讨论</a>
+  <a href="#quiz" data-i18n="nav_quiz">课堂小测</a>
+  <a href="#guide" data-i18n="nav_guide">教师指南</a>
+  <a href="#stats" data-i18n="nav_stats">教师统计</a>
+  <a href="#model" data-i18n="nav_model">被动指数</a>
+</nav>
+
+<nav class="coursenav">
+  <span>章节导航：</span>
+  <a href="index.html">第三章 形合与意合</a>
+  <span>|</span>
+  <a href="fanfu-yujian.html">第四章 繁复与简短</a>
+  <span>|</span>
+  <a href="wucheng-yujian.html">第五章 物称与人称</a>
+  <span>|</span>
+  <span>第六章 被动与主动（本章）</span>
+</nav>
+
+<main>
+
+<!-- ============ 1. 理论导读 ============ -->
+<section class="card" id="theory">
+  <h2 data-i18n="sec_theory">1 · 理论导读</h2>
+  <p class="subtitle">先读懂概念，再用数据验证。Theory first, then verify with data.</p>
+
+  <h3>核心论点 · 英语常用结构被动式，汉语常用意义被动式（书 118、122–123 页）</h3>
+  <p>被动语态在英语里是一种常见的语法现象，在某些文体中，使用被动句几乎成了一种表达习惯（passive habit）。英语常用被动句，汉语则常用意义被动式——即用主动的形式表达被动的意思。被动句促成了物称倾向，物称倾向也滋长了被动句：第五章讲的物称与人称，和这一章讲的被动与主动，是同一枚硬币的两面。</p>
+  <div class="note blue">
+    S. Baker（1985: 121）在 <em>The Practical Stylist</em> 一书中指出：<em>“Our massed, scientific and bureaucratic society is so addicted to the passive voice that you must constantly alert yourself against its drowsy, impersonal pomp.”</em>
+  </div>
+
+  <h3>英语为什么常用被动句 · 四个原因（书 118–121 页）</h3>
+  <p><strong>一、施事的原因：</strong>施事未知而难以言明（如 <em>The murderer was caught yesterday</em>）；施事从上下文可以不言自明；施事不如受事重要，或受事需要强调（如 <em>Her only son was run over by a car</em>）；为隐去含糊的人称主语（<em>they</em>）；特殊原因——为了使叙述显得圆通、得体，或表达某种微妙的情绪（tact or delicacy of sentiment）。</p>
+  <p><strong>二、句法的要求：</strong>为了使句子承上启下、前后连贯、便于衔接；为了使句子保持末端重量（end-weight）和句尾开放（right-branching），符合主语简短、谓语复杂的表达习惯。</p>
+  <p><strong>三、修辞的考虑：</strong>变换“主—动—宾”基本句型，避免句型单调；减少 it、there 等填充词，使句子比较干脆、有力。</p>
+  <p><strong>四、文体的需要：</strong>信息性文体（科技、新闻、公文、论述）较多使用被动句。R. Quirk（1972: 807–808）指出，被动句在不同文体中的使用频率相差可达十倍，信息性文体远多于想象性文体；R. G. Bander（1978: 54）指出，科技写作中某些动词（如 connect、convert、measure、record）51–100% 出现在被动式；J. Perlmutter（1965: 77）指出，科技作者习惯于把自己藏在幕后，排除人称代词、突出工作本身。</p>
+  <div class="note">
+    <strong>过分使用被动句也有批评：</strong>英语语言学者都主张多用主动语态，不要滥用被动语态。被动语态虽有不少用处，但显得啰嗦（wordy）、间接（indirect）、无力（weak）、隐晦（oracular），故弄玄虚（mysterious）而深不可测（impenetrable）。G. Orwell 在 Fowler 兄弟 5 条规则之外还特别加了一条：<em>Never use the passive where you can use the active.</em>（能用主动句的地方，决不要用被动句。）
+  </div>
+
+  <h3>结构被动句与意义被动句（书 121–122 页）</h3>
+  <p>英语的结构被动句（syntactic passive）远比意义被动句（notional passive）多。结构被动式可借助形态变化来表示，形式很多：有限定动词多种时态的被动式，也有非限定动词（不定式、分词、动名词）的被动式；有非人称被动式（impersonal passive），如 <em>it is believed</em>，也有双重被动式（double passive），如 <em>The date is expected to be announced soon</em>。意义被动式，即用主动的形式表达被动的意义，在英语里比较少见，例如：<em>These products sell like hot cakes</em>（这些产品十分畅销）、<em>The book is printing</em>（这本书正在印刷）、<em>The plan is working out</em>（这项计划正在制定）。此外，英语有些被动意义可用词汇手段来表达，如名词（examinee 受审查者）、形容词（eatable 可吃的）、介词短语（in one's possession 为某人所有）。</p>
+
+  <h3>汉语被动式受到两重限制（书 123–125 页）</h3>
+  <p><strong>意义的限制：</strong>“被”字在古汉语中意为“遭受”，“被字式”曾被称为“不幸语态”（inflictive voice），主要用以表达对主语而言是不如意或不企望的事（如“被捕”“被杀”）。现代汉语受西方语言的影响，“被字式”的使用范围有所扩大，有时也可以用来表达并非不如意的事（如“被选为工会主席”），但大多数被动意义不用“被字式”。让、给、叫、挨、受、遭、蒙等也可构成被动式，但也大多表达类似“被字式”的不如意或不企望的事。</p>
+  <p><strong>形式的限制：</strong>王力（1984: 129）指出，“中国正常的被动式是必须把主事者说出的。”吕叔湘、朱德熙（1979: 87）也认为，“在形式上，‘被’字底下一般要有宾语，表示主事者。”与此相反，英语大多数被动句都不必说出施事者。R. Quirk（1972: 807）等人指出，<em>“Unlike the active subject, the agent phrase is optional. In fact, approximately four out of five English passive sentences have no expressed (surface) agent.”</em>（大约五分之四的英语被动句没有明言的施事。）</p>
+  <p>此外，英语的被动式是由系表结构演变而来的，可以表示动作（动句），也可以表示状态（静句），而汉语的被动式却不是由系表结构演变而来的，一般只表示动作，而不表示状态。比较：<em>The glass is broken.</em>（静句）玻璃杯破了。（不用被动式）/ <em>The glass was broken by my brother.</em>（动句）玻璃杯被我弟弟打破了。（被动式）</p>
+  <div class="note">
+    <strong>王力（1984: 128）：</strong>“中国被动式用途之狭，是西洋被动式所比不上的。本来，西洋语言也是主动式多于被动式，尤其在英法语里；有些及物动词竟不能有被动式……至于中国语呢，就有大部分的及物动词不能用被动式了。‘被’字有‘遭受’的意思，因此，被动式所叙述者，对主位而言，必须是不如意或不企望的事。西洋的主动句大多数可转成被动句，中国则恰恰相反，主动句大多数是不能转成被动句的。”例如 <em>He is respected by everybody.</em> 只能译作“人人都尊敬他”，不能译为“他被人人尊敬”。
+  </div>
+
+  <h3>汉语表达被动意义的五种转换（书 125–130 页）</h3>
+  <p><strong>一、受事“主语”（receptor subject）与“当然被动句”：</strong>根据汉人的思维习惯，“万物皆备于我矣”（孟子），受事者由于交际需要而移至句首（即“语用性位移”，pragmatic movement），受事者便充当了“主语”，而这个“主语”实际上是汉语的“主题”（topic）或“话题”（theme），即受事主题化（topicalization）。“受事 + 动词”的格式便成了汉语自古以来的一种表达习惯，其被动意义是由语境或交际者的悟性和语感而共同认知的。广泛使用受事主语的倾向便导致了大量的“当然被动句”。一般说来，越是地道的汉语，这种句式越多，如“一匹马骑两个人”“这锅饭能吃十个人”“困难克服了，工作完成了，问题也解决了”。</p>
+  <p><strong>二、无主句或主语省略句：</strong>当不需要或不可能说出施事者的时候，汉语可以采用无主句或主语省略句来保持句子的主动形式，如 <em>Air resistance must be given careful consideration when the aircraft is to be manufactured.</em>（要制造飞机，就必须仔细考虑空气阻力问题。）</p>
+  <p><strong>三、通称（generic person）或泛称作主语：</strong>当施事者难以指明时，汉语还可以采用通称或泛称（如“人”“有人”“人们”“大家”“人家”“别人”“某人”等）作主语，以保持句子的主动形式，如“众所周知，中国人很久以前就发明了指南针”（<em>It is well known that the compass was invented in China long ago.</em>）。反过来，汉语用通称或泛称作主语的句式，也常常译成英语的被动式。</p>
+  <p><strong>四、处置式（把字式 / 将字式）：</strong>表示施事对受事的处置或支配行为。王力（1985: 133）认为，“被动式和处置式的形式虽不同（一是被动句，一是主动句），而其所叙行为的性质却大致相同。譬如一件事，在主事者一方看来是一种处置，在受事者一方面看来往往就是一种不如意或不企望的事。‘他把你打了一顿’，在‘他’看来是一种处置，在‘你’看来就是一种损害了。因此，多数被动式是可以改为处置式的。被动句若要转成主动句，也是变为处置式较为适宜。”如“树被风刮倒了”→“风把树刮倒了”。</p>
+  <p><strong>五、其他转换式：</strong>“为……所”式（茅屋为秋风所破）、“是……的”式（这些产品是我国制造的）、“……的是”式（推荐我的是一位教授）、“……加以 / 予以”式（这个问题将在下一章加以讨论），以及各种变通的手段（如 <em>They are paid for this.</em> 他们拿钱就是干这个的；<em>The culture of antiquity was rediscovered.</em> 古代文化重见天日）。</p>
+
+  <h3>思维倾向 · 英语重分析、讲客观，汉语重整体、讲主客圆融（书 130–131 页）</h3>
+  <p>英语被动式的构成、意义与使用体现了英语民族重分析、讲客观的思维倾向。西方人自古以来注重“主客二分”，分析性思维是一大特征。受此影响，英语注重分清主语与宾语、及物与不及物、施事与受事、主动与被动，并从词语的形态和句子的格式体现出来，使语义显得精确。相比之下，汉语被动式的构成、意义与使用体现了汉民族重整体、讲主客圆融的思维倾向。中国人自古以来注重“天人合一”，整体性思维是一大特征。受此影响，汉语不注重分清主语与宾语、及物与不及物、施事与受事、主动与被动，词语没有形态变化，句子的主动式与被动式难分，因而语义显得模糊，必须借助语境和语感从整体加以把握。</p>
+
+  <h3>书中参照值（数量化表述）</h3>
+  <div class="metric-grid">
+    <div class="metric"><div class="num">81 句</div><div class="lbl">教材第六章英文例句总数</div></div>
+    <div class="metric"><div class="num">79.01%</div><div class="lbl">81 句例句的英文被动指数（结构被动 63 + 非人称被动 1）</div></div>
+    <div class="metric"><div class="num">16.05%</div><div class="lbl">81 组中文译文的结构被动指数（13 组用被/让/给/叫/遭/为……所）</div></div>
+    <div class="metric"><div class="num">约 4 / 5</div><div class="lbl">英语被动句没有明言施事的比例（Quirk 1972）</div></div>
+    <div class="metric"><div class="num">51–100%</div><div class="lbl">科技写作某些动词出现在被动式的比例（Bander 1978）</div></div>
+    <div class="metric"><div class="num">十倍</div><div class="lbl">被动句频率在不同文体中相差可达（Quirk 1972）</div></div>
+  </div>
+  <div class="note">
+    <strong>教学提示 · 81 句是挑选的例句，不是随机抽样：</strong>79.01% 的英文被动指数说明教材特意挑被动句来讲清概念，不能直接当作“英语平均每 100 句里有 79 句被动”。英语的真实被动指数要靠学生自带文本实测——科技文、新闻偏高，日常对话、叙事文偏低。这一点和第五章的 18 句一样：极端值只能说明“能够达到何种程度”，不能代表常规水平。
+  </div>
+</section>
+
+<!-- ============ 2. 数据实验室 ============ -->
+<section class="card" id="lab">
+  <h2 data-i18n="sec_lab">2 · 数据实验室</h2>
+  <p class="subtitle">先给 81 句例句标语态，再练英译汉转换，最后看被动指数与繁复指数的对照。Click to run the numbers.</p>
+
+  <div class="note blue">
+    <strong>统计口径（全课统一）：</strong>被动指数 =（结构被动句数 + 非人称被动句数）÷ 句子总数 × 100。英文四类：① 结构被动（be / get + 过去分词）；② 非人称被动（It is said / well known / generally considered … that …）；③ 意义被动（主动形式表被动意义，如 sell / winds up / dresses）；④ 主动。<strong>意义被动句不计入被动指数的分子</strong>（它是主动形式，只在“意义被动占比”里另计）。英文按 . ! ? 切句，按词计；平均句长 = 总词数 ÷ 句子数。判定是规则判定的“近似口径”，主语或语态拿不准的句子标为“待判断”，计入分母、不计入分子，课堂上由学生人工判定。
+  </div>
+
+  <h3>实验一 · 教材 81 句例句语态标注</h3>
+  <p class="subtitle">每句点一个类别：结构被动是 be / get + 过去分词，非人称被动是 It is said / well known … that …，意义被动是主动形式表被动意义，其余是主动。首次答对才计分，答错可以再试。81 句可分组完成，每组负责一部分。</p>
+  <p><strong>首次答对 <span id="clsScore">0</span> / 81</strong>
+  <button class="btn small secondary" id="btnClsAll" type="button">显示全部答案</button>
+  <button class="btn small secondary" id="btnClsReset" type="button">重新开始</button></p>
+  <div id="clsGroups"></div>
+  <p><button class="btn" id="btnClsStats" type="button">一键统计 81 句</button></p>
+  <div id="clsStatsResult"></div>
+
+  <h3>实验二 · 英译汉转换练习（被动转主动）</h3>
+  <p class="subtitle">先自己试着把英语被动句译成汉语（要求转成主动式、处置式、无主句或通称泛称句），再点“显示参考译文”对照。练 3–5 句即可。</p>
+  <div id="convList"></div>
+
+  <h3>实验三 · 被动指数对照（模仿第五章）</h3>
+  <p class="subtitle">同一段文本，同时测被动指数和繁复指数（第四章模型：句长分 × 45% + 从属密度分 × 30% + 长句占比 × 25%），看两者是否相关。</p>
+  <div class="text-cols two">
+    <div class="text-card"><span class="tag">A 组 · 教材 81 句例句串联</span><p class="en-text" id="cmpTextA"></p></div>
+    <div class="text-card"><span class="tag zh">B 组 · 主动叙事示例（自编教学示例）</span><p class="en-text" id="cmpTextB"></p></div>
+  </div>
+  <button class="btn" id="btnCompare" type="button">对照两组</button>
+  <div id="compareResult"></div>
+</section>
+
+<!-- ============ 3. 学生动手 ============ -->
+<section class="card" id="mine">
+  <h2 data-i18n="sec_mine">3 · 学生动手 · 我的数据</h2>
+  <p class="subtitle">粘贴一段英文，先点分析；算完可以提交到班级汇总。Your text, your data.</p>
+
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="myLang" value="en" checked> 英文 English（被动指数）</label>
+    <label><input type="radio" name="myLang" value="zh"> 中文 Chinese（结构被动占比对照，仅本地计算）</label>
+  </div>
+
+  <label for="myText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="myText" placeholder="例如：粘贴一段英语课文，再点下面的"分析我的文本"。"></textarea>
+  <div>
+    <button class="btn" id="btnAnalyzeMine" type="button" data-i18n="btn_analyze">分析我的文本</button>
+  </div>
+  <div id="myResult"></div>
+  <div id="mySentences"></div>
+
+  <h3>第三步：提交到班级汇总（仅英文）</h3>
+  <p class="subtitle">被动指数是针对英文的指标；中文只做结构被动占比对照，不提交（避免两种指标混在同一个班级平均数里）。</p>
+  <label for="myNickname">昵称 / 学号后两位（用于班级数据墙，不收集真实姓名）</label>
+  <input type="text" id="myNickname" maxlength="20" placeholder="例如：小林 / 07">
+  <div>
+    <button class="btn" id="btnSubmitMine" type="button" data-i18n="btn_submit" disabled>提交到班级汇总</button>
+  </div>
+  <p class="msg" id="submitMsg"></p>
+
+  <h3>班级数据墙（全班提交，实时同步）</h3>
+  <p>
+    <button class="btn small secondary" id="btnRefreshWall" type="button" data-i18n="btn_refresh">刷新数据墙</button>
+  </p>
+  <div id="wallSummary"><p>正在加载班级数据…</p></div>
+  <div style="overflow-x:auto;">
+    <table class="wall">
+      <thead>
+        <tr><th>昵称</th><th>语言</th><th>词数</th><th>平均句长</th><th>被动句数</th><th>被动指数</th><th>提交时间</th></tr>
+      </thead>
+      <tbody id="wallBody"><tr><td colspan="8">正在加载…</td></tr></tbody>
+    </table>
+  </div>
+
+  <h3>教师清空（需 PIN）</h3>
+  <p class="subtitle">下课或新一轮实验前清空全班数据。清空后提交、投票、小测记录全部删除，不可恢复。只清第六章的数据，不动第三、四、五章。</p>
+  <label for="clearPin">教师 PIN</label>
+  <input type="text" id="clearPin" maxlength="20" placeholder="输入教师 PIN" autocomplete="off">
+  <div>
+    <button class="btn warn" id="btnClear" type="button" data-i18n="btn_clear">清空班级数据</button>
+  </div>
+  <p class="msg" id="clearMsg"></p>
+</section>
+
+<!-- ============ 4. 验证环节 ============ -->
+<section class="card" id="verify">
+  <h2 data-i18n="sec_verify">4 · 验证环节 · 假设检验</h2>
+  <p class="subtitle">先看"数据怎么说"，再投票：证实 / 证伪 / 存疑。Vote after reading the data.</p>
+  <div id="hypotheses"></div>
+  <div class="note green">
+    <strong>引导总结：</strong>教材 81 句例句英文被动指数 79.01%，是因为例句是特意挑选的；学生自带文本的实测指数才是验证论点的关键。英文被动指数 79.01%、中文结构被动指数只有 16.05%——<strong>英语常用结构被动式、汉语常用意义被动式</strong>，这正是本章的核心结论。被动与繁复也是两个维度：81 句例句被动指数 79.01%、繁复指数却很低（例句都很短），主动叙事示例被动指数 0%、繁复指数也不高——<strong>被动指数高不等于句子繁复</strong>，被动看语态选择，繁复看句长与从属结构。英译汉要把被动句转成主动式、处置式或无主句，汉译英则反过来，这是翻译时最实在的落点。
+  </div>
+</section>
+
+<!-- ============ 5. 课堂讨论 ============ -->
+<section class="card" id="discuss">
+  <h2 data-i18n="sec_discuss">5 · 课堂讨论</h2>
+  <p class="subtitle">结合刚才的数据，小组讨论 3–5 分钟，派代表发言。Discuss in groups, then share.</p>
+  <ol>
+    <li>
+      <strong>被动句是不是更客观？</strong>
+      <details><summary>讨论提示</summary>
+      <p>被动句常被说成“客观”，因为施事者藏起来了，主语是受事。但 <em>Her only son was run over by a car.</em>（她的独子被汽车轧了）明明是很强烈的感情，用的却是被动句；<em>Some things have been said here tonight that ought not to have been spoken.</em>（今晚有人在此讲了些不该讲的话）用被动恰恰是为了“不点名”，是一种得体的回避。再想想 Altick 的提醒：公文里 <em>it is directed that</em> 代替 <em>I direct that</em>，被动成了推卸责任的“出路”（an “out”）。所以：被动带来的是“客观的口气”，不等于客观的内容；翻译时既要换句式，也要留住语气。</p></details>
+    </li>
+    <li>
+      <strong>“被”字为什么自带“不幸”的色彩？</strong>
+      <details><summary>讨论提示</summary>
+      <p>教材说“被”字本义“遭受”，“被字式”曾被称为“不幸语态”，主要表达不如意或不企望的事。想想这些例子：<em>It was done.</em> 译作“这件事已做了”，不说“这件事已被做了”；<em>He is respected by everybody.</em> 译作“人人都尊敬他”，不能译为“他被人人尊敬”。为什么“被选为工会主席”“被评为先进工作者”这样的用法出现以后，“被字式”的范围扩大了？“被”字的感情色彩变了，还是用法变了？翻译时，什么时候该用“被”，什么时候宁可换成主动、处置式或无主句？</p></details>
+    </li>
+    <li>
+      <strong>机器翻译怎么处理被动句？</strong>
+      <details><summary>讨论提示</summary>
+      <p>机翻常常把英语被动句直译成汉语“被”字句，或者把汉语“当然被动句”直译成英语被动句。比如 <em>Language is shaped by, and shapes, human thought.</em> 如果直译成“语言被人的思想形成，而语言又形成人的思想”，问题出在哪？再试一句：“一匹马骑两个人”直译成 <em>One horse is ridden by two persons</em> 为什么别扭？想想教材的译法（<em>Two persons rode one horse.</em>）是怎么把“当然被动句”转成英语主动句的。机器翻译要翻好被动句，关键不是换词，而是换句式、换主语。</p></details>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ 6. 课堂小测 ============ -->
+<section class="card" id="quiz">
+  <h2 data-i18n="sec_quiz">6 · 评价 · 课堂小测</h2>
+  <p class="subtitle">五道题，点选项即时判对错；答完显示得分，可以提交到班级统计。5 questions, instant feedback.</p>
+  <div>
+    <button class="btn small secondary" id="btnToggleAllAnswers" type="button">查看全部答案</button>
+    <button class="btn small secondary" id="btnRetakeQuiz" type="button" style="display:none;">重答</button>
+  </div>
+  <p class="subtitle">提示：查看过答案的题，在判分时计为未答对；重答会清掉已展开的答案。</p>
+  <div id="quizBox"></div>
+  <div id="quizResult"></div>
+</section>
+
+<!-- ============ 7. 教师指南 ============ -->
+<section class="card" id="guide">
+  <h2 data-i18n="sec_guide">7 · 教师指南</h2>
+  <p class="subtitle">点击展开查看 45 分钟课堂流程、教学提示与课后作业。For the teacher.</p>
+  <details>
+    <summary>45 分钟课堂流程（点击展开）</summary>
+    <table class="wall">
+      <thead><tr><th>环节</th><th>时间</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>导入</td><td>5 分钟</td><td>用 <em>It was done.</em> 开场：先让学生直译，再公布教材译文“这件事已做了”，问“被”字去哪了——引出被动与主动。</td></tr>
+        <tr><td>理论导读</td><td>10 分钟</td><td>讲清英语常用被动句的四个原因、结构被动与意义被动之分、汉语被动式的意义与形式两重限制、五种转换，点明“英语常用结构被动式、汉语常用意义被动式”。</td></tr>
+        <tr><td>数据实验</td><td>15 分钟</td><td>学生分组做 81 句语态标注（首次答对计分），再练英译汉转换 3–5 句，看被动指数对照；每人粘贴一段自选英文，提交到班级汇总。</td></tr>
+        <tr><td>验证讨论</td><td>10 分钟</td><td>对照"数据怎么说"投票 H1–H3，讨论三道讨论题（被动与客观性、“被”字的感情色彩、机器翻译）。</td></tr>
+        <tr><td>小测总结</td><td>5 分钟</td><td>五道小测即时反馈，总结“被动看语态、繁复看结构，两者是不同维度”，布置课后作业。</td></tr>
+      </tbody>
+    </table>
+    <h3>教学提示</h3>
+    <ul>
+      <li><strong>81 句是挑选例句，79.01% 不能当英语平均水平：</strong>教材例句是特意挑的被动句，被动指数 79.01% 只说明“英语可以这样表达”，不能代表常规水平；常规参照值要看学生自带文本的实测（科技文、新闻偏高，日常对话、叙事文偏低）。</li>
+      <li><strong>判定是近似口径，unknown 句人工判定：</strong>分析器按 be / get + 过去分词等规则判定，意义被动只认教材 7 例的句式；主语或语态拿不准的句子标为“待判断”，计入分母、不计入分子；课堂上可让学生讨论这些句子的语态到底算哪一类。</li>
+      <li><strong>意义被动不计入被动指数的分子：</strong>按本课口径，被动指数只计结构被动与非人称被动；意义被动句（如 <em>These products sell like hot cakes</em>）是主动形式，另在“意义被动占比”里统计——81 句里意义被动 7 句。</li>
+      <li><strong>中文“被”字须防假阳性：</strong>“被子”“被单”里的“被”是名词，不算被动；“叫他一声”里的“叫”也不是被动。分析器已作排除，课堂上可让学生找反例。</li>
+      <li><strong>被动指数高不等于句子繁复：</strong>81 句例句被动指数 79.01%、繁复指数却很低，因为例句都很短；繁复看句长与从属结构，被动看语态选择，两者是不同维度，不要混为一谈。</li>
+      <li><strong>Supabase 休眠：</strong>免费项目闲置 7 天会暂停，上课前一天打开一次本页（或点一次刷新）即可唤醒；首次唤醒加载会慢几秒，属正常现象。</li>
+      <li><strong>网络不佳时：</strong>本地分析（数据实验室、学生动手分析、语态标注、小测判分）不依赖后端，断网也能做；只有提交、投票、数据墙、统计需要联网。</li>
+    </ul>
+    <h3>课后作业</h3>
+    <p>1. 用本页工具测一段自选英文的被动指数，逐句判断语态类型，写出实测句数、被动句数与指数，并说明哪几句是“待判断”、你是怎么判的。</p>
+    <p>2. 把 3 句英语被动句译成汉语，要求分别用主动式、处置式、无主句三种方式，再用本页工具测一测中文译文的结构被动占比，和英文原文的被动指数对照。</p>
+  </details>
+</section>
+
+<!-- ============ 8. 教师统计 ============ -->
+<section class="card" id="stats">
+  <h2 data-i18n="sec_stats">8 · 教师统计视图</h2>
+  <p class="subtitle">全班数据汇总：平均被动指数、提交分布、投票分布、小测得分分布。Live class statistics.</p>
+  <p><button class="btn" id="btnRefreshStats" type="button" data-i18n="btn_stats">刷新统计</button></p>
+  <div id="statsBox"><p>点"刷新统计"查看全班数据。</p></div>
+</section>
+
+<!-- ============ 9. 被动指数模型 ============ -->
+<section class="card" id="model">
+  <h2 data-i18n="sec_model">9 · 被动指数模型</h2>
+  <p class="subtitle">把语态类型合成一个 0–100 的“被动指数”，测一段英文有多“被动”；再拿一对译文对照，看翻译是把被动换成了主动，还是把主动换回了被动。The Passive Index.</p>
+
+  <div class="note blue">
+    <strong>模型公式：</strong>被动指数 =（结构被动句数 + 非人称被动句数）÷ 句子总数 × 100。英文四类：① 结构被动（be / get + 过去分词）；② 非人称被动（It is said / well known / generally considered … that …）；③ 意义被动（主动形式表被动意义）；④ 主动。分档：40 分以下偏主动（Active-leaning），40–70 分居中（Mixed），70 分以上偏被动（Passive-leaning）。
+    <br><strong>判定口径：</strong>分析器按 be / get + 过去分词等规则判定，是“近似口径”；拿不准的句子标为“待判断”，计入分母、不计入分子。意义被动不计入被动指数的分子，另在“意义被动占比”里统计。
+    <br><strong>繁复指数对照：</strong>同一段文本可同时测繁复指数（第四章模型：句长分 × 45% + 从属密度分 × 30% + 长句占比 × 25%）。被动看语态选择，繁复看句长与从属结构，两者是不同维度：教材 81 句被动指数 79.01%、繁复指数却很低（例句都很短）。
+    <br><strong>注意：</strong>指数只在本地计算，不提交到班级数据墙；数据墙只收句子数、词数、平均句长、被动句数与被动指数。
+  </div>
+
+  <h3>用法一 · 单文本检测</h3>
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelLang" value="en" checked> 英文 English</label>
+    <label><input type="radio" name="modelLang" value="zh"> 中文 Chinese（只看结构被动占比）</label>
+  </div>
+  <label for="modelText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="modelText" placeholder="例如：粘贴一段英语课文，再点下面的“测一测被动指数”。"></textarea>
+  <div>
+    <button class="btn" id="btnModelSingle" type="button">测一测被动指数</button>
+  </div>
+  <div id="modelSingleResult"></div>
+
+  <h3>用法二 · 翻译对照</h3>
+  <p class="subtitle">贴一对译文，看两边被动指数怎么变，验证被动与主动的互换。先选翻译方向，再贴文本。</p>
+  <label>翻译方向 / Direction</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelDir" value="en2zh" checked> 英译汉（英文是原文）</label>
+    <label><input type="radio" name="modelDir" value="zh2en"> 汉译英（中文是原文）</label>
+  </div>
+  <label for="modelPairEn">英文 / English</label>
+  <textarea id="modelPairEn" placeholder="英文原文或英文译文"></textarea>
+  <label for="modelPairZh">中文 / Chinese</label>
+  <textarea id="modelPairZh" placeholder="中文译文或中文原文"></textarea>
+  <div>
+    <button class="btn" id="btnModelPair" type="button">对照两边指数</button>
+  </div>
+  <div id="modelPairResult"></div>
+
+  <h3>教材参照组（实时算出）</h3>
+  <p class="subtitle">下面这张表是拿教材例句实时算出来的，不是写死的数字；点“刷新参照”可重算。</p>
+  <p><button class="btn small" id="btnModelRef" type="button">刷新参照</button></p>
+  <div id="modelRefTable"><p>点“刷新参照”查看教材各组被动指数。</p></div>
+</section>
+
+</main>
+
+<footer>
+  <p>《英汉语言对比数据工程》第六章《被动与主动》· 课堂数据互动实验室（动态版）</p>
+  <p>例句来源：连淑能《英汉对比研究》第六章（第 118–132 页），例句、数字、译文均为教材原句；数据口径见"数据实验室"说明（被动指数 =（结构被动句数 + 非人称被动句数）÷ 句子总数 × 100，四类判定，意义被动不计入分子；判定为近似口径）；统计在浏览器内完成，提交结果存入班级数据库。</p>
+  <p>隐私说明：仅收集昵称 / 学号后两位与分析结果，不收集真实姓名、学号全号等个人信息；教师清空后数据不可恢复。</p>
+</footer>
+
+<script src="./fanfu-analyze.js"></script>
+<script src="./beidong-analyze.js"></script>
+<script>
+(function () {
+  'use strict';
+  var W = window.BeidongAnalyze;
+  var F = window.FanfuAnalyze;
+
+  /* ================= 数据（教材例句、数字、译文一律照设计方案原样） ================= */
+  // cls: syntactic = 结构被动，impersonal = 非人称被动，notional = 意义被动，active = 主动
+  var EXAMPLES = [
+    { id: 'E1', cls: 'syntactic', en: "The murderer was caught yesterday, and it is said that he will be hanged.", zh: "凶手已于昨天被捕，据说他将会被绞死。" },
+    { id: 'E2', cls: 'active', en: "She told me that her master had dismissed her.", zh: "她告诉我，她的男主人已解雇了她。", note: "书中四句英文共译作两句中文：她告诉我，她的男主人已解雇了她。男主人没有讲明任何理由，对她的行为没有任何异议，也不许她向女主人申诉。" },
+    { id: 'E3', cls: 'syntactic', en: "No reason had been assigned.", zh: "男主人没有讲明任何理由" },
+    { id: 'E4', cls: 'syntactic', en: "No objection had been made to her conduct.", zh: "对她的行为没有任何异议" },
+    { id: 'E5', cls: 'syntactic', en: "She had been forbidden to appeal to her mistress.", zh: "也不许她向女主人申诉" },
+    { id: 'E6', cls: 'syntactic', en: "Her only son was run over by a car.", zh: "她的独子被汽车轧了。" },
+    { id: 'E7', cls: 'active', en: "At the tea party they served only tea and cake.", zh: "茶会上只提供茶和饼。" },
+    { id: 'E8', cls: 'syntactic', en: "At the tea party only tea and cake were served.", zh: "茶会上只提供茶和饼。" },
+    { id: 'E9', cls: 'syntactic', en: "Some things have been said here tonight that ought not to have been spoken.", zh: "今晚有人在此讲了些不该讲的话。" },
+    { id: 'E10', cls: 'syntactic', en: "Some kinds of plastics can be forced through machines which separate them into long, thin strings, called \"fibres\", and these fibres can be made into cloth.", zh: "有几种塑料可以压入机器并分离成细长的纤维，这种纤维可以用来织布。" },
+    { id: 'E11', cls: 'syntactic', en: "I was astounded that he was prepared to give me a job.", zh: "他准备给我一份工作，这使我大吃一惊。" },
+    { id: 'E12', cls: 'active', en: "There are many ways to vary the basic English sentence pattern of subject-verb-object.", zh: "有许多方法可以变换英语“主—动—宾”基本句型。" },
+    { id: 'E13', cls: 'syntactic', en: "The basic English sentence pattern of subject-verb-object can be varied in many ways.", zh: "英语“主—动—宾”基本句型可以以许多方法加以变换。" },
+    { id: 'E14', cls: 'syntactic', en: "We are told by Orwell that the passive should never be used where the active could be.", zh: "（译文见教材）", note: "D. Freeborn 故意造的例句，见书 121 页。" },
+    { id: 'E15', cls: 'notional', en: "These products sell like hot cakes.", zh: "这些产品十分畅销。" },
+    { id: 'E16', cls: 'notional', en: "The clock winds up at the back.", zh: "这个钟在背面上发条。" },
+    { id: 'E17', cls: 'notional', en: "She dresses beautifully.", zh: "她穿得很漂亮。" },
+    { id: 'E18', cls: 'notional', en: "The room filled rapidly.", zh: "房间很快就挤满了。" },
+    { id: 'E19', cls: 'notional', en: "This kind of cloth washes very well.", zh: "这种布很耐洗。" },
+    { id: 'E20', cls: 'notional', en: "The book is printing.", zh: "这本书正在印刷。" },
+    { id: 'E21', cls: 'notional', en: "The plan is working out.", zh: "这项计划正在制定。" },
+    { id: 'E22', cls: 'syntactic', en: "It was done.", zh: "这件事已做了。", note: "书中注明：不说“这件事已被做了”。" },
+    { id: 'E23', cls: 'syntactic', en: "It was well done.", zh: "这件事做得好。", note: "书中注明：不说“这件事已被做好”。" },
+    { id: 'E24', cls: 'syntactic', en: "It was poorly done.", zh: "这件事做得不好。", note: "书中并列四种说法：这件事做得不好。/ 这件事搞坏了。/ 这件事被弄坏了。/ 这件事给弄糟了。" },
+    { id: 'E25', cls: 'syntactic', en: "The crops were washed away by the flood.", zh: "庄稼让大水冲跑了。" },
+    { id: 'E26', cls: 'syntactic', en: "The whole horde of enemy soldiers was wiped out by the guerrillas.", zh: "这股敌人全给游击队消灭了。" },
+    { id: 'E27', cls: 'active', en: "You've guessed right.", zh: "叫你猜对了。" },
+    { id: 'E28', cls: 'syntactic', en: "This factory was seriously damaged during the earthquake.", zh: "这家工厂在地震中遭到严重破坏。" },
+    { id: 'E29', cls: 'syntactic', en: "The glass is broken.", zh: "玻璃杯破了。", note: "书中注明：静句，不用被动式。" },
+    { id: 'E30', cls: 'syntactic', en: "The glass was broken by my brother.", zh: "玻璃杯被我弟弟打破了。", note: "书中注明：动句，被动式；转换式：玻璃杯是我弟弟打破的。" },
+    { id: 'E31', cls: 'syntactic', en: "The house is surrounded by trees.", zh: "房子周围都是树。", note: "书中注明：静句，不用被动式。" },
+    { id: 'E32', cls: 'syntactic', en: "The enemy was soon surrounded by our troops.", zh: "敌人很快被我军包围了。", note: "书中注明：动句，被动式。" },
+    { id: 'E33', cls: 'syntactic', en: "He is respected by everybody.", zh: "人人都尊敬他。", note: "书中注明：不能译为“他被人人尊敬”。" },
+    { id: 'E34', cls: 'syntactic', en: "The ceremony was abbreviated by rain.", zh: "因为下雨，仪式举行得很简短。", note: "书中注明：不能译为“仪式被雨缩短了”。" },
+    { id: 'E35', cls: 'syntactic', en: "John actually loved Mary and was loved in return.", zh: "约翰真地爱玛丽，而玛丽也爱约翰。", note: "书中注明：不能译为“约翰真地爱玛丽，也被玛丽爱”。" },
+    { id: 'E36', cls: 'syntactic', en: "My holiday afternoons were spent in rambles about the surrounding country.", zh: "每逢假日的下午，我总要漫游周围的乡村。", note: "Washington Irving。" },
+    { id: 'E37', cls: 'syntactic', en: "Not only politeness but an attitude of reverence is demanded in church.", zh: "在教堂里，人们不仅要有礼貌，而且应有一种虔诚的态度。" },
+    { id: 'E38', cls: 'syntactic', en: "Language is shaped by, and shapes, human thought.", zh: "人的思想形成了语言，而语言又影响人的思想。" },
+    { id: 'E39', cls: 'syntactic', en: "Air that is cooled suddenly shrinks as some of the moisture is squeezed out, and clouds are formed.", zh: "突然冷却的空气，由于挤出部分水分，体积收缩，就变成了云。" },
+    { id: 'E40', cls: 'syntactic', en: "The Chinese Table Tennis Team also visited a Manhattan public school, delighting the pupils and being delighted by them.", zh: "中国乒乓球队还访问了曼哈顿的一所公立学校。队员们和学生们都为这次见面感到高兴。", note: "China • U.S. • Table Tennis。" },
+    { id: 'E41', cls: 'syntactic', en: "Better my life should be ended by their hate, than that hated life should be prolonged to live without your love.", zh: "我宁可死在他们的仇恨之下，也不愿意延长这可恨的生命而得不到你的爱。", note: "Romeo and Juliet。" },
+    { id: 'E42', cls: 'active', en: "Two persons rode one horse.", zh: "一匹马骑两个人。", note: "书中注明：不说“一匹马被两个人骑”。" },
+    { id: 'E43', cls: 'active', en: "A pot of rice like this can feed 10 people.", zh: "这锅饭能吃十个人。", note: "书中注明：不说“这锅饭能被十个人吃”。" },
+    { id: 'E44', cls: 'syntactic', en: "Last night I was covered up with two quilts.", zh: "昨晚我盖了两条被子。", note: "书中注明：不说“昨晚我被两条被子盖着”。" },
+    { id: 'E45', cls: 'active', en: "Daddy, we miss you so much!", zh: "爸爸，你想死我们了！", note: "琼瑶：《哑妻》。" },
+    { id: 'E46', cls: 'syntactic', en: "The difficulties have been overcome, the work has been finished and the problem solved.", zh: "困难克服了，工作完成了，问题也解决了。" },
+    { id: 'E47', cls: 'syntactic', en: "The first clock with weights and wheels is said to have been invented about the year 1000 A.D., but clocks of that kind could not be carried about from place to place.", zh: "据说第一座装有钟摆和齿轮的钟大约是在公元1,000年左右发明的。但是这样的钟不便携带。", note: "New Horizon English Reader。" },
+    { id: 'E48', cls: 'syntactic', en: "Another four hundred and fifty years passed before the first watch was made in Germany.", zh: "又过了450年，第一块表才在德国制造出来。" },
+    { id: 'E49', cls: 'syntactic', en: "Air resistance must be given careful consideration when the aircraft is to be manufactured.", zh: "要制造飞机，就必须仔细考虑空气阻力问题。" },
+    { id: 'E50', cls: 'syntactic', en: "Why should all the unpleasant jobs be pushed on to me?", zh: "为什么总把这些麻烦事推给我呢？" },
+    { id: 'E51', cls: 'syntactic', en: "Care should be taken to see that the letter is properly addressed.", zh: "注意看看信的地址是否写对了。" },
+    { id: 'E52', cls: 'syntactic', en: "Best surface finish is provided by machining methods, especially by grinding.", zh: "用机械加工方法，特别是用磨削方法，可以获得最佳表面光洁度。" },
+    { id: 'E53', cls: 'syntactic', en: "He has often, not always justly, been accused of indecisiveness.", zh: "人们常常指责他优柔寡断，虽然这种指责并不总是公正的。", note: "The Economist, 1978。" },
+    { id: 'E54', cls: 'syntactic', en: "Voices were heard calling for help.", zh: "有人听见呼救的声音。" },
+    { id: 'E55', cls: 'syntactic', en: "Electrons are known to be minute negative charges of electricity.", zh: "大家知道，电子是极为微小的负电荷。" },
+    { id: 'E56', cls: 'impersonal', en: "It is well known that the compass was invented in China long ago.", zh: "众所周知，中国人很久以前就发明了指南针。" },
+    { id: 'E57', cls: 'syntactic', en: "When asked how she felt, she said: \"I'm having trouble breathing.\"", zh: "有人问她感觉如何，她说：“呼吸困难。”" },
+    { id: 'E58', cls: 'syntactic', en: "The problem of population control has to be recognized and approached in a world environmental context.", zh: "人们必须联系世界环境去认识和研究人口控制问题。" },
+    { id: 'E59', cls: 'syntactic', en: "The tree was blown down by the wind.", zh: "树被风刮倒了。" },
+    { id: 'E60', cls: 'active', en: "The wind blew down the tree.", zh: "风把树刮倒了。" },
+    { id: 'E61', cls: 'syntactic', en: "She was killed.", zh: "她被人杀害了。" },
+    { id: 'E62', cls: 'active', en: "Someone killed her.", zh: "有人把她杀害了。" },
+    { id: 'E63', cls: 'syntactic', en: "The enemy's plot was exposed.", zh: "敌人的阴谋被揭穿了。" },
+    { id: 'E64', cls: 'active', en: "We exposed the enemy's plot.", zh: "我们把敌人的阴谋揭穿了。" },
+    { id: 'E65', cls: 'syntactic', en: "These questions should not be confused.", zh: "不要把这些问题混在一起。" },
+    { id: 'E66', cls: 'syntactic', en: "The mechanical energy can be changed back into electrical energy by a generator.", zh: "利用发电机，可以将机械能再变回成电能。" },
+    { id: 'E67', cls: 'syntactic', en: "Whenever work is being done, energy is being converted from one form into another.", zh: "凡是做功，都是把能从一种形式转换成另一种形式。" },
+    { id: 'E68', cls: 'syntactic', en: "Metals are deliberately mixed to produce hundreds of new substances with desirable qualities not otherwise available.", zh: "特意把各种金属混合在一起，可以产生数百种新物质。这些物质的特性合乎人们的需要，也是一般金属所没有的。" },
+    { id: 'E69', cls: 'syntactic', en: "Kissinger was alarmed by China's first atomic blast in October, 1964.", zh: "1964年10月，中国爆炸了第一颗原子弹，这把基辛格吓了一跳。" },
+    { id: 'E70', cls: 'syntactic', en: "The thatched house was destroyed by the autumn storm.", zh: "茅屋为秋风所破。", note: "杜甫。" },
+    { id: 'E71', cls: 'syntactic', en: "She is intoxicated with sweet words.", zh: "她被花言巧语所陶醉。" },
+    { id: 'E72', cls: 'syntactic', en: "These products are made in our country.", zh: "这些产品是我国制造的。", note: "书中注明：我国制造这些产品。" },
+    { id: 'E73', cls: 'syntactic', en: "The speed of wind is expressed in meters by second.", zh: "风速是用秒米表示的。", note: "书中注明：用秒米表示风速。" },
+    { id: 'E74', cls: 'syntactic', en: "I was recommended by a professor.", zh: "推荐我的是一位教授。", note: "书中注明：我是有一位教授推荐的。" },
+    { id: 'E75', cls: 'syntactic', en: "He was received by a secretary.", zh: "接见他的是一位秘书。", note: "书中注明：他是由一位秘书接见的。" },
+    { id: 'E76', cls: 'syntactic', en: "This question will be discussed in the next chapter.", zh: "这个问题将在下一章加以讨论。" },
+    { id: 'E77', cls: 'syntactic', en: "It must be dealt with at the appropriate time.", zh: "这必须在适当的时候予以处理。" },
+    { id: 'E78', cls: 'syntactic', en: "They are paid for this.", zh: "他们拿钱就是干这个的。" },
+    { id: 'E79', cls: 'syntactic', en: "The culture of antiquity was rediscovered.", zh: "古代文化重见天日。" },
+    { id: 'E80', cls: 'syntactic', en: "He has been pursued, day by day, and year by year, by a most phenomenal and astonishing luckiness.", zh: "一天又一天，一年又一年，他始终吉星高照，令人惊异不已。" },
+    { id: 'E81', cls: 'syntactic', en: "He was guided in his everyday life by an unshakable conviction that moral values are absolute.", zh: "他在日常生活中有一条不可动摇的信念，那就是，道德标准是绝对的。" }
+  ];
+  var CLS_LABEL = { syntactic: '结构被动（be / get + 过去分词）', impersonal: '非人称被动（It is said / well known … that …）', notional: '意义被动（主动形式表被动意义）', active: '主动' };
+  var CLS_SHORT = { syntactic: '结构被动', impersonal: '非人称被动', notional: '意义被动', active: '主动' };
+  var CLS_GROUPS = [
+    { cls: 'syntactic', title: '结构被动 · be / get + 过去分词（63 句）' },
+    { cls: 'impersonal', title: '非人称被动 · It is said / well known … that …（1 句）' },
+    { cls: 'notional', title: '意义被动 · 主动形式表被动意义（7 句）' },
+    { cls: 'active', title: '主动（10 句）' }
+  ];
+
+  var CONV = [
+    { en: "My holiday afternoons were spent in rambles about the surrounding country.", zh: "每逢假日的下午，我总要漫游周围的乡村。", type: "主动式", note: "英语被动句译成汉语的主动句，主语换成了“我”，施事直接出现。" },
+    { en: "Language is shaped by, and shapes, human thought.", zh: "人的思想形成了语言，而语言又影响人的思想。", type: "主动式", note: "英语被动句译成汉语的主动句，主语换成了“人的思想”，句子前后照应。" },
+    { en: "The tree was blown down by the wind.", zh: "风把树刮倒了。", type: "处置式（把字式）", note: "英语被动句译成汉语的处置式：施事“风”作主语，用“把”处置受事“树”。" },
+    { en: "She was killed.", zh: "有人把她杀害了。", type: "处置式（把字式）", note: "英语被动句译成汉语的处置式：施事不详，用泛称“有人”作主语，再用“把”处置受事。" },
+    { en: "It is well known that the compass was invented in China long ago.", zh: "众所周知，中国人很久以前就发明了指南针。", type: "通称/泛称主语", note: "英语非人称被动句译成汉语的通称句：It is well known that … 换成“众所周知”，施事仍不出现。" },
+    { en: "Air resistance must be given careful consideration when the aircraft is to be manufactured.", zh: "要制造飞机，就必须仔细考虑空气阻力问题。", type: "无主句", note: "英语被动句译成汉语的无主句：施事不需要出现，句子干脆以动词开头。" }
+  ];
+
+  var NARRATIVE = "We visited the museum yesterday. The guide showed us the ancient paintings. We asked many questions. The guide answered them patiently. We enjoyed the visit very much.";
+
+  var HYPS = [
+    { id: 'H1', title: 'H1 · 英语科技文的被动指数高于日常对话',
+      dataSay: '实测：教材 81 句例句英文被动指数 79.01%（但这是挑选的例句，不能直接证实）；主动叙事示例 5 句被动指数 0%。两组繁复指数都很低，同属“简短”档，说明被动差异与繁复无关。科技文、新闻的被动指数通常高于日常对话——你的自带文本数据是多少？投完票去数据墙看看全班的分布。' },
+    { id: 'H2', title: 'H2 · 汉语译文的结构被动指数低于英文原文',
+      dataSay: '实测 81 组对照：英文结构被动 63 句 + 非人称被动 1 句，被动指数 79.01%；中文只 13 组用了结构被动（被/让/给/叫/遭/为……所），指数 16.05%，其余多用主动式、处置式（9 组）、通称泛称（8 组）与“当然被动句”。英译汉要把被动句转成主动、处置式或无主句，汉译英则反过来。' },
+    { id: 'H3', title: 'H3 · 英语被动句大多不说出施事者',
+      dataSay: '实测：教材 81 句里的 64 句被动句中，带 by-施事的有 21 句（约 33%），无明言施事的 43 句（约 67%）。比 Quirk“约五分之四的英语被动句没有明言的施事”低一些，因为教材例句特意保留了施事作对照（很多例句就是为了讲“施事出现与否”而选的）。注意第 73 句 in meters by second 里的 by 不是施事，是单位表达，不计。你的自带文本里，带施事的被动句占多少？' }
+  ];
+
+  var QUIZ = [
+    { q: 'Q1 · 下列哪一句是结构被动句？',
+      opts: ['A. These products sell like hot cakes.', 'B. The book is printing.', 'C. The murderer was caught yesterday.', 'D. The clock winds up at the back.'],
+      answer: 2,
+      explain: '答案是 C。The murderer was caught yesterday 是 be + 过去分词（was caught），典型的结构被动句。A、B、D 都是意义被动句：主动形式表被动意义（sell / is printing / winds up），不含 be + 过去分词结构。' },
+    { q: 'Q2 · “被字式”曾被称为什么？它主要表达什么样的事？',
+      opts: ['A. “幸运语态”，主要表达如意的事', 'B. “不幸语态”，主要表达不如意或不企望的事', 'C. “中性语态”，主要表达中性的事', 'D. “主动语态”，主要表达施事的行为'],
+      answer: 1,
+      explain: '答案是 B。“被”字在古汉语中意为“遭受”，“被字式”曾被称为“不幸语态”（inflictive voice），主要用以表达对主语而言是不如意或不企望的事，如“被捕”“被杀”。现代汉语用法有所扩大，如“被选为工会主席”，但大多数被动意义仍不用“被字式”。' },
+    { q: 'Q3 · It is well known that the compass was invented in China long ago. 属于哪一类被动句？',
+      opts: ['A. 结构被动句', 'B. 非人称被动句', 'C. 意义被动句', 'D. 主动句'],
+      answer: 1,
+      explain: '答案是 B。这是非人称被动式（impersonal passive）：It is well known that …，施事者完全不出现，译成汉语常用通称句“众所周知，中国人很久以前就发明了指南针”。' },
+    { q: 'Q4 · “一匹马骑两个人”属于教材所说的哪种句式？',
+      opts: ['A. 被字式', 'B. 处置式', 'C. “当然被动句”（受事主语 + 动词）', 'D. 无主句'],
+      answer: 2,
+      explain: '答案是 C。这是“当然被动句”：受事“一匹马”移至句首充当“主语”（受事主题化），动词“骑”仍是主动形式，被动意义由语境和语感共同认知。越是地道的汉语，这种句式越多。不能说成“一匹马被两个人骑”。' },
+    { q: 'Q5 · 把英语被动句 The tree was blown down by the wind. 译成汉语，最符合教材处置式的是哪一句？',
+      opts: ['A. 树被风刮倒了。', 'B. 风把树刮倒了。', 'C. 树倒了。', 'D. 风很大，树倒了。'],
+      answer: 1,
+      explain: '答案是 B。“风把树刮倒了”是处置式（把字式）：施事“风”作主语，用“把”处置受事“树”。A 句“树被风刮倒了”仍是被字式；C、D 两句丢掉了施事与被动关系。王力认为，多数被动式是可以改为处置式的，被动句若要转成主动句，变为处置式较为适宜。' }
+  ];
+
+  /* ================= i18n（切换导航、标题与按钮文字） ================= */
+  var I18N = {
+    zh: { nav_theory: '理论导读', nav_lab: '数据实验室', nav_mine: '学生动手', nav_verify: '验证环节',
+      nav_discuss: '课堂讨论', nav_quiz: '课堂小测', nav_guide: '教师指南', nav_stats: '教师统计', nav_model: '被动指数',
+      sec_theory: '1 · 理论导读', sec_lab: '2 · 数据实验室', sec_mine: '3 · 学生动手 · 我的数据',
+      sec_verify: '4 · 验证环节 · 假设检验', sec_discuss: '5 · 课堂讨论', sec_quiz: '6 · 评价 · 课堂小测',
+      sec_guide: '7 · 教师指南', sec_stats: '8 · 教师统计视图', sec_model: '9 · 被动指数模型',
+      btn_analyze: '分析我的文本', btn_submit: '提交到班级汇总', btn_refresh: '刷新数据墙',
+      btn_clear: '清空班级数据', btn_stats: '刷新统计', toggle: 'EN' },
+    en: { nav_theory: 'Theory', nav_lab: 'Data Lab', nav_mine: 'My Data', nav_verify: 'Verify',
+      nav_discuss: 'Discuss', nav_quiz: 'Quiz', nav_guide: 'Teacher Guide', nav_stats: 'Statistics', nav_model: 'Passive Index',
+      sec_theory: '1 · Theory', sec_lab: '2 · Data Lab', sec_mine: '3 · Hands-on · My Data',
+      sec_verify: '4 · Verify · Hypotheses', sec_discuss: '5 · Discussion', sec_quiz: '6 · Quiz',
+      sec_guide: '7 · Teacher Guide', sec_stats: '8 · Class Statistics', sec_model: '9 · Passive Index',
+      btn_analyze: 'Analyze my text', btn_submit: 'Submit to class wall', btn_refresh: 'Refresh wall',
+      btn_clear: 'Clear class data', btn_stats: 'Refresh statistics', toggle: '中文' }
+  };
+  var uiLang = 'zh';
+  function applyI18n() {
+    var dict = I18N[uiLang];
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.getElementById('langToggle').textContent = dict.toggle;
+  }
+  document.getElementById('langToggle').addEventListener('click', function () {
+    uiLang = uiLang === 'zh' ? 'en' : 'zh';
+    applyI18n();
+  });
+
+  /* ================= 工具 ================= */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+  function mean(arr) { return arr.length ? arr.reduce(function (s, x) { return s + x; }, 0) / arr.length : 0; }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    var res = await fetch(path, {
+      method: opts.method || 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.ok === false) {
+      throw new Error((data && data.error) || ('HTTP ' + res.status));
+    }
+    return data;
+  }
+
+  /* ================= 课堂口令门（服务器端验证 /api/gate） ================= */
+  var GATE_KEY = 'lab_gate_ok';
+  function bootAfterUnlock() {
+    checkBackend().then(function () {
+      loadWall();
+      loadVotes();
+    });
+  }
+  function unlockGate() {
+    document.body.classList.remove('locked');
+    var g = document.getElementById('gate');
+    if (g) g.remove();
+    try { sessionStorage.setItem(GATE_KEY, '1'); } catch (e) {}
+    bootAfterUnlock();
+  }
+  function initGate() {
+    var ok = false;
+    try { ok = sessionStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
+    if (ok) {
+      document.body.classList.remove('locked');
+      var g0 = document.getElementById('gate');
+      if (g0) g0.remove();
+      bootAfterUnlock();
+      return;
+    }
+    document.getElementById('gateForm').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var pin = document.getElementById('gatePin').value.trim();
+      var msg = document.getElementById('gateMsg');
+      var btn = document.getElementById('gateBtn');
+      if (!pin) {
+        msg.textContent = '请先输入课堂口令。';
+        msg.className = 'msg err';
+        return;
+      }
+      btn.disabled = true;
+      msg.textContent = '正在验证…';
+      msg.className = 'msg';
+      try {
+        await api('/api/gate', { method: 'POST', body: { pin: pin } });
+        unlockGate();
+      } catch (e) {
+        msg.textContent = e.message || '口令不对，请重新输入';
+        msg.className = 'msg err';
+        document.getElementById('gatePin').value = '';
+        document.getElementById('gatePin').focus();
+        btn.disabled = false;
+      }
+    });
+    document.getElementById('gatePin').focus();
+  }
+
+  /* ================= 被动指标卡片 ================= */
+  function passiveLevel(idx) {
+    return idx < 40 ? '偏主动' : (idx <= 70 ? '居中' : '偏被动');
+  }
+  function passiveCards(r) {
+    var items = [
+      { n: r.sentences, l: '句子数' },
+      { n: r.units, l: '词数' },
+      { n: fmt(r.avgLen), l: '平均句长', hl: true },
+      { n: r.passive, l: '被动句数（结构 + 非人称）', hl: true },
+      { n: fmt(r.passiveIndex) + '%', l: '被动指数', hl: true },
+      { n: passiveLevel(r.passiveIndex), l: '分档（<40 偏主动；40–70 居中；>70 偏被动）' },
+      { n: r.byType.syntactic, l: '结构被动句数' },
+      { n: r.byType.impersonal, l: '非人称被动句数' },
+      { n: r.byType.notional, l: '意义被动句数（不计入分子）' },
+      { n: r.unknown, l: '待判断（计入分母，不计入分子）' },
+      { n: r.byType.active, l: '主动句数' }
+    ];
+    var html = '<div class="metric-grid">' + items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('') + '</div>';
+    return html;
+  }
+  function sentenceTable(r) {
+    var typeLabel = { syntactic: '结构被动', impersonal: '非人称被动', notional: '意义被动', active: '主动', unknown: '待判断' };
+    var rows = r.items.map(function (it, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + esc(it.subject || '—') + '</td><td>' + typeLabel[it.type] + '</td></tr>';
+    }).join('');
+    return '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>#</th><th>句子</th><th>主语</th><th>语态</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="subtitle">“待判断”的句子是规则拿不准的，课堂上由学生人工判定；判定结果不同时，被动指数会相应变化——这正是“近似口径”要讨论的地方。</p>';
+  }
+  function bars(rows) {
+    var max = 0;
+    rows.forEach(function (r) { if (r.value > max) max = r.value; });
+    if (max === 0) max = 1;
+    return rows.map(function (r) {
+      var w = Math.max(1, Math.round((r.value / max) * 100));
+      return '<div class="bar-row"><span>' + esc(r.label) + '</span>' +
+        '<div class="bar"><i class="' + (r.cls || '') + '" style="width:' + w + '%"></i></div>' +
+        '<span class="bar-val">' + fmt(r.value) + '</span></div>';
+    }).join('');
+  }
+
+  /* ================= 2. 数据实验室：实验一 语态标注 ================= */
+  var clsFirstCorrect = 0;
+  var clsDone = {};
+  var clsTried = {};
+  function renderClsGroups() {
+    var html = '';
+    CLS_GROUPS.forEach(function (g) {
+      html += '<h3>' + esc(g.title) + '</h3>';
+      EXAMPLES.forEach(function (ex, idx) {
+        if (ex.cls !== g.cls) return;
+        var live = W.classifyVoiceEn(ex.en);
+        html += '<div class="sent-row" id="sent-' + ex.id + '">' +
+          '<p class="en-text"><strong>' + ex.id.replace('E', '') + '.</strong> ' + esc(ex.en) + '</p>' +
+          '<p class="zh-text">' + esc(ex.zh) + (ex.note ? '（' + esc(ex.note) + '）' : '') + '</p>' +
+          '<div class="cls-btns">' +
+          '<button class="btn small" type="button" data-sent="' + idx + '" data-cls="syntactic">结构被动</button>' +
+          '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-cls="impersonal">非人称被动</button>' +
+          '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-cls="notional">意义被动</button>' +
+          '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-cls="active">主动</button>' +
+          '</div>' +
+          '<p class="fb" id="fb-' + ex.id + '"></p>' +
+          '<p class="subtitle" style="display:none;" id="ans-' + ex.id + '">主语：<strong>' + esc(live.subject) + '</strong>，属于' + esc(CLS_LABEL[live.type] || CLS_LABEL[ex.cls]) + '。</p>' +
+          '</div>';
+      });
+    });
+    $('clsGroups').innerHTML = html;
+    document.querySelectorAll('#clsGroups [data-sent]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = Number(btn.getAttribute('data-sent'));
+        var picked = btn.getAttribute('data-cls');
+        var ex = EXAMPLES[idx];
+        if (clsDone[ex.id]) return;
+        var fb = $('fb-' + ex.id);
+        var ans = $('ans-' + ex.id);
+        if (picked === ex.cls) {
+          clsDone[ex.id] = true;
+          if (!clsTried[ex.id]) clsFirstCorrect++;
+          clsTried[ex.id] = true;
+          btn.classList.add('picked-correct');
+          document.querySelectorAll('#sent-' + ex.id + ' [data-sent]').forEach(function (b) { b.disabled = true; });
+          fb.textContent = '✓ 答对了！';
+          fb.className = 'fb show ok';
+          ans.style.display = '';
+          $('clsScore').textContent = String(clsFirstCorrect);
+        } else {
+          clsTried[ex.id] = true;
+          btn.classList.add('picked-wrong');
+          btn.disabled = true;
+          fb.textContent = '✗ 不是这一类，再想想句子的形式。';
+          fb.className = 'fb show no';
+        }
+      });
+    });
+  }
+  $('btnClsAll').addEventListener('click', function () {
+    EXAMPLES.forEach(function (ex) {
+      var ans = $('ans-' + ex.id);
+      if (ans) ans.style.display = '';
+      document.querySelectorAll('#sent-' + ex.id + ' [data-sent]').forEach(function (b) {
+        if (b.getAttribute('data-cls') === ex.cls) b.classList.add('picked-correct');
+        b.disabled = true;
+      });
+      clsDone[ex.id] = true;
+    });
+  });
+  $('btnClsReset').addEventListener('click', function () {
+    clsFirstCorrect = 0;
+    clsDone = {};
+    clsTried = {};
+    $('clsScore').textContent = '0';
+    $('clsStatsResult').innerHTML = '';
+    renderClsGroups();
+  });
+  $('btnClsStats').addEventListener('click', function () {
+    var text = EXAMPLES.map(function (ex) { return ex.en; }).join(' ');
+    var r = W.analyzePassive(text, 'en');
+    var z = W.analyzeZhItems(EXAMPLES);
+    $('clsStatsResult').innerHTML = passiveCards(r) +
+      '<h3>中文 81 组对照（按组计）</h3>' +
+      '<p class="subtitle">中文结构被动 ' + z.structural + ' 组（指数 ' + fmt(z.structuralIndex) + '%），处置式 ' + z.disposal + ' 组，通称/泛称 ' + z.generic + ' 组，其余 ' + z.other + ' 组。英文被动指数 ' + fmt(r.passiveIndex) + '%、中文结构被动指数 ' + fmt(z.structuralIndex) + '%——英语常用结构被动式，汉语常用意义被动式。</p>' +
+      '<p class="subtitle">81 句例句全是特意挑选的，英文被动指数 79.01% 只说明“英语可以这样表达”，不能直接当作英语的平均水平。</p>';
+  });
+  renderClsGroups();
+
+  /* ================= 2. 数据实验室：实验二 英译汉转换 ================= */
+  function renderConv() {
+    var html = '';
+    CONV.forEach(function (c, i) {
+      html += '<div class="sent-row">' +
+        '<p><strong>' + (i + 1) + '.</strong> ' + esc(c.en) + '</p>' +
+        '<button class="btn small" type="button" data-conv="' + i + '">显示参考译文</button>' +
+        '<div class="explain" id="convAns' + i + '"><p class="en-text">' + esc(c.zh) + '</p>' +
+        '<p class="subtitle">转换方式：<strong>' + esc(c.type) + '</strong>。' + esc(c.note) + '</p></div>' +
+        '</div>';
+    });
+    $('convList').innerHTML = html;
+    document.querySelectorAll('#convList [data-conv]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = Number(btn.getAttribute('data-conv'));
+        var ans = $('convAns' + i);
+        var show = !ans.classList.contains('show');
+        ans.classList.toggle('show', show);
+        btn.textContent = show ? '收起参考译文' : '显示参考译文';
+      });
+    });
+  }
+  renderConv();
+
+  /* ================= 2. 数据实验室：实验三 被动指数对照 ================= */
+  $('cmpTextA').textContent = EXAMPLES.map(function (ex) { return ex.en; }).join(' ');
+  $('cmpTextB').textContent = NARRATIVE;
+  $('btnCompare').addEventListener('click', function () {
+    var textA = EXAMPLES.map(function (ex) { return ex.en; }).join(' ');
+    var ra = W.analyzePassive(textA, 'en');
+    var fa = F.analyzeText(textA, 'en');
+    var ma = F.complexityIndex(fa, 'en');
+    var rb = W.analyzePassive(NARRATIVE, 'en');
+    var fb = F.analyzeText(NARRATIVE, 'en');
+    var mb = F.complexityIndex(fb, 'en');
+    var html = '<div style="overflow-x:auto;"><table class="wall"><thead><tr>' +
+      '<th>组别</th><th>句子数</th><th>平均句长</th><th>被动指数</th><th>繁复指数</th><th>分级</th>' +
+      '</tr></thead><tbody>' +
+      '<tr><td>A 组 · 教材 81 句</td><td>' + ra.sentences + '</td><td>' + fmt(ra.avgLen) + ' 词</td><td><strong>' + fmt(ra.passiveIndex) + '%</strong></td><td><strong>' + fmt(ma.index) + '</strong></td><td>' + esc(ma.level) + '</td></tr>' +
+      '<tr><td>B 组 · 主动叙事示例</td><td>' + rb.sentences + '</td><td>' + fmt(rb.avgLen) + ' 词</td><td><strong>' + fmt(rb.passiveIndex) + '%</strong></td><td><strong>' + fmt(mb.index) + '</strong></td><td>' + esc(mb.level) + '</td></tr>' +
+      '</tbody></table></div>' +
+      '<h3>被动指数对照</h3>' + bars([
+        { label: 'A 组 · 教材 81 句', value: ra.passiveIndex, cls: '' },
+        { label: 'B 组 · 叙事示例', value: rb.passiveIndex, cls: 'orange' }
+      ]) +
+      '<h3>繁复指数对照</h3>' + bars([
+        { label: 'A 组 · 教材 81 句', value: ma.index, cls: '' },
+        { label: 'B 组 · 叙事示例', value: mb.index, cls: 'orange' }
+      ]) +
+      '<div class="note green"><strong>对照结论：</strong>被动指数一个 ' + fmt(ra.passiveIndex) + '%、一个 ' + fmt(rb.passiveIndex) + '%，天差地别；繁复指数却都在低分段、同属“简短”档。' +
+      '被动看语态选择，繁复看句长与从属结构——<strong>被动指数高不等于句子繁复</strong>，两者是不同维度。教材例句都很短（A 组平均句长 ' + fmt(ra.avgLen) + ' 词），所以繁复指数很低。</div>';
+    $('compareResult').innerHTML = html;
+  });
+
+  /* ================= 后端连接状态 ================= */
+  async function checkBackend() {
+    try {
+      await api('/api/submissions?chapter=ch6');
+      $('backendStatus').innerHTML = '<span class="dot ok"></span>已连接云端数据库';
+      return true;
+    } catch (e) {
+      $('backendStatus').innerHTML = '<span class="dot warn"></span>未连接后端：仅本地分析可用（部署后自动连接）';
+      return false;
+    }
+  }
+
+  /* ================= 3. 学生动手 ================= */
+  var myLastResult = null;
+  var myLastLang = 'en';
+  $('btnAnalyzeMine').addEventListener('click', function () {
+    var text = $('myText').value;
+    var lang = document.querySelector('input[name="myLang"]:checked').value;
+    if (!text.trim()) {
+      $('myResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>';
+      $('mySentences').innerHTML = '';
+      return;
+    }
+    var r = W.analyzePassive(text, lang);
+    myLastResult = r;
+    myLastLang = lang;
+    if (lang === 'zh') {
+      $('myResult').innerHTML =
+        '<div class="metric-grid">' +
+        '<div class="metric"><div class="num">' + r.sentences + '</div><div class="lbl">句子数</div></div>' +
+        '<div class="metric"><div class="num">' + r.units + '</div><div class="lbl">字数</div></div>' +
+        '<div class="metric"><div class="num">' + fmt(r.avgLen) + '</div><div class="lbl">平均句长</div></div>' +
+        '<div class="metric hl"><div class="num">' + r.structural + '</div><div class="lbl">结构被动句数</div></div>' +
+        '<div class="metric hl"><div class="num">' + fmt(r.structuralIndex) + '%</div><div class="lbl">结构被动占比</div></div>' +
+        '<div class="metric"><div class="num">' + r.disposal + '</div><div class="lbl">处置式句数</div></div>' +
+        '<div class="metric"><div class="num">' + r.generic + '</div><div class="lbl">通称/泛称句数</div></div>' +
+        '<div class="metric"><div class="num">' + fmt(r.personalRatio) + '%</div><div class="lbl">人称主语开头句占比</div></div>' +
+        '</div>' +
+        '<p class="subtitle">中文对照：这段中文里结构被动句 ' + r.structural + ' / ' + r.sentences + ' 句，结构被动占比 ' + fmt(r.structuralIndex) + '%；处置式 ' + r.disposal + ' 句，通称/泛称 ' + r.generic + ' 句。汉语常用意义被动式，被动指数是针对英文的指标，中文结果只作对照、<strong>不提交</strong>到班级数据墙。</p>';
+      $('mySentences').innerHTML = sentenceTableZh(r);
+      $('btnSubmitMine').disabled = true;
+      $('submitMsg').textContent = '中文结果不提交：被动指数只针对英文。';
+      $('submitMsg').className = 'msg';
+      return;
+    }
+    var fr = F.analyzeText(text, 'en');
+    var fm = F.complexityIndex(fr, 'en');
+    $('myResult').innerHTML = passiveCards(r) +
+      '<h3>与教材 81 句参照值对比</h3>' +
+      '<p class="subtitle">被动指数对照（教材 81 句例句 79.01% 是挑选值，只作参照）</p>' + bars([
+        { label: '你的文本', value: r.passiveIndex, cls: 'green' },
+        { label: '教材 81 句', value: 79.01, cls: '' }
+      ]) +
+      '<h3>繁复指数对照（第四章模型，本地计算，不提交）</h3>' +
+      '<p class="subtitle">你的文本繁复指数 <strong>' + fmt(fm.index) + '</strong>（' + esc(fm.level) + '），平均句长 ' + fmt(fr.avgLen) + ' 词、从属标记密度 ' + fmt(fr.subordDensity) + '、长句占比 ' + fmt(fr.longRatio) + '%。被动指数与繁复指数是不同维度：被动看语态，繁复看句长与从属结构。</p>';
+    $('mySentences').innerHTML = sentenceTable(r);
+    $('btnSubmitMine').disabled = false;
+    $('submitMsg').textContent = '';
+    $('submitMsg').className = 'msg';
+  });
+
+  function sentenceTableZh(r) {
+    var typeLabel = { structural: '结构被动', disposal: '处置式', generic: '通称/泛称', other: '其他', unknown: '待判断' };
+    var rows = r.items.map(function (it, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + esc(it.marker || '—') + '</td><td>' + typeLabel[it.type] + '</td></tr>';
+    }).join('');
+    return '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>#</th><th>句子</th><th>标记</th><th>表达方式</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  $('btnSubmitMine').addEventListener('click', async function () {
+    if (!myLastResult || myLastLang !== 'en') return;
+    var btn = $('btnSubmitMine');
+    btn.disabled = true;
+    try {
+      await api('/api/submissions', {
+        method: 'POST',
+        body: {
+          chapter: 'ch6',
+          nickname: $('myNickname').value.trim() || '匿名',
+          text_lang: 'en',
+          word_count: myLastResult.units,
+          connective_count: myLastResult.passive,
+          density: myLastResult.passiveIndex,
+          avg_sentence_length: myLastResult.avgLen
+        }
+      });
+      $('submitMsg').textContent = '提交成功！已进入班级数据墙。';
+      $('submitMsg').className = 'msg ok';
+      loadWall();
+    } catch (e) {
+      $('submitMsg').textContent = '提交失败：' + e.message + '（请检查网络或后端连接）';
+      $('submitMsg').className = 'msg err';
+      btn.disabled = false;
+    }
+  });
+
+  async function loadWall() {
+    try {
+      var data = await api('/api/submissions?chapter=ch6');
+      var avg = (data.avgDensity === null || data.avgDensity === undefined) ? '' : '，班级平均被动指数 <strong>' + fmt(Number(data.avgDensity)) + '</strong>';
+      $('wallSummary').innerHTML = '<p>已提交 <strong>' + data.count + '</strong> 人' + avg + '。</p>';
+      var rows = data.items || [];
+      if (!rows.length) {
+        $('wallBody').innerHTML = '<tr><td colspan="7">还没有提交，快来做第一个吧。</td></tr>';
+        return;
+      }
+      $('wallBody').innerHTML = rows.map(function (r) {
+        var t = r.created_at ? new Date(r.created_at).toLocaleString('zh-CN', { hour12: false }) : '';
+        var avgL = (r.avg_sentence_length === null || r.avg_sentence_length === undefined) ? '—' : fmt(Number(r.avg_sentence_length));
+        return '<tr><td>' + esc(r.nickname || '匿名') + '</td><td>' + (r.text_lang === 'zh' ? '中文' : '英文') + '</td><td>' + r.word_count + '</td><td>' + avgL + '</td><td>' + r.connective_count + '</td><td>' + fmt(Number(r.density)) + '%</td><td>' + esc(t) + '</td></tr>';
+      }).join('');
+    } catch (e) {
+      $('wallSummary').innerHTML = '<p class="msg err">班级数据墙未连接：' + esc(e.message) + '</p>';
+      $('wallBody').innerHTML = '<tr><td colspan="7">未连接后端</td></tr>';
+    }
+  }
+  $('btnRefreshWall').addEventListener('click', loadWall);
+
+  $('btnClear').addEventListener('click', async function () {
+    var pin = $('clearPin').value.trim();
+    if (!pin) {
+      $('clearMsg').textContent = '请先输入教师 PIN。';
+      $('clearMsg').className = 'msg err';
+      return;
+    }
+    if (!window.confirm('确定要清空第六章的全部班级数据吗？提交、投票、小测记录都会被删除，不可恢复。第三、四、五章的数据不受影响。')) return;
+    try {
+      await api('/api/clear', { method: 'POST', body: { pin: pin, chapter: 'ch6' } });
+      $('clearMsg').textContent = '已清空。';
+      $('clearMsg').className = 'msg ok';
+      $('clearPin').value = '';
+      loadWall();
+      loadVotes();
+      loadStats();
+    } catch (e) {
+      $('clearMsg').textContent = '清空失败：' + e.message;
+      $('clearMsg').className = 'msg err';
+    }
+  });
+
+  /* ================= 4. 验证环节 ================= */
+  var CHOICE_LABEL = { confirm: '证实', refute: '证伪', unsure: '存疑' };
+  function renderHyps() {
+    var html = '';
+    HYPS.forEach(function (h) {
+      html += '<h3>' + esc(h.title) + '</h3>';
+      html += '<p><strong>数据怎么说：</strong>' + esc(h.dataSay) + '</p>';
+      html += '<div class="vote-btns">' +
+        '<button class="btn small" type="button" data-h="' + h.id + '" data-choice="confirm">证实</button>' +
+        '<button class="btn small secondary" type="button" data-h="' + h.id + '" data-choice="refute">证伪</button>' +
+        '<button class="btn small secondary" type="button" data-h="' + h.id + '" data-choice="unsure">存疑</button>' +
+        '</div>';
+      html += '<div id="voteBars-' + h.id + '"><p class="subtitle">正在加载票数…</p></div>';
+    });
+    $('hypotheses').innerHTML = html;
+    document.querySelectorAll('#hypotheses [data-h]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var h = btn.getAttribute('data-h');
+        var choice = btn.getAttribute('data-choice');
+        try {
+          await api('/api/votes', { method: 'POST', body: { hypothesis: h, choice: choice, chapter: 'ch6' } });
+          loadVotes();
+        } catch (e) {
+          window.alert('投票失败：' + e.message);
+        }
+      });
+    });
+  }
+
+  async function loadVotes() {
+    try {
+      var data = await api('/api/votes?chapter=ch6');
+      HYPS.forEach(function (h) {
+        var t = (data.tally && data.tally[h.id]) || { confirm: 0, refute: 0, unsure: 0, total: 0 };
+        var el = $('voteBars-' + h.id);
+        if (!el) return;
+        if (!t.total) {
+          el.innerHTML = '<p class="subtitle">还没有投票。</p>';
+          return;
+        }
+        el.innerHTML = ['confirm', 'refute', 'unsure'].map(function (c) {
+          var pct = Math.round((t[c] / t.total) * 100);
+          var cls = c === 'confirm' ? 'green' : (c === 'refute' ? 'orange' : '');
+          return '<div class="bar-row"><span>' + CHOICE_LABEL[c] + ' ' + t[c] + ' 票</span>' +
+            '<div class="bar"><i class="' + cls + '" style="width:' + Math.max(1, pct) + '%"></i></div>' +
+            '<span class="bar-val">' + pct + '%</span></div>';
+        }).join('') + '<p class="subtitle">共 ' + t.total + ' 票</p>';
+      });
+    } catch (e) {
+      HYPS.forEach(function (h) {
+        var el = $('voteBars-' + h.id);
+        if (el) el.innerHTML = '<p class="msg err">票数未连接：' + esc(e.message) + '</p>';
+      });
+    }
+  }
+
+  /* ================= 6. 课堂小测（含查看正确答案） ================= */
+  var quizAnswers = [null, null, null, null, null];
+  var quizSeen = [false, false, false, false, false];
+  var quizShown = [false, false, false, false, false];
+  var quizSubmitted = false;
+  var quizAllShown = false;
+
+  function quizExplainVisible(qi) {
+    return quizShown[qi] || quizAnswers[qi] !== null;
+  }
+  function refreshQuizExplain(qi) {
+    var ex = $('explain' + qi);
+    if (!ex) return;
+    if (quizExplainVisible(qi)) ex.classList.add('show');
+    else ex.classList.remove('show');
+    var btn = document.querySelector('#quizBox [data-reveal="' + qi + '"]');
+    if (btn) btn.textContent = quizShown[qi] ? '收起答案' : '查看正确答案';
+    var correctBtn = document.querySelector('#quizBox [data-q="' + qi + '"][data-o="' + QUIZ[qi].answer + '"]');
+    if (correctBtn) {
+      if (quizShown[qi] && quizAnswers[qi] === null) correctBtn.classList.add('correct');
+      else if (quizAnswers[qi] === null) correctBtn.classList.remove('correct');
+    }
+  }
+  function renderQuiz() {
+    var html = '';
+    QUIZ.forEach(function (q, qi) {
+      html += '<h3>' + esc(q.q) + '</h3>';
+      q.opts.forEach(function (opt, oi) {
+        html += '<button class="quiz-opt" type="button" data-q="' + qi + '" data-o="' + oi + '">' + esc(opt) + '</button>';
+      });
+      html += '<button class="btn small secondary" type="button" data-reveal="' + qi + '">查看正确答案</button>';
+      html += '<p class="explain" id="explain' + qi + '">' + esc(q.explain) + '</p>';
+    });
+    $('quizBox').innerHTML = html;
+    document.querySelectorAll('#quizBox .quiz-opt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = Number(btn.getAttribute('data-q'));
+        var oi = Number(btn.getAttribute('data-o'));
+        if (quizAnswers[qi] !== null) return;
+        quizAnswers[qi] = oi;
+        var q = QUIZ[qi];
+        document.querySelectorAll('#quizBox [data-q="' + qi + '"]').forEach(function (b) {
+          b.disabled = true;
+          var boi = Number(b.getAttribute('data-o'));
+          if (boi === q.answer) b.classList.add('correct');
+          else if (boi === oi) b.classList.add('wrong');
+        });
+        if (quizSeen[qi]) {
+          $('explain' + qi).textContent = q.explain + '（本题查看过答案，计为未答对。）';
+        }
+        refreshQuizExplain(qi);
+        if (quizAnswers.every(function (a) { return a !== null; })) showQuizResult();
+      });
+    });
+    document.querySelectorAll('#quizBox [data-reveal]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = Number(btn.getAttribute('data-reveal'));
+        quizSeen[qi] = true;
+        quizShown[qi] = !quizShown[qi];
+        refreshQuizExplain(qi);
+      });
+    });
+  }
+
+  $('btnToggleAllAnswers').addEventListener('click', function () {
+    quizAllShown = !quizAllShown;
+    QUIZ.forEach(function (q, qi) {
+      if (quizAllShown) quizSeen[qi] = true;
+      quizShown[qi] = quizAllShown;
+      refreshQuizExplain(qi);
+    });
+    $('btnToggleAllAnswers').textContent = quizAllShown ? '收起全部答案' : '查看全部答案';
+  });
+
+  function showQuizResult() {
+    var score = 0;
+    quizAnswers.forEach(function (a, i) { if (a === QUIZ[i].answer && !quizSeen[i]) score++; });
+    var cheer = score === 5 ? '满分！被动与主动已经掌握了。'
+      : score >= 3 ? '不错！再想想错的那几题。'
+      : score >= 1 ? '刚起步，别灰心，回看数据实验室再试一次。'
+      : '别灰心，先回看理论导读和数据实验室，下节课再测一次。';
+    $('quizResult').innerHTML =
+      '<div class="note green"><strong>得分 ' + score + ' / 5</strong> —— ' + cheer + '</div>' +
+      '<label for="quizNickname">昵称 / 学号后两位（提交得分用）</label>' +
+      '<input type="text" id="quizNickname" maxlength="20" placeholder="例如：小林 / 07">' +
+      '<div><button class="btn" id="btnSubmitQuiz" type="button">提交得分</button></div>' +
+      '<p class="msg" id="quizSubmitMsg"></p>';
+    $('btnRetakeQuiz').style.display = '';
+    $('btnSubmitQuiz').addEventListener('click', async function () {
+      if (quizSubmitted) return;
+      quizSubmitted = true;
+      try {
+        await api('/api/quiz', {
+          method: 'POST',
+          body: { chapter: 'ch6', nickname: $('quizNickname').value.trim() || '匿名', score: score, answers: quizAnswers.slice() }
+        });
+        $('quizSubmitMsg').textContent = '得分已提交。';
+        $('quizSubmitMsg').className = 'msg ok';
+      } catch (e) {
+        $('quizSubmitMsg').textContent = '提交失败：' + e.message;
+        $('quizSubmitMsg').className = 'msg err';
+        quizSubmitted = false;
+      }
+    });
+  }
+
+  $('btnRetakeQuiz').addEventListener('click', function () {
+    quizAnswers = [null, null, null, null, null];
+    quizSeen = [false, false, false, false, false];
+    quizShown = [false, false, false, false, false];
+    quizSubmitted = false;
+    quizAllShown = false;
+    $('btnToggleAllAnswers').textContent = '查看全部答案';
+    $('btnRetakeQuiz').style.display = 'none';
+    $('quizResult').innerHTML = '';
+    renderQuiz();
+  });
+
+  /* ================= 8. 教师统计 ================= */
+  function statCard(label, value) {
+    return '<div class="metric"><div class="num">' + esc(String(value)) + '</div><div class="lbl">' + esc(label) + '</div></div>';
+  }
+  function countBars(rows) {
+    var max = 0;
+    rows.forEach(function (r) { if (r.value > max) max = r.value; });
+    if (max === 0) max = 1;
+    return rows.map(function (r) {
+      var w = Math.max(1, Math.round((r.value / max) * 100));
+      return '<div class="bar-row"><span>' + esc(r.label) + '</span>' +
+        '<div class="bar"><i style="width:' + w + '%"></i></div>' +
+        '<span class="bar-val">' + r.value + '</span></div>';
+    }).join('');
+  }
+  async function loadStats() {
+    var box = $('statsBox');
+    box.innerHTML = '<p>正在加载统计…</p>';
+    try {
+      var d = await api('/api/stats?chapter=ch6');
+      var html = '<div class="stat-cards">' +
+        statCard('提交人数', d.submissionCount) +
+        statCard('班级平均被动指数', fmt(d.avgDensity)) +
+        statCard('小测人数', d.quizCount) +
+        statCard('小测平均分', fmt(d.avgScore) + ' / 5') +
+        '</div>';
+      html += '<h3>提交语言分布（份数）</h3>' + countBars([
+        { label: '英文文本', value: d.byLang.en },
+        { label: '中文文本', value: d.byLang.zh }
+      ]);
+      html += '<h3>投票分布</h3>';
+      ['H1', 'H2', 'H3'].forEach(function (h) {
+        var t = d.voteDist[h] || { confirm: 0, refute: 0, unsure: 0, total: 0 };
+        html += '<p><strong>' + h + '</strong>（共 ' + t.total + ' 票）：证实 ' + t.confirm + ' · 证伪 ' + t.refute + ' · 存疑 ' + t.unsure + '</p>';
+      });
+      html += '<h3>小测得分分布（人数）</h3>' + countBars([
+        { label: '0 分', value: d.scoreDist[0] || 0 },
+        { label: '1 分', value: d.scoreDist[1] || 0 },
+        { label: '2 分', value: d.scoreDist[2] || 0 },
+        { label: '3 分', value: d.scoreDist[3] || 0 },
+        { label: '4 分', value: d.scoreDist[4] || 0 },
+        { label: '5 分', value: d.scoreDist[5] || 0 }
+      ]);
+      box.innerHTML = html;
+    } catch (e) {
+      box.innerHTML = '<p class="msg err">统计未连接：' + esc(e.message) + '</p>';
+    }
+  }
+  $('btnRefreshStats').addEventListener('click', loadStats);
+
+  /* ================= 9. 被动指数模型 ================= */
+  function modelLevelText(idx) {
+    return passiveLevel(idx) + (idx < 40 ? ' (Active-leaning)' : idx <= 70 ? ' (Mixed)' : ' (Passive-leaning)');
+  }
+  function modelSingleCards(r, lang) {
+    if (lang === 'zh') {
+      return '<div class="metric-grid">' +
+        '<div class="metric hl"><div class="num">' + fmt(r.structuralIndex) + '%</div><div class="lbl">结构被动占比</div></div>' +
+        '<div class="metric"><div class="num">' + r.structural + ' / ' + r.sentences + '</div><div class="lbl">结构被动句 / 句子总数</div></div>' +
+        '<div class="metric"><div class="num">' + r.disposal + '</div><div class="lbl">处置式句数</div></div>' +
+        '<div class="metric"><div class="num">' + r.generic + '</div><div class="lbl">通称/泛称句数</div></div>' +
+        '<div class="metric"><div class="num">' + fmt(r.avgLen) + '</div><div class="lbl">平均句长（字）</div></div>' +
+        '<div class="metric"><div class="num">' + fmt(r.personalRatio) + '%</div><div class="lbl">人称主语开头句占比</div></div>' +
+        '</div>' +
+        '<p class="subtitle">中文不测被动指数：汉语常用意义被动式，这段中文里结构被动句占比 ' + fmt(r.structuralIndex) + '%。想看被动指数，请贴英文。</p>';
+    }
+    var fr = F.analyzeText($('modelText').value, 'en');
+    var fm = F.complexityIndex(fr, 'en');
+    return '<div class="metric-grid">' +
+      '<div class="metric hl"><div class="num">' + fmt(r.passiveIndex) + '%</div><div class="lbl">被动指数（0–100）</div></div>' +
+      '<div class="metric hl"><div class="num">' + esc(passiveLevel(r.passiveIndex)) + '</div><div class="lbl">分级</div></div>' +
+      '<div class="metric"><div class="num">' + r.byType.syntactic + '</div><div class="lbl">结构被动句数</div></div>' +
+      '<div class="metric"><div class="num">' + r.byType.impersonal + '</div><div class="lbl">非人称被动句数</div></div>' +
+      '<div class="metric"><div class="num">' + r.byType.notional + '</div><div class="lbl">意义被动句数</div></div>' +
+      '<div class="metric"><div class="num">' + r.unknown + '</div><div class="lbl">待判断句数</div></div>' +
+      '</div>' +
+      '<p class="subtitle">繁复指数对照（第四章模型，本地计算）：繁复指数 <strong>' + fmt(fm.index) + '</strong>（' + esc(fm.level) + '），平均句长 ' + fmt(fr.avgLen) + ' 词、从属标记密度 ' + fmt(fr.subordDensity) + '、长句占比 ' + fmt(fr.longRatio) + '%。被动指数 ' + fmt(r.passiveIndex) + '%、繁复指数 ' + fmt(fm.index) + ' 分——两个指数看的是不同维度。</p>';
+  }
+  $('btnModelSingle').addEventListener('click', function () {
+    var text = $('modelText').value;
+    var lang = document.querySelector('input[name="modelLang"]:checked').value;
+    if (!text.trim()) {
+      $('modelSingleResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>';
+      return;
+    }
+    var r = W.analyzePassive(text, lang);
+    $('modelSingleResult').innerHTML = modelSingleCards(r, lang) + sentenceTable(r);
+  });
+
+  $('btnModelPair').addEventListener('click', function () {
+    var enText = $('modelPairEn').value;
+    var zhText = $('modelPairZh').value;
+    var dir = document.querySelector('input[name="modelDir"]:checked').value;
+    if (!enText.trim() || !zhText.trim()) {
+      $('modelPairResult').innerHTML = '<p class="msg err">请把英文和中文两边都贴上。</p>';
+      return;
+    }
+    var re = W.analyzePassive(enText, 'en');
+    var rz = W.analyzePassive(zhText, 'zh');
+    var fe = F.analyzeText(enText, 'en');
+    var fz = F.analyzeText(zhText, 'zh');
+    var me = F.complexityIndex(fe, 'en');
+    var mz = F.complexityIndex(fz, 'zh');
+    var verdict = '';
+    var good = false;
+    if (dir === 'en2zh') {
+      if (re.passiveIndex >= 70 && rz.structuralIndex <= 40) {
+        verdict = '英文被动指数 ' + fmt(re.passiveIndex) + '%（偏被动）→ 中文结构被动占比 ' + fmt(rz.structuralIndex) + '%：英译汉把被动句换成了主动式、处置式或无主句，符合“英语常用结构被动式、汉语常用意义被动式”。';
+        good = true;
+      } else {
+        verdict = '英文被动指数 ' + fmt(re.passiveIndex) + '%，中文结构被动占比 ' + fmt(rz.structuralIndex) + '%。英译汉时，英文的被动句通常要转成中文的主动式、处置式或无主句——对照一下你的译文有没有这样处理。';
+      }
+    } else {
+      if (re.passiveIndex >= 70 && rz.structuralIndex <= 40) {
+        verdict = '中文结构被动占比 ' + fmt(rz.structuralIndex) + '% → 英文被动指数 ' + fmt(re.passiveIndex) + '%（偏被动）：汉译英把主动句换成了被动句，做到了英汉句式转换。';
+        good = true;
+      } else {
+        verdict = '中文结构被动占比 ' + fmt(rz.structuralIndex) + '%，英文被动指数 ' + fmt(re.passiveIndex) + '%。汉译英时，中文的主动句常常要换成英文的被动句——对照一下你的译文有没有这样处理。';
+      }
+    }
+    var html = '<h3>英文</h3>' + passiveCards(re);
+    html += '<h3>中文</h3>' +
+      '<div class="metric-grid">' +
+      '<div class="metric hl"><div class="num">' + fmt(rz.structuralIndex) + '%</div><div class="lbl">结构被动占比</div></div>' +
+      '<div class="metric"><div class="num">' + rz.structural + ' / ' + rz.sentences + '</div><div class="lbl">结构被动句 / 句子总数</div></div>' +
+      '<div class="metric"><div class="num">' + rz.disposal + '</div><div class="lbl">处置式句数</div></div>' +
+      '<div class="metric"><div class="num">' + rz.generic + '</div><div class="lbl">通称/泛称句数</div></div>' +
+      '<div class="metric"><div class="num">' + fmt(rz.avgLen) + '</div><div class="lbl">平均句长（字）</div></div>' +
+      '<div class="metric"><div class="num">' + fmt(rz.personalRatio) + '%</div><div class="lbl">人称主语开头句占比</div></div>' +
+      '</div>';
+    html += '<div class="note' + (good ? ' green' : '') + '"><strong>对照结论：</strong>' + esc(verdict) + '</div>';
+    html += '<p class="subtitle">繁复指数对照（第四章模型）：英文 ' + fmt(me.index) + ' 分（' + esc(me.level) + '），中文 ' + fmt(mz.index) + ' 分（' + esc(mz.level) + '）。平均句长 ' + fmt(fe.avgLen) + ' 词 → ' + fmt(fz.avgLen) + ' 字；从属标记密度 ' + fmt(fe.subordDensity) + ' → ' + fmt(fz.subordDensity) + '；长句占比 ' + fmt(fe.longRatio) + '% → ' + fmt(fz.longRatio) + '%。（英文按词计、中文按字计，只作量级对照。）</p>';
+    $('modelPairResult').innerHTML = html;
+  });
+
+  function renderModelRef() {
+    var groups = [
+      { label: '教材 81 句例句', text: EXAMPLES.map(function (ex) { return ex.en; }).join(' '), lang: 'en' },
+      { label: '结构被动 63 句', text: EXAMPLES.filter(function (ex) { return ex.cls === 'syntactic'; }).map(function (ex) { return ex.en; }).join(' '), lang: 'en' },
+      { label: '意义被动 7 句', text: EXAMPLES.filter(function (ex) { return ex.cls === 'notional'; }).map(function (ex) { return ex.en; }).join(' '), lang: 'en' },
+      { label: '主动叙事示例（自编）', text: NARRATIVE, lang: 'en' },
+      { label: '中文 81 组（按组计）', text: null, lang: 'zh' }
+    ];
+    var rows = groups.map(function (g) {
+      if (g.lang === 'zh') {
+        var z = W.analyzeZhItems(EXAMPLES);
+        return '<tr><td>' + esc(g.label) + '</td><td>' + z.total + '</td><td>—（结构被动占比 <strong>' + fmt(z.structuralIndex) + '%</strong>，结构被动 ' + z.structural + ' 组，处置式 ' + z.disposal + ' 组，通称/泛称 ' + z.generic + ' 组）</td><td>—</td><td>—</td></tr>';
+      }
+      var r = W.analyzePassive(g.text, g.lang);
+      var f = F.analyzeText(g.text, g.lang);
+      var m = F.complexityIndex(f, g.lang);
+      return '<tr><td>' + esc(g.label) + '</td><td>' + r.sentences + '</td><td><strong>' + fmt(r.passiveIndex) + '%</strong>（' + esc(passiveLevel(r.passiveIndex)) + '）</td><td><strong>' + fmt(m.index) + '</strong></td><td>' + esc(m.level) + '</td></tr>';
+    }).join('');
+    $('modelRefTable').innerHTML = '<div style="overflow-x:auto;"><table class="wall"><thead><tr>' +
+      '<th>参照组</th><th>句子数</th><th>被动指数（中文行为结构被动占比）</th><th>繁复指数</th><th>分级</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="subtitle">教材 81 句英文被动指数 79.01%、中文 81 组结构被动占比 16.05%：英语常用结构被动式，汉语常用意义被动式。主动叙事示例被动指数 0%——被动与繁复是两个维度。</p>';
+  }
+  $('btnModelRef').addEventListener('click', renderModelRef);
+  renderModelRef();
+
+  /* ================= 初始化 ================= */
+  renderHyps();
+  renderQuiz();
+  initGate();
+})();
+</script>
+</body>
+</html>
