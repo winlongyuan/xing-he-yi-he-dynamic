@@ -186,14 +186,17 @@ const gate = require(path.join(root, 'api/gate.js'));
   await votes(mockReq({ method: 'POST', body: { hypothesis: 'H3', choice: 'unsure' } }), res);
   check('POST /api/votes：201', res.statusCode === 201);
 }
-// quiz POST 正常 / 非法
+// quiz POST 正常 / 非法（上限 5 分：第六章小测 5 题；第三、四、五章 3 题仍有效）
 {
   const res = mockRes();
   await quiz(mockReq({ method: 'POST', body: { nickname: '07', score: 3, answers: [1, 2, 1] } }), res);
   check('POST /api/quiz score=3：201', res.statusCode === 201);
   const res2 = mockRes();
   await quiz(mockReq({ method: 'POST', body: { nickname: '07', score: 5, answers: [] } }), res2);
-  check('POST /api/quiz score=5 → 400', res2.statusCode === 400);
+  check('POST /api/quiz score=5 → 201（第六章 5 题满分）', res2.statusCode === 201);
+  const res3 = mockRes();
+  await quiz(mockReq({ method: 'POST', body: { nickname: '07', score: 6, answers: [] } }), res3);
+  check('POST /api/quiz score=6 → 400', res3.statusCode === 400);
 }
 // stats GET
 {
