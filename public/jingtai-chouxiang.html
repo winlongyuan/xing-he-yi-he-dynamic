@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>静态与动态 · 抽象与具体 · 课堂数据互动实验室（动态版）| 英汉语言对比数据工程 第七、八章</title>
+<style>
+  :root {
+    --ink: #1c2b3a;
+    --brand: #14557e;
+    --brand-dark: #0e3d5c;
+    --accent: #c96a1b;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --line: #d7e0e8;
+    --muted: #5a6b7a;
+    --good: #1e7d4f;
+    --bad: #b3261e;
+    --bar-bg: #e8eef3;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header.topbar {
+    background: var(--brand-dark);
+    color: #fff;
+    padding: 28px 20px 22px;
+    text-align: center;
+  }
+  header.topbar h1 { margin: 0 0 8px; font-size: 1.7rem; line-height: 1.4; }
+  header.topbar p { margin: 4px 0; opacity: 0.92; font-size: 1rem; }
+  header.topbar a.back-link { color: #fff; }
+  .topbar-row {
+    display: flex; justify-content: center; align-items: center;
+    gap: 14px; flex-wrap: wrap; margin-top: 12px;
+  }
+  .lang-toggle {
+    background: #fff; color: var(--brand-dark); border: none;
+    font-size: 1rem; font-weight: 700; padding: 8px 18px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .backend-status {
+    font-size: 0.95rem; background: rgba(255,255,255,0.14);
+    padding: 6px 14px; border-radius: 999px;
+  }
+  .backend-status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .dot.ok { background: #58d68d; }
+  .dot.warn { background: #f5b041; }
+  nav.mainnav {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--brand); color: #fff;
+    display: flex; flex-wrap: wrap; justify-content: center;
+    padding: 0 8px;
+  }
+  nav.mainnav a {
+    color: #fff; text-decoration: none; font-size: 1rem;
+    padding: 12px 14px; display: block;
+  }
+  nav.mainnav a:hover { background: var(--brand-dark); }
+  nav.coursenav {
+    background: #fdf6ec; color: var(--ink);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 8px; padding: 12px 8px; border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+  }
+  nav.coursenav span { font-weight: 700; color: var(--accent); }
+  nav.coursenav a {
+    color: var(--brand-dark); text-decoration: none; font-weight: 700;
+    padding: 6px 16px; border: 1.5px solid var(--brand); border-radius: 999px;
+    background: #fff;
+  }
+  nav.coursenav a:hover { background: var(--brand); color: #fff; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+  section.card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 24px 22px; margin-bottom: 26px;
+  }
+  section.card h2 {
+    margin: 0 0 6px; font-size: 1.45rem; color: var(--brand-dark);
+    border-bottom: 3px solid var(--accent); padding-bottom: 8px;
+  }
+  section.card h3 { margin: 22px 0 8px; font-size: 1.15rem; color: var(--brand); }
+  .subtitle { color: var(--muted); font-size: 0.98rem; margin: 0 0 14px; }
+  .note {
+    background: #fdf6ec; border-left: 5px solid var(--accent);
+    padding: 12px 16px; border-radius: 6px; margin: 14px 0; font-size: 0.98rem;
+  }
+  .note.blue { background: #eef5fb; border-left-color: var(--brand); }
+  .note.green { background: #edf7f1; border-left-color: var(--good); }
+  .btn {
+    background: var(--brand); color: #fff; border: none; cursor: pointer;
+    font-size: 1.05rem; font-weight: 700; padding: 12px 24px;
+    border-radius: 8px; margin: 6px 6px 6px 0;
+  }
+  .btn:hover { background: var(--brand-dark); }
+  .btn.secondary { background: #e8eef3; color: var(--brand-dark); }
+  .btn.warn { background: var(--bad); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.small { font-size: 0.95rem; padding: 8px 16px; }
+  input[type="text"], input[type="number"], textarea, select {
+    font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line);
+    border-radius: 8px; width: 100%; font-family: inherit;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  label { font-weight: 700; display: block; margin: 12px 0 6px; }
+  .radio-row { display: flex; gap: 20px; align-items: center; margin: 6px 0; }
+  .radio-row label { display: inline; font-weight: 400; margin: 0; }
+  .text-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 12px 0; }
+  .text-cols.two { grid-template-columns: repeat(2, 1fr); }
+  .text-card {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 14px;
+    background: #fbfcfe;
+  }
+  .text-card .tag {
+    display: inline-block; font-size: 0.85rem; font-weight: 700;
+    background: var(--brand); color: #fff; border-radius: 999px; padding: 2px 10px;
+    margin-bottom: 8px;
+  }
+  .text-card .tag.zh { background: var(--accent); }
+  .text-card p { margin: 6px 0; }
+  .text-card .en-text { font-size: 1.02rem; }
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0;
+  }
+  .metric {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 10px;
+    text-align: center; background: #fff;
+  }
+  .metric .num { font-size: 1.6rem; font-weight: 800; color: var(--brand-dark); line-height: 1.2; }
+  .metric .lbl { font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+  .metric.hl { border-color: var(--accent); background: #fdf6ec; }
+  .metric.hl .num { color: var(--accent); }
+  .bar-row { display: grid; grid-template-columns: 190px 1fr 64px; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.98rem; }
+  .bar { height: 22px; background: var(--bar-bg); border-radius: 5px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--brand); border-radius: 5px; min-width: 2px; }
+  .bar > i.orange { background: var(--accent); }
+  .bar > i.green { background: var(--good); }
+  .bar-val { text-align: right; font-weight: 700; }
+  details { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+  summary { cursor: pointer; font-weight: 700; color: var(--brand); font-size: 1.05rem; }
+  table.wall { width: 100%; border-collapse: collapse; font-size: 0.98rem; margin-top: 10px; }
+  table.wall th, table.wall td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  table.wall th { background: #eef5fb; }
+  .vote-btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; margin: 8px 0;
+    background: #fbfcfe; border: 1.5px solid var(--line); color: var(--ink);
+    font-size: 1.02rem; padding: 12px 16px; border-radius: 8px; cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--brand); }
+  .quiz-opt:disabled { cursor: default; opacity: 0.75; }
+  .quiz-opt.correct { border-color: var(--good); background: #edf7f1; }
+  .quiz-opt.wrong { border-color: var(--bad); background: #fdecea; }
+  .explain { font-size: 0.98rem; margin: 6px 0 14px; display: none; }
+  .explain.show { display: block; }
+  .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 0.92rem; padding: 10px 16px 40px; }
+  .msg { margin: 10px 0; font-weight: 700; }
+  .msg.ok { color: var(--good); }
+  .msg.err { color: var(--bad); }
+  .cls-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .cls-btns .btn { margin: 0; }
+  .cls-btns .btn:disabled { opacity: 0.55; }
+  .cls-btns .btn.picked-correct { background: var(--good); color: #fff; }
+  .cls-btns .btn.picked-wrong { background: var(--bad); color: #fff; }
+  .sent-row { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .sent-row:last-child { border-bottom: none; }
+  .sent-row .en-text { font-size: 1.05rem; }
+  .sent-row .zh-text { color: var(--muted); font-size: 0.98rem; margin: 4px 0; }
+  .sent-row .fb { font-size: 0.98rem; margin: 6px 0 0; display: none; }
+  .sent-row .fb.show { display: block; }
+  .sent-row .fb.ok { color: var(--good); font-weight: 700; }
+  .sent-row .fb.no { color: var(--bad); font-weight: 700; }
+  .module-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+  .module-tabs .btn { margin: 0; }
+  .module-tabs .btn.active { background: var(--accent); color: #fff; }
+  .shard-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 10px 0; }
+  .shard-row .field { flex: 1 1 200px; }
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    .text-cols, .text-cols.two { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    .bar-row { grid-template-columns: 130px 1fr 56px; }
+    section.card { padding: 18px 14px; }
+    nav.mainnav a { padding: 10px 8px; font-size: 0.95rem; }
+  }
+  /* 课堂口令门：未解锁时隐藏全部课件内容，只显示口令卡 */
+  body.locked header, body.locked nav, body.locked main { display: none; }
+  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .gate-card { max-width: 480px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08); }
+  .gate-card h1 { font-size: 1.35rem; margin: 0 0 8px; }
+  .gate-card p { color: var(--muted); }
+  .gate-card label { display: block; font-weight: 700; margin: 14px 0 6px; }
+  .gate-card input { width: 100%; box-sizing: border-box; font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; }
+  .gate-card .btn { margin-top: 14px; }
+</style>
+</head>
+<body class="locked">
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h1>静态与动态 · 抽象与具体 · 课堂数据互动实验室</h1>
+    <p>《英汉语言对比数据工程》第七、八章合并实验室 · 动态版</p>
+    <p>请输入课堂口令进入实验室（口令由老师在课上公布）。</p>
+    <form id="gateForm">
+      <label for="gatePin">课堂口令</label>
+      <input type="password" id="gatePin" autocomplete="off" placeholder="请输入课堂口令">
+      <button class="btn" id="gateBtn" type="submit">进入实验室</button>
+      <p class="msg" id="gateMsg"></p>
+    </form>
+  </div>
+</div>
+
+<header class="topbar">
+  <h1>静态与动态 · 抽象与具体 · 课堂数据互动实验室</h1>
+  <p>Static vs. Dynamic / Abstract vs. Concrete — 《英汉语言对比数据工程》第七、八章合并实验室</p>
+  <p>教材：连淑能《英汉对比研究》第七章（第 133–158 页）与第八章（第 159–187 页） · 适用：翻译专业 / 智能翻译工程</p>
+  <p><a class="back-link" href="beidong-zhudong.html">← 第六章：被动与主动</a></p>
+  <div class="topbar-row">
+    <button class="lang-toggle" id="langToggle" type="button">EN</button>
+    <span class="backend-status" id="backendStatus"><span class="dot warn"></span>正在连接云端数据库…</span>
+  </div>
+</header>
+
+<nav class="mainnav">
+  <a href="#theory" data-i18n="nav_theory">理论导读</a>
+  <a href="#lab" data-i18n="nav_lab">数据实验室</a>
+  <a href="#mine" data-i18n="nav_mine">学生动手</a>
+  <a href="#verify" data-i18n="nav_verify">验证环节</a>
+  <a href="#discuss" data-i18n="nav_discuss">课堂讨论</a>
+  <a href="#quiz" data-i18n="nav_quiz">课堂小测</a>
+  <a href="#guide" data-i18n="nav_guide">教师指南</a>
+  <a href="#stats" data-i18n="nav_stats">教师统计</a>
+  <a href="#model" data-i18n="nav_model">静态指数</a>
+</nav>
+
+<nav class="coursenav">
+  <span>章节导航：</span>
+  <a href="index.html">第三章 形合与意合</a>
+  <span>|</span>
+  <a href="fanfu-yujian.html">第四章 繁复与简短</a>
+  <span>|</span>
+  <a href="wucheng-yujian.html">第五章 物称与人称</a>
+  <span>|</span>
+  <a href="beidong-zhudong.html">第六章 被动与主动</a>
+  <span>|</span>
+  <span>第七、八章 静态与动态 · 抽象与具体（本章）</span>
+</nav>
+
+<main>
+
+<!-- ============ 1. 理论导读 ============ -->
+<section class="card" id="theory">
+  <h2 data-i18n="sec_theory">1 · 理论导读</h2>
+  <p class="subtitle">两章合并、双模块同页：先读懂概念，再用数据验证。Theory first, then verify with data.</p>
+  <div class="module-tabs" role="tablist" aria-label="模块切换">
+    <button class="btn active" type="button" data-module-tab="ch7">模块一 · 第七章《静态与动态》</button>
+    <button class="btn secondary" type="button" data-module-tab="ch8">模块二 · 第八章《抽象与具体》</button>
+  </div>
+
+  <div data-module-panel="ch7">
+    <h3>核心论点 · 英语多用名词，叙述呈静态；汉语多用动词，叙述呈动态（第七章）</h3>
+    <p>英语有一种少用动词、或用其他手段表示动作意义的自然倾向（noun habit）。名词优势（predominance of nouns over verbs）使叙述呈静态：表达简洁灵活，却也容易抽象难解；名词一多，介词随之增多，动词随之弱化。汉语则相反：动词连用、动词充当各种成分、动词重复重叠，叙述呈动态。</p>
+    <h3>英语静态倾向六方面</h3>
+    <p><strong>一、名词化（nominalization）：</strong>用名词代替动词或形容词，如 <em>The doctor's extremely quick arrival and uncommonly careful examination of the patient brought about his very speedy recovery.</em> 学术文体尤其爱用名词化（Freeborn）；Gumperz 等人的长段改写对照见数据实验室转换练习。</p>
+    <p><strong>二、施事者名词（agentive noun）：</strong>-er/-or 派生名词兼表身份与动作，如 <em>He is a good eater and a good sleeper.</em>（他能吃能睡）；汉译常转回动词。也有不指人而代动词者，如 shocker、indicator。</p>
+    <p><strong>三、标题式短语（headline phrase）：</strong>报刊标题、科技英语名词连用，名词定语语义关系多变，靠语境定夺；heavy premodification、noun pileups 容易造成歧义。</p>
+    <p><strong>四、介词优势（prepositionitis）：</strong>介词短语代替动词短语，以静代动，如 <em>He is at his books.</em>（他在读书）、<em>The machine is in operation.</em>（机器正在运行）。成串介词短语＋弱化动词＋ponderous nouns 使叙述曲折（circumlocution），成 debilitated style。</p>
+    <p><strong>五、动词弱化与虚化：</strong>be 为最弱动词；弱式动词有 have、become、grow、feel、go、come、get、do；empty verb＋名词宾语（如 <em>have a quarrel</em> 代替 <em>quarrel</em>）；expletive it/there 造成啰唆，改用实义动词可以节约用词（word economy 三组词数 10→7、19→14、8→6，见转换练习）。</p>
+    <p><strong>六、形容词/副词表动词义：</strong>同源形容词＋弱化动词、心理/生理感觉形容词系表结构、副词表动词义。</p>
+    <h3>汉语动态倾向三方面</h3>
+    <p><strong>一、动词连用：</strong>连动式、兼语式、把字式、被字式互相包孕接榫，一句话里动词一个接一个。</p>
+    <p><strong>二、动词充当各种成分：</strong>主/宾/定/表/状/补都能由动词充当；动词还可充当助动词（能愿、趋向）和介词（汉语介词多由动词演变）。</p>
+    <p><strong>三、动词重复或重叠：</strong>排比对偶；叠字格式 AA、A一A、A了A、A了一A、A着A着、AABB、ABAB、ABAC（如谈谈、谈一谈、谈了谈、看着看着、说说笑笑、讨论讨论、无依无靠）；还有双重动词合并（如指控、抗击、赏析）。</p>
+    <h3>互译转换与成因</h3>
+    <p>英汉互译即静态↔动态互转：英译汉多静态转动态，汉译英多动态转静态，日常用语和标题汉译英也常转静态。成因在于英语词化/虚化/抽象化程度高、词缀丰富，汉语缺形态变化；思维上是西方理性与中国悟性之别（Potter 所谓 “noun disease”、Nisbett 的范畴 vs 关系）。</p>
+  </div>
+
+  <div data-module-panel="ch8" style="display:none;">
+    <h3>核心论点 · 英语名词化导致表达抽象化；汉语擅长具体形象表达，以实表虚（第八章）</h3>
+    <p>英语抽象表达法流行，汉语则以具体、形象的词语表达抽象的意思。英译汉多化虚为实，汉译英多化实为虚——这是本章最实在的翻译落点。</p>
+    <h3>英语抽象表达法流行五原因</h3>
+    <p><strong>一、抽象思维传统：</strong>西方抽象思维与抽象理论研究传统（形式逻辑、理性主义），抽象被视为高级思维和文明的标志（Jespersen、Potter）。</p>
+    <p><strong>二、抽象词语便于掩饰：</strong>抽象词语意义模糊，便于掩饰含混思想（pompous words、vogue words）；加拿大国防部的 Buzz-phrase Generator 公式化套语生成表（3 栏各 10 词）就是活标本，见未编号对照例。</p>
+    <p><strong>三、抽象词语紧凑含蓄：</strong>高度概括本质、避免主观语气。Spencer 的 <em>Survival of the Fittest</em> 只有 4 词，具体说法要 14 词；Bacon 读书三目的、Keats 的 <em>Beauty is Truth, Truth Beauty</em> 都是抽象压缩；抽象名词能压缩复杂结构（miniaturization）。</p>
+    <p><strong>四、词义虚化手段丰富：</strong>虚化词缀（前缀 pan-/inter-/micro-/pro-/contra-；后缀 -ness/-tion/-ity/-ism/-sion/-ence/-ment/-ance/-ship/-hood/-ing）；词化（lexicalization）及一词多义（service、power）；介词表虚泛意义。</p>
+    <p><strong>五、外来词抽象正式：</strong>拉丁/希腊/法语外来词抽象正式、缺乏形象（Latinate abstracts、abstractitis）。此外还有 hypotaxis、impersonal style、拼音文字信号化/逻辑化等因素。教材也讲调和：抽象与具体配合交替，即 Aristotle 的 “mixed diction”。</p>
+    <h3>汉语具体形象三原因</h3>
+    <p><strong>一、悟性思维：</strong>儒道佛的直觉性与形象性，观物取象、立象尽意、意象—联想—类比。</p>
+    <p><strong>二、意象性语言：</strong>汉字象形/会意/形声；成语谚语歇后语、重叠词的感官形象；林语堂论意象名词丰富而抽象名词缺乏。</p>
+    <p><strong>三、缺乏词缀虚化手段：</strong>词化/抽象化程度低（王力论汉语名词与抽象名词）；现代汉语抽象词尾多来自外语（性/化/度/品/主义）；反义词组表抽象义（长短 = length）；Flesch 赞汉语具体清晰形象。</p>
+    <h3>汉语表达英语抽象词义四手段</h3>
+    <p>① 用动词取代抽象名词；② 用范畴词使抽象概念具体化（问题/情况/工作/态度/局面等）；③ 用具体词语阐释抽象词义（Newmark）；④ 用形象性词语使抽象意义具体化（figuration）。其下展开英译汉“化虚为实/实化”、汉译英“化实为虚/虚化”及反向例；文化词语的虚化/实化、异化/归化、意化选择（汉→英 10 例、英→汉 10 例）也在本章。Sweet 说虚化冲淡形象色彩，是“令人遗憾的艺术”。</p>
+  </div>
+
+  <h3>书中参照值与本实验室实测（201 组教材例句）</h3>
+  <div class="metric-grid">
+    <div class="metric"><div class="num">44% / 28%</div><div class="lbl">科技英语 / 一般文本的名词占比（教材参照）</div></div>
+    <div class="metric"><div class="num">1/2–1/3</div><div class="lbl">强名词化下动词频率仅为一般英语的（Gramley &amp; Patzold 1992）</div></div>
+    <div class="metric"><div class="num">九成以上</div><div class="lbl">九个介词占介词用法的比例（教材注释）</div></div>
+    <div class="metric"><div class="num">4 词 / 14 词</div><div class="lbl">Survival of the Fittest 抽象说法 / 具体说法词数</div></div>
+    <div class="metric hl"><div class="num">29.71%</div><div class="lbl">201 组例句英文名词占比实测（907 / 3053 词）</div></div>
+    <div class="metric hl"><div class="num">85.37%</div><div class="lbl">201 组例句九介词占比实测（350 / 410）</div></div>
+  </div>
+  <div class="note">
+    <strong>教学提示 · 201 组是挑选的例句，不是随机抽样：</strong>名词占比实测 29.71%，只比一般文本参照值 28% 略高、远低于科技英语 44%——因为例句里既有静态/抽象说法，也有与之对照的动态/具体改写，还有大量短语和文化词语。挑例句是为了讲清概念，不能直接当作“英语平均名词占比”。真实水平要靠学生自带文本实测：科技文、学术文偏高，日常对话、叙事文偏低。
+  </div>
+  <details>
+    <summary>未编号对照例与词表（31 条：Gumperz 长段、Buzz-phrase Generator、虚化词缀表等，点击展开）</summary>
+    <div id="extrasList"></div>
+  </details>
+</section>
+
+<!-- ============ 2. 数据实验室 ============ -->
+<section class="card" id="lab">
+  <h2 data-i18n="sec_lab">2 · 数据实验室</h2>
+  <p class="subtitle">先给 201 组例句逐句标注，再算八项指数对照教材参照值，最后练静态→动态与化虚为实转换。Click to run the numbers.</p>
+
+  <div class="note blue">
+    <strong>统计口径（全课统一，八项指标）：</strong>① 名词占比 = 英文名词数 ÷ 英文总词数 × 100；② 动词密度 = 英文动词数 ÷ 英文句子数（另报动词占比）；③ 介词密度 = 英文介词数 ÷ 英文总词数 × 100，九介词占比 = 九个介词（with, to, from, at, in, of, by, for, on）÷ 介词总数 × 100；④ 弱化动词占比 = 弱式动词（be/have/become/grow/feel/go/come/get/do/make/take）÷ 动词总数 × 100；⑤ 中文动词密度 = 中文动词数 ÷ 中文句子数（另计动词重叠式处数）；⑥ 抽象名词占比 = 带抽象词缀（-ness/-tion/-ity/-ism/-ence/-ment/-ance/-ship/-hood 等）的名词 ÷ 名词总数 × 100；⑦ 化虚/化实分布按语料标注计数；⑧ 范畴词使用率 = 含范畴词（性/化/度/品/主义及问题/情况/工作等）的中文组 ÷ 有中文译文的组数 × 100。英文词性判定是词表＋词缀规则的“近似口径”，中文动词判定是常用动词词表贪婪匹配，拿不准处课堂上由学生人工复核。英文含对照说法全文计入；4 组教材未给汉译（7-26、7-27、8-25、8-26）保留原样，不计入中文指标分母。
+  </div>
+
+  <h3>任务一 · 201 组例句逐句标注（分组完成）</h3>
+  <p class="subtitle">每组例句标两次：英文手段一次、中文手段一次。首次答对才计分，答错可以再试。80 人班级每人约 2–3 组：输入你的编号（1–80），点“只看我的分片”，只做分给你的那几组；做完再切回全部对照。</p>
+  <div class="module-tabs" role="tablist" aria-label="标注模块切换">
+    <button class="btn active" type="button" data-module-tab="ch7">模块一 · 静态与动态（103 组）</button>
+    <button class="btn secondary" type="button" data-module-tab="ch8">模块二 · 抽象与具体（98 组）</button>
+  </div>
+  <div class="shard-row">
+    <div class="field">
+      <label for="shardNo">我的编号（1–80）</label>
+      <input type="number" id="shardNo" min="1" max="80" placeholder="例如：7">
+    </div>
+    <button class="btn small" id="btnShard" type="button">只看我的分片</button>
+    <button class="btn small secondary" id="btnShardAll" type="button">显示全部</button>
+  </div>
+  <p class="msg" id="shardMsg"></p>
+  <p><strong>英文手段首次答对 <span id="clsScoreEn">0</span> / 201 · 中文手段首次答对 <span id="clsScoreZh">0</span> / 201</strong>
+  <button class="btn small secondary" id="btnClsAll" type="button">显示全部答案</button>
+  <button class="btn small secondary" id="btnClsReset" type="button">重新开始</button></p>
+  <div data-module-panel="ch7"><div id="clsGroupsCh7"></div></div>
+  <div data-module-panel="ch8" style="display:none;"><div id="clsGroupsCh8"></div></div>
+
+  <h3>任务二 · 算指数（八项指标对照教材参照值）</h3>
+  <p class="subtitle">系统按上面的口径实时计算 201 组语料的八项指标，把算出的数字与教材参照值对照验证。</p>
+  <p><button class="btn" id="btnClsStats" type="button">一键算八项指数</button></p>
+  <div id="clsStatsResult"></div>
+
+  <h3>任务三 · 转换练习（静态→动态 / 化虚为实）</h3>
+  <p class="subtitle">先自己改写，再点“显示参考说法”对照。word economy 三组看词数怎么从 10→7、19→14、8→6；Gumperz 长段看名词化段落怎么动词化；化虚为实看抽象名词句怎么转成中文具体表达。不判对错，课堂讨论。</p>
+  <div id="convList"></div>
+
+  <h3>实验对照 · 名词化说法 vs 动词化说法</h3>
+  <p class="subtitle">同一意思的两种说法，名词占比、动词密度、介词密度差多少？A 组是名词化原句，B 组是教材的动词化改写。</p>
+  <div class="text-cols two">
+    <div class="text-card"><span class="tag">A 组 · 名词化说法（教材原句）</span><p class="en-text" id="cmpTextA"></p></div>
+    <div class="text-card"><span class="tag zh">B 组 · 动词化改写（教材改写）</span><p class="en-text" id="cmpTextB"></p></div>
+  </div>
+  <button class="btn" id="btnCompare" type="button">对照两组</button>
+  <div id="compareResult"></div>
+</section>
+
+<!-- ============ 3. 学生动手 ============ -->
+<section class="card" id="mine">
+  <h2 data-i18n="sec_mine">3 · 学生动手 · 我的数据</h2>
+  <p class="subtitle">粘贴一段英文，先点分析；算完可以提交到班级汇总。Your text, your data.</p>
+
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="myLang" value="en" checked> 英文 English（名词占比等八项指标）</label>
+    <label><input type="radio" name="myLang" value="zh"> 中文 Chinese（动词密度与范畴词对照，仅本地计算）</label>
+  </div>
+
+  <label for="myText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="myText" placeholder="例如：粘贴一段英语课文或科技文，再点下面的“分析我的文本”。"></textarea>
+  <div>
+    <button class="btn" id="btnAnalyzeMine" type="button" data-i18n="btn_analyze">分析我的文本</button>
+  </div>
+  <div id="myResult"></div>
+  <div id="mySentences"></div>
+
+  <h3>第三步：提交到班级汇总（仅英文）</h3>
+  <p class="subtitle">班级数据墙以名词占比为汇总指标；中文只做动词密度与范畴词对照，不提交（避免两种指标混在同一个班级平均数里）。</p>
+  <label for="myNickname">昵称 / 学号后两位（用于班级数据墙，不收集真实姓名）</label>
+  <input type="text" id="myNickname" maxlength="20" placeholder="例如：小林 / 07">
+  <div>
+    <button class="btn" id="btnSubmitMine" type="button" data-i18n="btn_submit" disabled>提交到班级汇总</button>
+  </div>
+  <p class="msg" id="submitMsg"></p>
+
+  <h3>班级数据墙（全班提交，实时同步）</h3>
+  <p>
+    <button class="btn small secondary" id="btnRefreshWall" type="button" data-i18n="btn_refresh">刷新数据墙</button>
+  </p>
+  <div id="wallSummary"><p>正在加载班级数据…</p></div>
+  <div style="overflow-x:auto;">
+    <table class="wall">
+      <thead>
+        <tr><th>昵称</th><th>语言</th><th>词数</th><th>平均句长</th><th>名词数</th><th>名词占比</th><th>提交时间</th></tr>
+      </thead>
+      <tbody id="wallBody"><tr><td colspan="7">正在加载…</td></tr></tbody>
+    </table>
+  </div>
+
+  <h3>教师清空（需 PIN）</h3>
+  <p class="subtitle">下课或新一轮实验前清空全班数据。清空后提交、投票、小测记录全部删除，不可恢复。只清第七、八章合并实验室的数据，不动第三、四、五、六章。</p>
+  <label for="clearPin">教师 PIN</label>
+  <input type="text" id="clearPin" maxlength="20" placeholder="输入教师 PIN" autocomplete="off">
+  <div>
+    <button class="btn warn" id="btnClear" type="button" data-i18n="btn_clear">清空班级数据</button>
+  </div>
+  <p class="msg" id="clearMsg"></p>
+</section>
+
+<!-- ============ 4. 验证环节 ============ -->
+<section class="card" id="verify">
+  <h2 data-i18n="sec_verify">4 · 验证环节 · 假设检验</h2>
+  <p class="subtitle">先看“数据怎么说”，再投票：证实 / 证伪 / 存疑。Vote after reading the data.</p>
+  <div id="hypotheses"></div>
+  <div class="note green">
+    <strong>引导总结：</strong>201 组例句英文名词占比 29.71%，介于一般文本 28% 与科技英语 44% 之间；九介词占比 85.37%，接近但未到教材说的九成以上；弱化动词占动词的 38.47%，抽象名词占名词的 22.82%（第八章 25.41% 高于第七章 20.5%）；中文动词密度 2.88 个/句（第七章 3.4 高于第八章 2.41），范畴词使用率第八章 29.17% 远高于第七章 10.89%；化虚为实 62 组、化实为虚 14 组。<strong>英语多用名词、叙述呈静态且抽象，汉语多用动词、叙述呈动态且具体</strong>——数字的方向与教材一致，幅度则取决于文本类型，这正是要学生自带文本再测一遍的原因。
+  </div>
+</section>
+
+<!-- ============ 5. 课堂讨论 ============ -->
+<section class="card" id="discuss">
+  <h2 data-i18n="sec_discuss">5 · 课堂讨论</h2>
+  <p class="subtitle">结合刚才的数据，小组讨论 3–5 分钟，派代表发言。Discuss in groups, then share.</p>
+  <ol>
+    <li>
+      <strong>名词化是“高级”还是“毛病”？</strong>
+      <details><summary>讨论提示</summary>
+      <p>教材一面说名词化表达简洁灵活、学术文体爱用，一面引 Potter 的 “noun disease” 和 debilitated style 批评它抽象难解、叙述曲折。科技英语名词占 44%、一般文本 28%——名词多到底说明文体正式，还是说明作者在躲？想想 Gumperz 长段和它的动词化改写：改写后意思丢了没有？哪一版更适合写论文，哪一版更适合讲给学生听？翻译时，名词化该保留、该拆开，还是该转成动词？</p></details>
+    </li>
+    <li>
+      <strong>抽象词是掩饰，还是概括？</strong>
+      <details><summary>讨论提示</summary>
+      <p>第八章说抽象词语意义模糊、便于掩饰含混思想（Buzz-phrase Generator 随便拼三个词就像一句话），又说抽象词语紧凑含蓄、高度概括本质（Survival of the Fittest 4 词对 14 词）。同样是抽象，什么时候是“概括”，什么时候是“掩饰”？试着用套语生成表拼一句“官话”，再把它化虚为实改成具体说法，看看信息量差在哪。汉语的范畴词（问题/情况/工作）又算哪一种——是具体化，还是另一种抽象？</p></details>
+    </li>
+    <li>
+      <strong>机器翻译怎么处理名词化和抽象词？</strong>
+      <details><summary>讨论提示</summary>
+      <p>机翻常把英语名词化结构直译成汉语“的”字长定语，把抽象名词直译成“性/化/度”词尾，如把 <em>the satisfaction of Miss Bennet's mind</em> 译成“贝内特小姐的心的满足”。对照教材译文“贝内特小姐心满意足”，差在哪一步？再试一句汉译英：“他能吃能睡”直译成 <em>He can eat and can sleep</em> 为什么不如 <em>He is a good eater and a good sleeper</em> 地道？机器翻译要翻好静态与动态、抽象与具体，关键不是换词，而是换词类、换句式。</p></details>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ 6. 课堂小测 ============ -->
+<section class="card" id="quiz">
+  <h2 data-i18n="sec_quiz">6 · 评价 · 课堂小测</h2>
+  <p class="subtitle">五道题，点选项即时判对错；答完显示得分，可以提交到班级统计。5 questions, instant feedback.</p>
+  <div>
+    <button class="btn small secondary" id="btnToggleAllAnswers" type="button">查看全部答案</button>
+    <button class="btn small secondary" id="btnRetakeQuiz" type="button" style="display:none;">重答</button>
+  </div>
+  <p class="subtitle">提示：查看过答案的题，在判分时计为未答对；重答会清掉已展开的答案。</p>
+  <div id="quizBox"></div>
+  <div id="quizResult"></div>
+</section>
+
+<!-- ============ 7. 教师指南 ============ -->
+<section class="card" id="guide">
+  <h2 data-i18n="sec_guide">7 · 教师指南</h2>
+  <p class="subtitle">点击展开查看课堂流程、教学提示与课后作业。For the teacher.</p>
+  <details>
+    <summary>课堂流程（两课时 90 分钟；也可压缩为一课时只做模块一，点击展开）</summary>
+    <table class="wall">
+      <thead><tr><th>环节</th><th>时间</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>导入</td><td>5 分钟</td><td>用 <em>He is a good eater and a good sleeper.</em> 开场：先让学生直译，再公布教材译文“他能吃能睡”，问动词去哪了——引出静态与动态。</td></tr>
+        <tr><td>理论导读</td><td>20 分钟</td><td>模块一讲清英语静态六方面、汉语动态三方面；模块二讲清英语抽象五原因、汉语具体三原因、化虚为实四手段。点明两章是同一条线：名词化→静态→抽象。</td></tr>
+        <tr><td>数据实验</td><td>35 分钟</td><td>学生按编号分片做 201 组逐句标注（每人 2–3 组，英文手段＋中文手段各标一次），再一键算八项指数对照教材参照值；练转换练习（word economy 三组、Gumperz 改写、化虚为实），每人粘贴一段自选英文提交到班级汇总。</td></tr>
+        <tr><td>验证讨论</td><td>20 分钟</td><td>对照“数据怎么说”投票 H1–H3，讨论三道讨论题（名词化是高级还是毛病、抽象是掩饰还是概括、机器翻译）。</td></tr>
+        <tr><td>小测总结</td><td>10 分钟</td><td>五道小测即时反馈，总结“英译汉静态转动态、化虚为实；汉译英反过来”，布置课后作业。</td></tr>
+      </tbody>
+    </table>
+    <h3>教学提示</h3>
+    <ul>
+      <li><strong>201 组是挑选例句，29.71% 不能当英语平均水平：</strong>例句含静态/抽象说法与动态/具体对照改写，名词占比 29.71% 只说明这批例句的构成；常规参照要看学生自带文本实测（科技文、学术文向 44% 靠，日常对话、叙事文向 28% 甚至更低靠）。</li>
+      <li><strong>判定是近似口径，课堂人工复核：</strong>英文词性按词表＋词缀规则判定，名词/动词同形词按上下文；中文动词按常用词表贪婪匹配，名词里的字已作排除。学生若对某句的计数有异议，正好讨论“规则判定与语感判定差在哪”。</li>
+      <li><strong>九介词占比 85.37% 未到九成：</strong>教材注释说九个介词占介词用法九成以上，本语料实测 85.37%（第八章 87.2%、第七章 83.42%）。差距可能来自例句特意挑介词短语、标题式短语和文化词语——让学生想想，什么文本里九介词占比会更高。</li>
+      <li><strong>4 组无汉译保留原样：</strong>7-26、7-27、8-25、8-26 教材未给汉译，页面显示“（教材未给汉译）”，不计入中文指标分母；标注时中文手段仍可按教材分类作答，课上可让学生试译。</li>
+      <li><strong>化虚/化实分布按标注计：</strong>化虚为实 62 组、化实为虚 14 组、未标注 125 组（第七章与文化词语等多未标方向）。分布说明教材举例的方向偏重，不等于真实翻译的方向比例。</li>
+      <li><strong>Supabase 休眠：</strong>免费项目闲置 7 天会暂停，上课前一天打开一次本页（或点一次刷新）即可唤醒；首次唤醒加载会慢几秒，属正常现象。</li>
+      <li><strong>网络不佳时：</strong>本地分析（数据实验室、学生动手分析、逐句标注、小测判分）不依赖后端，断网也能做；只有提交、投票、数据墙、统计需要联网。</li>
+    </ul>
+    <h3>课后作业</h3>
+    <p>1. 用本页工具测一段自选英文的名词占比、动词密度、介词密度与九介词占比、弱化动词占比、抽象名词占比，写出实测数字，并与教材参照值（44%/28%、九成以上）对照，说明你的文本属于哪种文体。</p>
+    <p>2. 把 3 句英语名词化/抽象名词句译成汉语，要求分别用动词取代、范畴词、形象性词语三种手段，再用本页工具测一测中文译文的动词密度和范畴词使用情况，和英文原文对照。</p>
+  </details>
+</section>
+
+<!-- ============ 8. 教师统计 ============ -->
+<section class="card" id="stats">
+  <h2 data-i18n="sec_stats">8 · 教师统计视图</h2>
+  <p class="subtitle">全班数据汇总：平均名词占比、提交分布、投票分布、小测得分分布。Live class statistics.</p>
+  <p><button class="btn" id="btnRefreshStats" type="button" data-i18n="btn_stats">刷新统计</button></p>
+  <div id="statsBox"><p>点“刷新统计”查看全班数据。</p></div>
+</section>
+
+<!-- ============ 9. 静态指数模型 ============ -->
+<section class="card" id="model">
+  <h2 data-i18n="sec_model">9 · 静态指数模型</h2>
+  <p class="subtitle">把名词占比当作 0–100 的“静态指数”，测一段英文有多“静态”；再拿一对译文对照，看翻译是把静态换成了动态、把抽象换成了具体，还是反过来。The Static Index.</p>
+
+  <div class="note blue">
+    <strong>模型公式：</strong>静态指数 = 名词占比 = 英文名词数 ÷ 英文总词数 × 100。分档：28 分以下偏动态（接近一般文本参照值），28–44 分居中，44 分以上偏静态（达到科技英语参照值）。配套看动词密度、介词密度与九介词占比、弱化动词占比、抽象名词占比；中文看动词密度、动词重叠式与范畴词使用率。
+    <br><strong>判定口径：</strong>分析器按词表＋词缀规则判定，是“近似口径”；名词/动词同形词按上下文，拿不准处课堂人工复核。
+    <br><strong>注意：</strong>指数只在本地计算，不提交到班级数据墙；数据墙只收词数、平均句长、名词数与名词占比。
+  </div>
+
+  <h3>用法一 · 单文本检测</h3>
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelLang" value="en" checked> 英文 English</label>
+    <label><input type="radio" name="modelLang" value="zh"> 中文 Chinese（只看动词密度与范畴词）</label>
+  </div>
+  <label for="modelText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="modelText" placeholder="例如：粘贴一段英语课文，再点下面的“测一测静态指数”。"></textarea>
+  <div>
+    <button class="btn" id="btnModelSingle" type="button">测一测静态指数</button>
+  </div>
+  <div id="modelSingleResult"></div>
+
+  <h3>用法二 · 翻译对照</h3>
+  <p class="subtitle">贴一对译文，看英文名词占比与中文动词密度怎么变，验证静态↔动态、抽象↔具体的互换。先选翻译方向，再贴文本。</p>
+  <label>翻译方向 / Direction</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelDir" value="en2zh" checked> 英译汉（英文是原文）</label>
+    <label><input type="radio" name="modelDir" value="zh2en"> 汉译英（中文是原文）</label>
+  </div>
+  <label for="modelPairEn">英文 / English</label>
+  <textarea id="modelPairEn" placeholder="英文原文或英文译文"></textarea>
+  <label for="modelPairZh">中文 / Chinese</label>
+  <textarea id="modelPairZh" placeholder="中文译文或中文原文"></textarea>
+  <div>
+    <button class="btn" id="btnModelPair" type="button">对照两边指数</button>
+  </div>
+  <div id="modelPairResult"></div>
+
+  <h3>教材参照组（实时算出）</h3>
+  <p class="subtitle">下面这张表是拿教材例句实时算出来的，不是写死的数字；点“刷新参照”可重算。</p>
+  <p><button class="btn small" id="btnModelRef" type="button">刷新参照</button></p>
+  <div id="modelRefTable"><p>点“刷新参照”查看教材各组指数。</p></div>
+</section>
+
+</main>
+
+<footer>
+  <p>《英汉语言对比数据工程》第七、八章《静态与动态》《抽象与具体》合并实验室 · 课堂数据互动实验室（动态版）</p>
+  <p>例句来源：连淑能《英汉对比研究》第七章（第 133–158 页）与第八章（第 159–187 页），201 组编号例句与 31 条未编号对照例/词表均为教材原文，逐字不改；4 组教材未给汉译保留原样。数据口径见“数据实验室”说明（八项指标，判定为近似口径）；统计在浏览器内完成，提交结果存入班级数据库。</p>
+  <p>隐私说明：仅收集昵称 / 学号后两位与分析结果，不收集真实姓名、学号全号等个人信息；教师清空后数据不可恢复。</p>
+</footer>
+
+<script src="./jingtai-analyze.js"></script>
+<script>
+(function () {
+  'use strict';
+  var J = window.JingtaiAnalyze;
+
+  /* ================= 数据（教材例句 201 组 + 未编号对照例/词表 31 条，逐字不改） ================= */
+  var EXAMPLES = [{"id": "7-1", "chapter": 7, "section": "名词化", "en": "The doctor arrived extremely quickly and examined the patient uncommonly carefully; the result was that he recovered very speedily. / The doctor's extremely quick arrival and uncommonly careful examination of the patient brought about his very speedy recovery.", "zh": "医生迅速到达，并非常仔细地检查了病人，因此病人很快就康复了。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p134 §一1；a 动态说法 / b 名词化说法对照"}, {"id": "7-2", "chapter": 7, "section": "名词化", "en": "Freedom-loving people everywhere condemned them because they violated the agreement reached at Helsinki and abused basic human rights in their own country. / The abuse of basic human rights in their own country in violation of the agreement reached at Helsinki earned them the condemnation of freedom-loving people everywhere.", "zh": "他们违反在赫尔辛基达成的协议，在国内侵犯基本人权，因此受到了各地热爱自由的人们的谴责。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p134–135 §一2；a 动态说法 / b 名词化说法对照"}, {"id": "7-3", "chapter": 7, "section": "施事者名词", "en": "He is a good eater and a good sleeper.", "zh": "他能吃能睡。", "clsEn": "agentive", "clsZh": "reduplication", "note": "p138 §二1；C. Eckersley"}, {"id": "7-4", "chapter": 7, "section": "施事者名词", "en": "He is a young and rapid writer.", "zh": "他是个笔头快的年轻人。", "clsEn": "agentive", "clsZh": "other", "note": "p138 §二2；S. Coleridge"}, {"id": "7-5", "chapter": 7, "section": "施事者名词", "en": "He is a nonsmoker and a teetotaler.", "zh": "他既不抽烟，也不喝酒。", "clsEn": "agentive", "clsZh": "verbseries", "note": "p138 §二3；E. Snow"}, {"id": "7-6", "chapter": 7, "section": "施事者名词", "en": "You must be a very bad learner, or else you must be going to a very bad teacher.", "zh": "你一定很不善于学习，要不然就是教你的人很不会教。", "clsEn": "agentive", "clsZh": "verbseries", "note": "p138 §二4；C. Eckersley"}, {"id": "7-7", "chapter": 7, "section": "施事者名词", "en": "She is the best hater I've ever known. How she got to hate me so much!", "zh": "我所认识的人当中，她最会记仇。她怎么变得这么恨我呢？", "clsEn": "agentive", "clsZh": "other", "note": "p138 §二5"}, {"id": "7-8", "chapter": 7, "section": "施事者名词", "en": "I used to be a bit of a fancier myself.", "zh": "过去我常常有点喜欢胡思乱想。", "clsEn": "agentive", "clsZh": "verbseries", "note": "p139 §二6"}, {"id": "7-9", "chapter": 7, "section": "施事者名词", "en": "That boy is a master complicator.", "zh": "那男孩可真会捣乱。", "clsEn": "agentive", "clsZh": "other", "note": "p139 §二7"}, {"id": "7-10", "chapter": 7, "section": "施事者名词", "en": "Since he lost his job, he's been a loner.", "zh": "他失业以后，就很不合群了。", "clsEn": "agentive", "clsZh": "verbseries", "note": "p139 §二8"}, {"id": "7-11", "chapter": 7, "section": "施事者名词", "en": "The computer is a far more careful and industrious inspector than human beings.", "zh": "计算机比人检查得更细心、更勤快。", "clsEn": "agentive", "clsZh": "verbseries", "note": "p139 §二9"}, {"id": "7-12", "chapter": 7, "section": "施事者名词", "en": "Every county is the best judge of what is required to safeguard its national security.", "zh": "每个国家需要什么来保卫国家安全，只有它自己才能做出最好的判断。", "clsEn": "agentive", "clsZh": "verbcomponent", "note": "p139 §二10；教材原印如此（原文如此，疑为 country）；教材原印如此：Every county，疑为 country"}, {"id": "7-13", "chapter": 7, "section": "施事者名词", "en": "He was a clever man; a pleasant companion; a careless student; with a great propensity for running into debt, and a partiality for the tavern.", "zh": "他是个聪明人，很好相处，可是学习不肯用功；他老是东挪西借，又喜欢上酒店喝酒。", "clsEn": "agentive", "clsZh": "verbseries", "note": "p139 §二11；Vanity Fair"}, {"id": "7-14", "chapter": 7, "section": "施事者名词", "en": "The real shocker was that things dragged on well beyond the two weeks I had anticipated.", "zh": "最令人吃惊的是，事情拖了很久，大大超过我原来设想的两周。", "clsEn": "agentive", "clsZh": "other", "note": "p139 §二·不指人1"}, {"id": "7-15", "chapter": 7, "section": "施事者名词", "en": "Litmus paper can be used as an indicator of the presence or not of acid in a solution.", "zh": "石蕊试纸可用于指示溶液中是否含有酸。", "clsEn": "agentive", "clsZh": "verbcomponent", "note": "p139 §二·不指人2"}, {"id": "7-16", "chapter": 7, "section": "标题式短语", "en": "member state = a state which is a member", "zh": "成员国", "clsEn": "headline", "clsZh": "other", "note": "p140 §三·语义关系1"}, {"id": "7-17", "chapter": 7, "section": "标题式短语", "en": "impulse buy = things bought on impulse", "zh": "凭一时冲动购买的东西 / 即兴购买的物品", "clsEn": "headline", "clsZh": "other", "note": "p140 §三·语义关系2"}, {"id": "7-18", "chapter": 7, "section": "标题式短语", "en": "instrument flying = flying by means of instruments", "zh": "利用仪表导航", "clsEn": "headline", "clsZh": "other", "note": "p140 §三·语义关系3"}, {"id": "7-19", "chapter": 7, "section": "标题式短语", "en": "ouster attempt by his opponents = attempt by his opponents to oust him", "zh": "他的敌手准备把他摔下台的尝试", "clsEn": "headline", "clsZh": "other", "note": "p140 §三·语义关系4"}, {"id": "7-20", "chapter": 7, "section": "标题式短语", "en": "Presidential nominee's acceptance speech = speech showing the Presidential nominee's acceptance", "zh": "总统候选人接受政党提名时所作的演说", "clsEn": "headline", "clsZh": "other", "note": "p140 §三·语义关系5"}, {"id": "7-21", "chapter": 7, "section": "标题式短语", "en": "recovery helicopter = helicopter which is used for getting back (recovering) astronauts who have splashed down", "zh": "把从太空回来的宇行员从海（地）面等处捞（拾）起来载回的回收直升机", "clsEn": "headline", "clsZh": "other", "note": "p140 §三·语义关系6；教材原印如此（原文如此）；教材原印如此：宇行员"}, {"id": "7-22", "chapter": 7, "section": "标题式短语", "en": "Advocacy journalism is new in name only. Basically it rests on the belief that the reporter should not be merely a disinterested observer and recounter but the engaged advocator of social doctrine, pursuing a position by selective reportage.", "zh": "倾向性的新闻报道，除了它的提法之外，并不是新玩意儿。从根本上说，它所依据的无非是这样一种信念，即干记者这一行，不单单是充当一个超然物外的旁观者或报道员，而且应该积极表态支持某种社会学说，通过有选择的报道来阐明某种主张。", "clsEn": "headline", "clsZh": "verbseries", "note": "p141 §三·语境1"}, {"id": "7-23", "chapter": 7, "section": "标题式短语", "en": "A Soviet citizen said to Green, “The hotel clerk, with a little currency persuasion, would be able to find accommodation for you.”", "zh": "一个苏联公民对格林说，“花点钱疏通一下，那个旅馆服务员就会把你安顿下来”。", "clsEn": "headline", "clsZh": "verbseries", "note": "p141 §三·语境2"}, {"id": "7-24", "chapter": 7, "section": "标题式短语", "en": "He arose one morning filled with inspiration to market a new line of celebrity ashtrays.", "zh": "一天早晨，他起身时突然心血来潮，准备上市一批印有名人头像的烟灰缸新货。", "clsEn": "headline", "clsZh": "verbseries", "note": "p141 §三·语境3；celebrity ashtray = ashtray with the portrait of a celebrity printed at the bottom"}, {"id": "7-25", "chapter": 7, "section": "标题式短语", "en": "Wilson had recommended Goldsmith for a peerage in the resignation honors list.", "zh": "威尔逊在递交辞呈时已将戈德史密斯列入荣誉名册，推荐授予他贵族爵位。(resignation honors list = list of peers' names customarily submitted by Prime Ministers leaving office)", "clsEn": "headline", "clsZh": "verbseries", "note": "p141 §三·语境4"}, {"id": "7-26", "chapter": 7, "section": "标题式短语", "en": "Smith's Olympic Games Hope = Smith hopes that he will be selected to represent Britain in the forthcoming Olympic games.", "zh": "", "clsEn": "headline", "clsZh": "other", "note": "p142 §三·重前置定语1，英英释义无汉译"}, {"id": "7-27", "chapter": 7, "section": "标题式短语", "en": "Holiday Coach Mystery Fire Inquiry Verdict = the verdict attained by the court of inquiry appointed to investigate the cause of a mysterious fire that broke out in a coach hired by holiday-makers.", "zh": "", "clsEn": "headline", "clsZh": "other", "note": "p142 §三·重前置定语2，英英释义无汉译"}, {"id": "7-28", "chapter": 7, "section": "标题式短语", "en": "British history teachers: a. teachers of British history / b. British teachers of history", "zh": "a. 教英国历史的教师 / b. 教历史的英国教师", "clsEn": "headline", "clsZh": "other", "note": "p142 §三·歧义1；a/b 歧义对照"}, {"id": "7-29", "chapter": 7, "section": "标题式短语", "en": "a small car factory: a. a factory of small cars / b. a small factory of cars", "zh": "a. 制造小汽车的工厂 / b. 制造轿车的小工厂", "clsEn": "headline", "clsZh": "other", "note": "p142 §三·歧义2；a/b 歧义对照"}, {"id": "7-30", "chapter": 7, "section": "标题式短语", "en": "an old man's bicycle: a. an old + (man's bicycle) / b. (an old man's) + bicycle", "zh": "a. 一辆旧的男式自行车 / b. 一个老人的自行车", "clsEn": "headline", "clsZh": "other", "note": "p142 §三·歧义3；a/b 歧义对照"}, {"id": "7-31", "chapter": 7, "section": "标题式短语", "en": "Excessive headline phrase condemnation is, of course, a possibility.: a. It is possible, of course, to go too far in condemning headline phrases. / b. It is possible, of course, to condemn the overuse of headline phrases.", "zh": "a. 当然，过分指责使用标题式短语是可能的。 / b. 当然，指责过分使用标题式短语是可能的。", "clsEn": "headline", "clsZh": "other", "note": "p142–143 §三·歧义4；a/b 歧义对照"}, {"id": "7-32", "chapter": 7, "section": "标题式短语", "en": "Major vehicle expansion projects must depend on steel availability. / Major projects for expanding the production of vehicles must depend on how much steel is available.", "zh": "扩大生产车辆的主要工程取决于能够获得的钢材数量。", "clsEn": "headline", "clsZh": "verbcomponent", "note": "p143 §三·Fowler例1；原句 / 改写对照"}, {"id": "7-33", "chapter": 7, "section": "标题式短语", "en": "Where retirement dissatisfaction existed advance activity programming had been insignificant. / The people who were unhappy after retirement were those who had taken little trouble to plan their activities beforehand.", "zh": "退休后仍不满意的人是那些对退休后的活动事先没有什么计划的人。", "clsEn": "headline", "clsZh": "verbseries", "note": "p143 §三·Fowler例2；原句 / 改写对照"}, {"id": "7-34", "chapter": 7, "section": "标题式短语", "en": "Is there any evidence of this applicant's excessive road accident proneness? / Can you show that this applicant is more likely to be involved in accidents than others?", "zh": "这位申请人比其他人更有可能卷入车祸，有什么证据吗？", "clsEn": "headline", "clsZh": "verbcomponent", "note": "p143 §三·Fowler例3；for a car insurance policy；原句 / 改写对照"}, {"id": "7-35", "chapter": 7, "section": "标题式短语", "en": "This compulsion is much regretted, but a large vehicle fleet operator restriction in mileage has now been made imperative in meeting the demand for petrol economy. / We much regret having to do this, but we have been obliged to restrict greatly the operation of our large fleet of vehicles [or fleet of large vehicles] to meet the demand for economy in petrol.", "zh": "我们非常遗憾不得不这样做，但很有必要限制大批车辆（大型车辆）的行驶，以满足节约汽油的要求。", "clsEn": "headline", "clsZh": "verbseries", "note": "p143–144 §三·Fowler例4；or fleet of large vehicles；原句 / 改写对照"}, {"id": "7-36", "chapter": 7, "section": "标题式短语", "en": "In the monthly status situation report, you mention reorganizing the auction market layout. It will take a lot of work because we will need estimates on available equipment and costs for removing the forty-foot ceiling-suspended conveyor. I think Jones Company has a relatively low price policy and can do the job. / In the monthly status report, you mention reorganizing the layout for the auction market. It will take a lot of work because we will need estimates on available equipment and costs for removing the forty-foot conveyor from the ceiling. I think Jones Company prices are low and they can do the job.", "zh": "在月报表中，你提到重组拍卖场的布局问题。这需要做很多工作，因为必须评估现有设备，也需要费用来拆除天花板悬吊的40英尺传输装置。我认为琼斯公司开价较低，可以让他们来做此事。", "clsEn": "headline", "clsZh": "verbseries", "note": "p144 §三·Fowler例5；原句 / 改写对照"}, {"id": "7-37", "chapter": 7, "section": "介词优势", "en": "He is at his books.", "zh": "他在读书。", "clsEn": "preposition", "clsZh": "verbseries", "note": "p145 §四1；= He is reading books"}, {"id": "7-38", "chapter": 7, "section": "介词优势", "en": "He has someone behind him.", "zh": "有人给他撑腰。", "clsEn": "preposition", "clsZh": "verbseries", "note": "p145 §四2；= Someone supports him"}, {"id": "7-39", "chapter": 7, "section": "介词优势", "en": "The machine is in operation.", "zh": "机器正在运行。", "clsEn": "preposition", "clsZh": "verbcomponent", "note": "p145 §四3；= The machine is working"}, {"id": "7-40", "chapter": 7, "section": "介词优势", "en": "Is this train for Chicago?", "zh": "这趟火车是开往芝加哥的吗？", "clsEn": "preposition", "clsZh": "verbseries", "note": "p145 §四4；= Is this train going to Chicago?"}, {"id": "7-41", "chapter": 7, "section": "介词优势", "en": "Shall we go to the theater?", "zh": "咱们到剧场看戏，好吗？", "clsEn": "preposition", "clsZh": "verbseries", "note": "p145 §四5；= Shall we go to see a play in the theater?"}, {"id": "7-42", "chapter": 7, "section": "介词优势", "en": "With these words she went away.", "zh": "说完这些话，她便走开了。", "clsEn": "preposition", "clsZh": "verbseries", "note": "p145 §四6；= After saying these, she went away"}, {"id": "7-43", "chapter": 7, "section": "介词优势", "en": "They immediately set out in pursuit of the enemy.", "zh": "他们立刻出动去追击敌人。", "clsEn": "preposition", "clsZh": "verbseries", "note": "p145 §四7；= They immediately set out to pursue the enemy"}, {"id": "7-44", "chapter": 7, "section": "动词弱化虚化", "en": "There was a tropical storm off the east coast of Florida. / A tropical storm lashed the east coast of Florida.", "zh": "佛罗里达东海岸有一场热带风暴。 / 一场热带风暴袭击了佛罗里达东海岸。", "clsEn": "weakverb", "clsZh": "other", "note": "p147 §五1；静态说法 / 动态改写对照"}, {"id": "7-45", "chapter": 7, "section": "动词弱化虚化", "en": "It was the finding of the committee that there had been bribes paid by company managers to foreign officials. / The committee found that company managers had bribed foreign officials.", "zh": "公司经理向外国官员行贿，这是委员会发现的。 / 委员会发现公司经理向外国官员行贿。", "clsEn": "weakverb", "clsZh": "verbseries", "note": "p147 §五2；静态说法 / 动态改写对照"}, {"id": "7-46", "chapter": 7, "section": "动词弱化虚化", "en": "After he had a quarrel with his boss, Jack quit. / After he quarreled with his boss, Jack quit.", "zh": "杰克与老板争吵之后便辞职了。", "clsEn": "weakverb", "clsZh": "verbseries", "note": "p148 §五·虚化动词1；原句 / 改写对照"}, {"id": "7-47", "chapter": 7, "section": "动词弱化虚化", "en": "A distinction must be made between “economic” and “economical”. / You must distinguish between “economic” and “economical”.", "zh": "必须把 economic 和 economical 加以区别。", "clsEn": "weakverb", "clsZh": "verbcomponent", "note": "p148 §五·虚化动词2；原句 / 改写对照"}, {"id": "7-48", "chapter": 7, "section": "动词弱化虚化", "en": "There are numerous travel agencies that exist throughout the world. (10 words) / Numerous travel agencies exist throughout the world.", "zh": "全世界有许许多多的旅行社。", "clsEn": "weakverb", "clsZh": "other", "note": "p149 §五·节约用词1；啰唆说法 / 简短说法对照；7 words"}, {"id": "7-49", "chapter": 7, "section": "动词弱化虚化", "en": "There are going to be certain parts of your garden that are your favorites for summertime relaxing and entertaining. (19 words) / Certain parts of your garden will be your favorites for summertime relaxing and entertaining.", "zh": "你的花园的一些地方将是你最喜欢的夏天休闲和娱乐之处。", "clsEn": "weakverb", "clsZh": "other", "note": "p149 §五·节约用词2；啰唆说法 / 简短说法对照；14 words"}, {"id": "7-50", "chapter": 7, "section": "动词弱化虚化", "en": "There are many advantages to buying that house. (8 words) / Buying that house offers many advantages.", "zh": "购买那栋房子有很多好处。", "clsEn": "weakverb", "clsZh": "other", "note": "p149 §五·节约用词3；啰唆说法 / 简短说法对照；6 words"}, {"id": "7-51", "chapter": 7, "section": "形副表动义", "en": "I am doubtful whether he is still alive.", "zh": "我怀疑他是否还活着。", "clsEn": "adjadv", "clsZh": "verbseries", "note": "p149 §六1；doubt, live"}, {"id": "7-52", "chapter": 7, "section": "形副表动义", "en": "The teacher thanked her pupils because they are very cooperative.", "zh": "学生合作得很好，老师向学生表示感谢。", "clsEn": "adjadv", "clsZh": "verbseries", "note": "p149 §六2；cooperate well"}, {"id": "7-53", "chapter": 7, "section": "形副表动义", "en": "The doctor felt sympathetic with his patients.", "zh": "医生同情他的病人。", "clsEn": "adjadv", "clsZh": "other", "note": "p149 §六3；sympathize"}, {"id": "7-54", "chapter": 7, "section": "形副表动义", "en": "A postman is not afraid of dogs.", "zh": "邮递员不怕狗。", "clsEn": "adjadv", "clsZh": "other", "note": "p150 §六·感觉形容词1"}, {"id": "7-55", "chapter": 7, "section": "形副表动义", "en": "He was unaware of my presence.", "zh": "他当时不知道我在场。", "clsEn": "adjadv", "clsZh": "other", "note": "p150 §六·感觉形容词2"}, {"id": "7-56", "chapter": 7, "section": "形副表动义", "en": "John seems content just to sit in front of the television all night.", "zh": "约翰整夜坐在电视机前似乎就满足了。", "clsEn": "adjadv", "clsZh": "other", "note": "p150 §六·感觉形容词3"}, {"id": "7-57", "chapter": 7, "section": "形副表动义", "en": "I'm afraid Mr. Brown is out, but he'll be in soon.", "zh": "恐怕布朗先生出去了，但是他很快会回来的。", "clsEn": "adjadv", "clsZh": "other", "note": "p150 §六·副词1"}, {"id": "7-58", "chapter": 7, "section": "形副表动义", "en": "He'll be home in half an hour.", "zh": "他将在半小时内到家。", "clsEn": "adjadv", "clsZh": "other", "note": "p150 §六·副词2"}, {"id": "7-59", "chapter": 7, "section": "形副表动义", "en": "The newspaper was down at six yesterday.", "zh": "昨天报纸六点钟付印。", "clsEn": "adjadv", "clsZh": "other", "note": "p150 §六·副词3"}, {"id": "7-60", "chapter": 7, "section": "形副表动义", "en": "Down with the old and up with the new.", "zh": "破旧立新。", "clsEn": "adjadv", "clsZh": "reduplication", "note": "p150 §六·副词4"}, {"id": "7-61", "chapter": 7, "section": "动词连用", "en": "He thought his way out of the dilemma.", "zh": "他想办法摆脱了困境。", "clsEn": "other", "clsZh": "verbseries", "note": "p150 汉一1；= 他想办法 + 他摆脱了困境，连动式"}, {"id": "7-62", "chapter": 7, "section": "动词连用", "en": "We asked her to sing.", "zh": "我们请她唱歌。", "clsEn": "other", "clsZh": "verbseries", "note": "p150 汉一2；= 我们请她 + 她唱歌，兼语式"}, {"id": "7-63", "chapter": 7, "section": "动词连用", "en": "Go to the classroom and call him back.", "zh": "你去教室把他叫回来。", "clsEn": "other", "clsZh": "verbseries", "note": "p150 汉一3；= 你去教室 + 你把他叫回来，连动式与把字式接榫"}, {"id": "7-64", "chapter": 7, "section": "动词连用", "en": "I asked her to come here and do some typing.", "zh": "我把她请来打字。", "clsEn": "other", "clsZh": "verbseries", "note": "p150–151 汉一4；= 我把她请来 + 她打字，把字式与兼语式接榫"}, {"id": "7-65", "chapter": 7, "section": "动词连用", "en": "I was called to the office by the teacher to make a self-criticism.", "zh": "我被老师叫到办公室去作检讨。", "clsEn": "other", "clsZh": "verbseries", "note": "p151 汉一5；= 我被老师叫 + 我到办公室去 + 我作检讨，被字式与连动式接榫"}, {"id": "7-66", "chapter": 7, "section": "动词连用", "en": "Let me go and ask them to send an accountant here to help you with your accounts.", "zh": "我去叫他们派一个会计到这儿来帮助你算账吧。", "clsEn": "other", "clsZh": "verbseries", "note": "p151 汉一6；= 我去叫他们 + 他们派一个会计 + 一个会计到这儿来 + 帮助你 + 你算账，兼语式与连动式接榫"}, {"id": "7-67", "chapter": 7, "section": "动词充当成分", "en": "To translate ideals into reality needs hard work.", "zh": "实现理想境界要靠辛勤劳动。", "clsEn": "other", "clsZh": "verbcomponent", "note": "p151 汉二1；动词词组作主语、宾语"}, {"id": "7-68", "chapter": 7, "section": "动词充当成分", "en": "The best way to solve the problem is to conduct investigations.", "zh": "解决问题的最好方法是进行调查研究。", "clsEn": "other", "clsZh": "verbcomponent", "note": "p151 汉二2；动词词组作定语、表语"}, {"id": "7-69", "chapter": 7, "section": "动词充当成分", "en": "He kept on walking back and forth, being too excited to say a single word.", "zh": "他不停地来回走着，激动得说不出话来。", "clsEn": "other", "clsZh": "verbcomponent", "note": "p151 汉二3；动词词组作状语、补语"}, {"id": "7-70", "chapter": 7, "section": "动词充当成分", "en": "Revolution is not a dinner party.", "zh": "革命不是请客吃饭。", "clsEn": "other", "clsZh": "verbcomponent", "note": "p151 汉二4；兼语式词组作表语"}, {"id": "7-71", "chapter": 7, "section": "动词充当成分", "en": "They enjoy traveling by train.", "zh": "他们喜欢乘火车旅行。", "clsEn": "other", "clsZh": "verbcomponent", "note": "p151 汉二5；连动式词组作宾语"}, {"id": "7-72", "chapter": 7, "section": "动词重复重叠", "en": "Some come, and others leave.", "zh": "来的来，去的去。", "clsEn": "other", "clsZh": "reduplication", "note": "p152 汉三1"}, {"id": "7-73", "chapter": 7, "section": "动词重复重叠", "en": "Some say “yes” and others “no”; I don't know whom to follow.", "zh": "说是的说是，说非的说非，莫衷一是。", "clsEn": "other", "clsZh": "reduplication", "note": "p152 汉三2"}, {"id": "7-74", "chapter": 7, "section": "动词重复重叠", "en": "Talking and laughing, running and jumping, the children had a good time.", "zh": "说说笑笑，跑跑跳跳，孩子们过得十分愉快。", "clsEn": "other", "clsZh": "reduplication", "note": "p152–153 汉三3"}, {"id": "7-75", "chapter": 7, "section": "动词重复重叠", "en": "You will have enough to eat and enough to wear.", "zh": "要吃有吃，要穿有穿。", "clsEn": "other", "clsZh": "reduplication", "note": "p153 汉三4"}, {"id": "7-76", "chapter": 7, "section": "动词重复重叠", "en": "I have made proposals, but in vain; I have tried it, but without success.", "zh": "说是说了，没有结果；做是做了，没有成功。", "clsEn": "other", "clsZh": "reduplication", "note": "p153 汉三5"}, {"id": "7-77", "chapter": 7, "section": "动词重复重叠", "en": "Learning by rote will be unprofitable.", "zh": "念死书念出来的学问是没有多大用处的。", "clsEn": "other", "clsZh": "reduplication", "note": "p153 汉三6"}, {"id": "7-78", "chapter": 7, "section": "动词重复重叠", "en": "Acquisition of knowledge entails learning and seeking for explanation.", "zh": "学问，学问，要学要问；边学边问，才有学问。", "clsEn": "other", "clsZh": "reduplication", "note": "p153 汉三7"}, {"id": "7-79", "chapter": 7, "section": "动词重复重叠", "en": "I waited with growing impatience to get on my way, not for one minute but for quite a considerable time.", "zh": "我等着要上路，越等越不耐烦，哪里是等一会儿，一等就是老半天。", "clsEn": "other", "clsZh": "reduplication", "note": "p153 汉三8"}, {"id": "7-80", "chapter": 7, "section": "动词重复重叠", "en": "We talked about ourselves, our prospects, our trip, about each other — about everything but our host and hostess.", "zh": "我们谈到自己，谈到前途，谈到旅程，谈到彼此的情况——谈到一切，只是不谈我们的男女主人。", "clsEn": "other", "clsZh": "reduplication", "note": "p153 汉三9"}, {"id": "7-81", "chapter": 7, "section": "互译转换", "en": "Ford's first pledge was, “Mr. President, you have my support and my loyalty.”", "zh": "福特一开始就保证说：“总统先生，我支持您，并效忠于您。”", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p154 转换1-1"}, {"id": "7-82", "chapter": 7, "section": "互译转换", "en": "It came not as a Nixon revelation, but rather as a confirmation of the “New York Times” story.", "zh": "这不能算是尼克松透露了什么新东西，而是证实了《纽约时报》的报道。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p154 转换1-2"}, {"id": "7-83", "chapter": 7, "section": "互译转换", "en": "Harvard, despite its own estimate of itself, was ultimately an academic haven where an error of interpretation could result only in loss of face, not in extinction.", "zh": "哈佛大学，不管它如何自命高明，终究还是个学府胜地，在那里把问题看错了，无非丢脸而已，总不至于完蛋。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p154–155 转换1-3；Kissinger"}, {"id": "7-84", "chapter": 7, "section": "互译转换", "en": "Only the earl himself kept up a sly occasional acquaintance with her, when out of the jurisdiction of his ladies.", "zh": "只有伯爵是例外，碰上妻子女儿管不着他的当儿，就偷偷摸摸地来找她。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p155 转换1-4；Vanity Fair"}, {"id": "7-85", "chapter": 7, "section": "互译转换", "en": "A spirit prevailed then which was quintessentially American: that problems are a challenge, not an alibi; that men are measured not only by their success but also by their striving; that it is better to aim grandly than to wallow in mediocre comfort.", "zh": "那时的风气还是符合地地道道的美国精神的：有问题，只能上，不能躲；衡量一个人，不但看他的成败，也看他的努力程度；宁愿好大喜功，也不甘庸闲遣日。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p155 转换1-5；Kissinger"}, {"id": "7-86", "chapter": 7, "section": "互译转换", "en": "Rockets have found application for the exploration of the universe.", "zh": "火箭已经用来探索宇宙。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p155 转换2-1"}, {"id": "7-87", "chapter": 7, "section": "互译转换", "en": "All peace-loving people demand the complete prohibition and thorough destruction of nuclear weapons.", "zh": "一切爱好和平的人民都要求全面禁止核武器，彻底销毁核武器。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p155 转换2-2"}, {"id": "7-88", "chapter": 7, "section": "互译转换", "en": "It was only my capacity for hard work that saved me from early dismissal.", "zh": "要不是我能干重活，早就给辞退了。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p155 转换2-3"}, {"id": "7-89", "chapter": 7, "section": "互译转换", "en": "Roofs require special consideration to ensure adequate durability in relation to the exposure to the sun and rain.", "zh": "屋顶需要加以特别考虑，以确保经受日晒雨淋。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p155 转换2-4"}, {"id": "7-90", "chapter": 7, "section": "互译转换", "en": "He is in the full conviction that real knowledge is the end product of a thorough study of the history.", "zh": "他深信，只有对历史加以透彻研究，才能真正学到知识。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p155 转换2-5"}, {"id": "7-91", "chapter": 7, "section": "互译转换", "en": "Aggression took many forms: the unilateral denunciation of treaties and international commitments, interference in the internal affairs of other states, the use of threats against weaker neighbors, the imposition of unequal relationships, outright armed attack against the territories of other states and their dismemberment, the subjugation of colonial peoples and the denial of the right of self-determination and fundamental human rights.", "zh": "侵略有许多形式：单方面废除条约与国际义务，干涉别国内政，对较弱邻国实施威胁，强迫实行不平等关系，赤裸裸武装进攻别国领土和肢解别国，征服殖民地民族，否认自决权和基本人权。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p155–156 转换2-6"}, {"id": "7-92", "chapter": 7, "section": "互译转换", "en": "Stay away!", "zh": "走开！", "clsEn": "other", "clsZh": "verbseries", "note": "p156 日常用语1"}, {"id": "7-93", "chapter": 7, "section": "互译转换", "en": "Leave me alone!", "zh": "别管我！", "clsEn": "other", "clsZh": "verbseries", "note": "p156 日常用语2"}, {"id": "7-94", "chapter": 7, "section": "互译转换", "en": "He is a vegetarian.", "zh": "他吃素，不吃荤。", "clsEn": "other", "clsZh": "other", "note": "p156 日常用语3"}, {"id": "7-95", "chapter": 7, "section": "互译转换", "en": "Women Pilots in China", "zh": "她们飞上了蓝天", "clsEn": "headline", "clsZh": "other", "note": "p156 日常用语4；报纸标题"}, {"id": "7-96", "chapter": 7, "section": "互译转换", "en": "A Reunion of Father and Son", "zh": "周阿斗寻父记", "clsEn": "headline", "clsZh": "other", "note": "p156 日常用语5；文章标题"}, {"id": "7-97", "chapter": 7, "section": "互译转换", "en": "Oh, you're a clock-watcher!", "zh": "你老是看钟等着下课啊！", "clsEn": "agentive", "clsZh": "verbseries", "note": "p156 日常用语6"}, {"id": "7-98", "chapter": 7, "section": "互译转换", "en": "Let me be your banker.", "zh": "你需要钱，我可以借给你。", "clsEn": "agentive", "clsZh": "verbseries", "note": "p156 词化1；《新英汉词典》，2000：99"}, {"id": "7-99", "chapter": 7, "section": "互译转换", "en": "Such rocks are the most suitable underground-water reservoirs.", "zh": "这样的岩石最适宜储存地下水。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p156 词化2"}, {"id": "7-100", "chapter": 7, "section": "互译转换", "en": "He was an asset at any party.", "zh": "什么宴会都少不了他。", "clsEn": "other", "clsZh": "verbseries", "note": "p156–157 词化3；W. S. Maugham"}, {"id": "7-101", "chapter": 7, "section": "互译转换", "en": "I marveled at the relentless determination of the rain.", "zh": "雨无情地下个不停，我感到惊异。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p157 词化4"}, {"id": "7-102", "chapter": 7, "section": "互译转换", "en": "They state quite clearly that, as regards the sea-bed, the regime has priority over the limits.", "zh": "他们相当明确地声明，就海床而言，应先定制度后划界。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p157 词化5"}, {"id": "7-103", "chapter": 7, "section": "互译转换", "en": "The satisfaction of Miss Bennet's mind gave such a glow of sweet animation to her face.", "zh": "贝内特小姐心满意足，不禁桃腮泛晕，流露出一丝激动的神情来。", "clsEn": "nominalization", "clsZh": "verbseries", "note": "p157 词化6；J. Austen"}, {"id": "8-1", "chapter": 8, "section": "引言", "en": "The signs of the times point to the necessity of the modification of the system of administration. / It is becoming clear that the administrative system must be modified.", "zh": "管理体制需要改革，这已越来越清楚了。", "clsEn": "abstractother", "clsZh": "verbreplace", "direction": "huaxu", "note": "p159 引言1；原句 / 平易改写对照；The Times"}, {"id": "8-2", "chapter": 8, "section": "引言", "en": "No year passes now without evidence of the truth of the statement that the work of government is becoming increasingly difficult. / Every year shows again how true it is that …", "zh": "行政管理工作已变得越来越困难了，每年都证明确实如此。", "clsEn": "abstractother", "clsZh": "verbreplace", "direction": "huaxu", "note": "p159 引言2；Spectator；原句 / 平易改写对照"}, {"id": "8-3", "chapter": 8, "section": "引言", "en": "There seems to have been an absence of attempt at conciliation between rival sects. (Daily Telegraph) / The sects seem never even to have tried mutual conciliation.", "zh": "对立的派别似乎从来就没有试图去谋求和解。", "clsEn": "abstractother", "clsZh": "verbreplace", "direction": "huaxu", "note": "p159 引言3；原句 / 平易改写对照"}, {"id": "8-4", "chapter": 8, "section": "引言", "en": "Your disablement pension entitlement is now satisfactorily placed beyond all disputes on legal grounds. (S. Potter: Changing English) / As a disabled person you are legally entitled to a pension.", "zh": "作为残疾人，你依法完全有权领取抚恤金。", "clsEn": "abstractother", "clsZh": "verbreplace", "direction": "huaxu", "note": "p159–160 引言4；原句 / 平易改写对照"}, {"id": "8-5", "chapter": 8, "section": "抽象思维传统", "en": "The absence of intelligence is an indication of satisfactory developments.", "zh": "没有消息即表明有令人满意的进展。", "clsEn": "abstractother", "clsZh": "explain", "direction": "huaxu", "note": "p161 §一1；= No news is good news"}, {"id": "8-6", "chapter": 8, "section": "抽象思维传统", "en": "Was this the realization of an anticipated liability? / Did you expect you would have to do this?", "zh": "你有没有预料到你必须做这件事？", "clsEn": "abstractother", "clsZh": "explain", "direction": "huaxu", "note": "p161 §一2；原句 / 平易改写对照"}, {"id": "8-7", "chapter": 8, "section": "抽象思维传统", "en": "The actual date of the completion of the purchase should coincide with the availability of the new facilities.", "zh": "必须等到有了这些新设备，才能购买这批货。", "clsEn": "abstractother", "clsZh": "explain", "direction": "huaxu", "note": "p161 §一3；= The purchase should not be completed until the new facilities are available"}, {"id": "8-8", "chapter": 8, "section": "抽象思维传统", "en": "A high degree of carelessness, pre-operative and post-operative, on the part of some of the hospital staff, took place.", "zh": "医院某些医护人员在手术前后都非常粗心。", "clsEn": "abstractother", "clsZh": "explain", "direction": "huaxu", "note": "p161 §一4；= Some of the hospital staff were very careless both before and after the operation"}, {"id": "8-9", "chapter": 8, "section": "抽象思维传统", "en": "The availability of figures may indeed prove to be one of the obstacles in the efficiency of the whole of the proposed statistical content of the exercise.", "zh": "缺乏数据会使准确的统计变得很困难。", "clsEn": "abstractother", "clsZh": "explain", "direction": "huaxu", "note": "p162 §一5；= Lack of figures may make it difficult to produce accurate statistics"}, {"id": "8-10", "chapter": 8, "section": "模糊掩饰", "en": "There are many communities where anonymity in personal relationships prevails.", "zh": "在许多社区里，人们互不认识。", "clsEn": "abstractother", "clsZh": "explain", "direction": "huaxu", "note": "p163 §二1；= There are many communities where people do not know one another"}, {"id": "8-11", "chapter": 8, "section": "模糊掩饰", "en": "The national significance of the distributive sector must be assessed in the light of its high visibility and integration into the physical and social fabric of the community. / Shops are important in the life of the nation because they are easy to see and are part and parcel of our daily life", "zh": "商店随处可见，已经成了我们日常生活中必不可少的一部分，因此在国民生活中起着重要的作用。", "clsEn": "abstractother", "clsZh": "explain", "direction": "huaxu", "note": "p163 §二2；原句 / 平易改写对照"}, {"id": "8-12", "chapter": 8, "section": "虚化手段", "en": "literacy", "zh": "读写能力", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p167 §四2·词化1"}, {"id": "8-13", "chapter": 8, "section": "虚化手段", "en": "decontextualization", "zh": "把…从其所处的环境（语境）中分离出来", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p167 §四2·词化2"}, {"id": "8-14", "chapter": 8, "section": "虚化手段", "en": "brinkmanship", "zh": "冒险把危急局势推到局限，玩弄边缘政策的手法", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p167 §四2·词化3"}, {"id": "8-15", "chapter": 8, "section": "虚化手段", "en": "mindlessness", "zh": "不用脑子，愚笨，无知；不注意，粗心大意；无须动脑筋", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p167 §四2·词化4"}, {"id": "8-16", "chapter": 8, "section": "虚化手段", "en": "consumerism", "zh": "保护消费者利益运动；（主张以消费刺激经济的）消费主义", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p167 §四2·词化5"}, {"id": "8-17", "chapter": 8, "section": "虚化手段", "en": "anchormanesse", "zh": "新闻节目主持人的语言风格或用语", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p168 §四2·词化6；教材原印如此（原文如此）；教材原印如此：anchormanesse"}, {"id": "8-18", "chapter": 8, "section": "虚化手段", "en": "plutocracy", "zh": "财阀统治；富豪或财阀统治的国家或政府；富豪或财阀统治阶级", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p168 §四2·词化7"}, {"id": "8-19", "chapter": 8, "section": "虚化手段", "en": "Neoplatonism", "zh": "公元3世纪创始于罗马的一种神秘主义哲学，新柏拉图主义", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p168 §四2·词化8"}, {"id": "8-20", "chapter": 8, "section": "虚化手段", "en": "be in at: If any mischief was going forward, Peter was sure to be in at it.", "zh": "只要有什么恶作剧，总免不了有彼得在内。", "clsEn": "prepvague", "clsZh": "explain", "direction": "huaxu", "note": "p168 §四3·介词1"}, {"id": "8-21", "chapter": 8, "section": "虚化手段", "en": "be in for: I understand he's in for a job in the company.", "zh": "我知道他在申请公司的一个职位。", "clsEn": "prepvague", "clsZh": "explain", "direction": "huaxu", "note": "p168 §四3·介词2"}, {"id": "8-22", "chapter": 8, "section": "虚化手段", "en": "be in for it: When your mother sees your torn trousers, you'll be in for it.", "zh": "要是你妈妈看到你的裤子撕破了，你准得吃苦头。", "clsEn": "prepvague", "clsZh": "explain", "direction": "huaxu", "note": "p168–169 §四3·介词3"}, {"id": "8-23", "chapter": 8, "section": "虚化手段", "en": "in on: If there's any profit to be got out of the deal, I'm going to be in on it.", "zh": "如果这次买卖可以赚到钱，我打算凑一份。", "clsEn": "prepvague", "clsZh": "explain", "direction": "huaxu", "note": "p169 §四3·介词4"}, {"id": "8-24", "chapter": 8, "section": "虚化手段", "en": "have it in for (somebody): Bob has it in for George because George told the teacher that Bob cheated in the exam.", "zh": "因为乔治向老师报告鲍勃考试作弊，鲍勃就对乔治怀恨在心。", "clsEn": "prepvague", "clsZh": "explain", "direction": "huaxu", "note": "p169 §四3·介词5"}, {"id": "8-25", "chapter": 8, "section": "外来词", "en": "Merely to enumerate these five outstanding characteristics of an urban community, namely, chaotic stimulation, mechanization, impersonalization, commercialization, and complexity of organization, suggests many implications for the city education.", "zh": "", "clsEn": "loanword", "clsZh": "other", "direction": null, "note": "p169 §五1"}, {"id": "8-26", "chapter": 8, "section": "外来词", "en": "For most Americans, irrespective of party affiliation and predisposition, isolationism is defunct and participation and cooperation commonsensed and essential, in international relations.", "zh": "", "clsEn": "loanword", "clsZh": "other", "direction": null, "note": "p169 §五2；教材原印如此（原文如此）；教材原印如此：commonsensed"}, {"id": "8-27", "chapter": 8, "section": "表达抽象义四手段", "en": "I marveled at the relentless determination of the rain.", "zh": "雨无情地下个不停，我感到惊异。", "clsEn": "affix", "clsZh": "verbreplace", "direction": "huaxu", "note": "p176 手段1-1；N. Rigg"}, {"id": "8-28", "chapter": 8, "section": "表达抽象义四手段", "en": "He had surfaced with less visibility in the policy decisions.", "zh": "在决策过程中，他已经不那么抛头露面了。", "clsEn": "abstractother", "clsZh": "verbreplace", "direction": "huaxu", "note": "p176 手段1-2；B. Barnhart"}, {"id": "8-29", "chapter": 8, "section": "表达抽象义四手段", "en": "High blood pressure is a contraindication for this drug.", "zh": "高血压患者忌服此药。", "clsEn": "affix", "clsZh": "verbreplace", "direction": "huaxu", "note": "p176 手段1-3"}, {"id": "8-30", "chapter": 8, "section": "表达抽象义四手段", "en": "These problems defy easy classification.", "zh": "这些问题难以归类。", "clsEn": "affix", "clsZh": "verbreplace", "direction": "huaxu", "note": "p176 手段1-4"}, {"id": "8-31", "chapter": 8, "section": "表达抽象义四手段", "en": "In handling the materials of history, each act of selection is also an act of judgment, and therefore the charge of bias is never completely answerable.", "zh": "在处理历史资料时，每选一项资料就是作出一种判断，因此不能说完全没有偏见。", "clsEn": "affix", "clsZh": "verbreplace", "direction": "huaxu", "note": "p176 手段1-5"}, {"id": "8-32", "chapter": 8, "section": "表达抽象义四手段", "en": "The basilica is a conglomeration of contrary styles and periods.", "zh": "这座王宫把不同时期的不同建筑风格融为一体。", "clsEn": "affix", "clsZh": "verbreplace", "direction": "huaxu", "note": "p176 手段1-6；C. Lucas"}, {"id": "8-33", "chapter": 8, "section": "表达抽象义四手段", "en": "Laser is one of the most sensational developments in recent years, because of its applicability to many fields of science and its adaptability to practical uses.", "zh": "激光可以应用于许多科学领域，又适合于各种实际用途，因此成了近年来轰动一时的科学成就之一。", "clsEn": "affix", "clsZh": "verbreplace", "direction": "huaxu", "note": "p176 手段1-7"}, {"id": "8-34", "chapter": 8, "section": "表达抽象义四手段", "en": "We have winked at these irregularities too long.", "zh": "我们对这些越轨行为宽容得太久了。", "clsEn": "affix", "clsZh": "category", "direction": "huaxu", "note": "p177 手段2-1"}, {"id": "8-35", "chapter": 8, "section": "表达抽象义四手段", "en": "He was described as impressed by Deng's flexibility.", "zh": "据说他对邓的灵活态度印象很深。", "clsEn": "affix", "clsZh": "category", "direction": "huaxu", "note": "p177 手段2-2；Time"}, {"id": "8-36", "chapter": 8, "section": "表达抽象义四手段", "en": "What they wanted most was an end of uncertainties.", "zh": "那时他们最渴望的就是结束这摇摆不定的局面。", "clsEn": "affix", "clsZh": "category", "direction": "huaxu", "note": "p177 手段2-3；Betrayed Spring"}, {"id": "8-37", "chapter": 8, "section": "表达抽象义四手段", "en": "He discussed greatness and excellence.", "zh": "他探讨了伟大和杰出的涵义。", "clsEn": "affix", "clsZh": "category", "direction": "huaxu", "note": "p177 手段2-4"}, {"id": "8-38", "chapter": 8, "section": "表达抽象义四手段", "en": "The sight of his native place called back his childhood.", "zh": "见到自己的故乡，他想起了童年的情景。", "clsEn": "affix", "clsZh": "category", "direction": "huaxu", "note": "p177 手段2-5"}, {"id": "8-39", "chapter": 8, "section": "表达抽象义四手段", "en": "Both we and the Chinese approached that first opening toward each other with caution, uncertainty, even trepidation.", "zh": "我们和中国人双方都是怀着谨慎、不安甚至是惶恐的心情来相互探讨这初次的接触的。", "clsEn": "affix", "clsZh": "category", "direction": "huaxu", "note": "p177 手段2-6；R. Nixon: The Real War"}, {"id": "8-40", "chapter": 8, "section": "表达抽象义四手段", "en": "He spoke with firmness, but his face was very sad and his eyes at times were dim.", "zh": "他讲话时，态度坚定，但面带愁容，时而眼神暗淡。", "clsEn": "affix", "clsZh": "category", "direction": "huaxu", "note": "p177 手段2-7；已对照扫描原图核定：OCR 作“暗谈”，见不确定处；已对照扫描原图核定：眼神暗淡"}, {"id": "8-41", "chapter": 8, "section": "表达抽象义四手段", "en": "This is the day for our two peoples to rise to the heights of greatness which can build a new and a better world.", "zh": "现在该是我们两国人民为缔造一个崭新的、更加美好的世界而攀登这一伟大境界高峰的时候了。", "clsEn": "affix", "clsZh": "category", "direction": "huaxu", "note": "p177 手段2-8；R. Nixon"}, {"id": "8-42", "chapter": 8, "section": "表达抽象义四手段", "en": "No country should claim infallibility.", "zh": "任何国家都不应自称一贯正确。", "clsEn": "affix", "clsZh": "explain", "direction": "huaxu", "note": "p177 手段3-1；The Sino-U.S. Joint Communique"}, {"id": "8-43", "chapter": 8, "section": "表达抽象义四手段", "en": "The stars twinkled in transparent clarity.", "zh": "星星在清澈的晴空中闪烁。", "clsEn": "affix", "clsZh": "explain", "direction": "huaxu", "note": "p178 手段3-2"}, {"id": "8-44", "chapter": 8, "section": "表达抽象义四手段", "en": "She wondered whether her outspokenness might be a liability to Franklin.", "zh": "她怀疑自己那么心直口快，是否会成为富兰克林的包袱。", "clsEn": "affix", "clsZh": "explain", "direction": "huaxu", "note": "p178 手段3-3；The Glory and the Dream"}, {"id": "8-45", "chapter": 8, "section": "表达抽象义四手段", "en": "This rambling propensity strengthened with years.", "zh": "岁月增添，游兴更浓。", "clsEn": "affix", "clsZh": "explain", "direction": "huaxu", "note": "p178 手段3-4；Washington Irving"}, {"id": "8-46", "chapter": 8, "section": "表达抽象义四手段", "en": "In America, Wang computers have become a fixture in offices throughout the country.", "zh": "在美国，王安公司的电子计算机已成为各地办公室的必备之物。", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p178 手段3-5；R. Reagan"}, {"id": "8-47", "chapter": 8, "section": "表达抽象义四手段", "en": "On March 1, Nixon internationalized his approach to China.", "zh": "3月1日，尼克松把他对中国问题的看法扩大到国际范围里了。", "clsEn": "affix", "clsZh": "explain", "direction": "huaxu", "note": "p178 手段3-6"}, {"id": "8-48", "chapter": 8, "section": "表达抽象义四手段", "en": "To the Chinese, theirs was not a civilization, but the civilization.", "zh": "中国人认为他们的文化不是文化中的一种，而是唯一的文化。", "clsEn": "lexicalization", "clsZh": "explain", "direction": "huaxu", "note": "p178 手段3-7；R. Nixon: The Awakening Giant"}, {"id": "8-49", "chapter": 8, "section": "表达抽象义四手段", "en": "A foretaste of the seriousness of incivility is suggested by what has been happening in Houston.", "zh": "休斯敦所发生的情况预示：如果不讲文明，将会产生何种严重的后果。", "clsEn": "affix", "clsZh": "explain", "direction": "huaxu", "note": "p178 手段3-8；F. Trippett"}, {"id": "8-50", "chapter": 8, "section": "表达抽象义四手段", "en": "Action and foresight will be needed as well as brightness and ambition.", "zh": "不但需要很聪明和有抱负的人，而且需要有远见卓识的实干家。", "clsEn": "affix", "clsZh": "explain", "direction": "huaxu", "note": "p178 手段3-9"}, {"id": "8-51", "chapter": 8, "section": "表达抽象义四手段", "en": "To help myself live without fault, I made a list of what I considered the 13 virtues. These virtues are 1 Temperance, 2 Self-control, 3 Silence, 4 Order, 5 Firmness of mind, 6 Savings, 7 Industry, 8 Honesty, 9 Justice, 10 Cleanliness, 11 Calmness, 12 Morality, 13 Humbleness.", "zh": "为了使自己生活中不犯错误，特列出我认为应该力行的13条守则。这些守则是：1.节制饮酒；2.自我克制；3.沉默寡言；4.有条不紊；5.坚定信念；6.存款积蓄；7.工作勤奋；8.忠诚老实；9.办事公正；10.衣履整洁；11.平心静气；12.品行高尚；13.谦卑恭顺。", "clsEn": "affix", "clsZh": "explain", "direction": "huaxu", "note": "p178 手段3-10；已对照扫描原图核定：OCR 作“有条不”，见不确定处；Benjamin Franklin；已对照扫描原图核定：有条不紊"}, {"id": "8-52", "chapter": 8, "section": "表达抽象义四手段", "en": "He was open now to charges of wilful blindness.", "zh": "这时人们指责他装聋作哑。", "clsEn": "affix", "clsZh": "figuration", "direction": "huaxu", "note": "p179 手段4-1"}, {"id": "8-53", "chapter": 8, "section": "表达抽象义四手段", "en": "He waited for her arrival with a frenzied agitation.", "zh": "他等着她来，急得像热锅上的蚂蚁。", "clsEn": "affix", "clsZh": "figuration", "direction": "huaxu", "note": "p179 手段4-2"}, {"id": "8-54", "chapter": 8, "section": "表达抽象义四手段", "en": "I talked to him with brutal frankness.", "zh": "我对他讲的话，虽然逆耳，却是忠言。", "clsEn": "abstractother", "clsZh": "figuration", "direction": "huaxu", "note": "p179–180 手段4-3"}, {"id": "8-55", "chapter": 8, "section": "表达抽象义四手段", "en": "When young he quitted his home and traveled to the metropolis, which he reached in a state of almost utter destitution.", "zh": "年青时代，他背井离乡，徒步来到首都，几乎身无分文。", "clsEn": "abstractother", "clsZh": "figuration", "direction": "huaxu", "note": "p180 手段4-4"}, {"id": "8-56", "chapter": 8, "section": "表达抽象义四手段", "en": "I ask gentlemen, sir, what means this martial array, if its purpose be not to force us to submission?", "zh": "请问诸位先生，摆出这种张牙舞爪的阵势，如果不是为了迫使我们屈服，还有什么目的呢？", "clsEn": "affix", "clsZh": "figuration", "direction": "huaxu", "note": "p180 手段4-5；P. Henry"}, {"id": "8-57", "chapter": 8, "section": "表达抽象义四手段", "en": "Oh, but all the rules of self-preservation were broken when we saw that little face, filled with the terror of death, being sucked downstream.", "zh": "是啊！不过一看见那张小脸带着害怕淹死的恐怖神情被激流越冲越远，我们就把明哲保身的金科玉律统统打破了。", "clsEn": "affix", "clsZh": "figuration", "direction": "huaxu", "note": "p180 手段4-6；N. Rigg"}, {"id": "8-58", "chapter": 8, "section": "表达抽象义四手段", "en": "All the critical twiddle-twaddle about style and form is mere impertinence and mostly dull jargon.", "zh": "所有这些有关文体和体裁的蠢话，只是些风马牛不相及的胡扯，多半是枯燥无味、玩弄术语的评论。", "clsEn": "abstractother", "clsZh": "figuration", "direction": "huaxu", "note": "p180 手段4-7"}, {"id": "8-59", "chapter": 8, "section": "表达抽象义四手段", "en": "Many men have recognized the similarity of plants to the behavior of animals, and have dreamed wistfully, but forlornly, upon some method or source of rejuvenation such as Ponce de Leon sought in the Fountain of Youth several centuries ago.", "zh": "许多人认为，植物的习性与动物相似，于是梦寐以求地去探求什么“返老还童”的“灵丹妙药”，就像数百年前彭斯·德·利昂在青春泉祈求仙水一样，结果只能是竹篮打水。", "clsEn": "affix", "clsZh": "figuration", "direction": "huaxu", "note": "p180 手段4-8；Compton's Encyclopedia"}, {"id": "8-60", "chapter": 8, "section": "化虚化实", "en": "His mind was in a turmoil these days and he was quite unable to think straight.", "zh": "他这一阵心头如同十五个吊桶打水，七上八下，老是宁静不下来。", "clsEn": "other", "clsZh": "figuration", "direction": "huashi", "note": "p181 化实为虚1；周而复：《上海的早晨》"}, {"id": "8-61", "chapter": 8, "section": "化虚化实", "en": "“Don't take them into the Garden,” Ming-yen warned him. “If they were found I'd be in serious trouble.”", "zh": "茗烟又嘱咐道：“不可拿进园去，叫人知道了，我就‘吃不了兜着走’了。”", "clsEn": "other", "clsZh": "figuration", "direction": "huashi", "note": "p181 化实为虚2；曹雪芹：《红楼梦》"}, {"id": "8-62", "chapter": 8, "section": "化虚化实", "en": "Alas, that was owing to my ignorance, that is what is called partiality.", "zh": "唉，那是客臣的井蛙之见喽，所谓“情人眼里出西施”啦。", "clsEn": "other", "clsZh": "figuration", "direction": "huashi", "note": "p181 化实为虚3；郭沫若：《屈原》"}, {"id": "8-63", "chapter": 8, "section": "化虚化实", "en": "Wang Yun knelt saying, “The people are on the brink of destruction, the prince and his officers are in jeopardy, and you, you are the only saviour.”", "zh": "允跪而言曰：“百姓有倒悬之危，君臣有危卵之急，非汝不能救也。”", "clsEn": "other", "clsZh": "figuration", "direction": "huashi", "note": "p181 化实为虚4；罗贯中：《三国演义》"}, {"id": "8-64", "chapter": 8, "section": "化虚化实", "en": "He is a rolling stone. I don't think he can go far.", "zh": "他是个见异思迁的人，我想他不会有多大出息。", "clsEn": "other", "clsZh": "other", "direction": "huaxu", "note": "p181 汉译英实化1"}, {"id": "8-65", "chapter": 8, "section": "化虚化实", "en": "He has many hot potatoes to handle every day.", "zh": "他每天要处理许多棘手的问题。", "clsEn": "other", "clsZh": "other", "direction": "huaxu", "note": "p181 汉译英实化2"}, {"id": "8-66", "chapter": 8, "section": "化虚化实", "en": "He earns scarcely enough to keep body and soul together.", "zh": "他挣的钱几乎难以维持生活。", "clsEn": "other", "clsZh": "other", "direction": "huaxu", "note": "p181 汉译英实化3"}, {"id": "8-67", "chapter": 8, "section": "化虚化实", "en": "Another fly in the ointment was that Xiangzi had nearly got into a fight that morning when the rickshaw pullers were having their feast.", "zh": "还有点美中不足的地方，早晨给车夫们摆饭的时节，祥子几乎和人打起来。", "clsEn": "other", "clsZh": "other", "direction": "huaxu", "note": "p182 汉译英实化4；老舍：《骆驼祥子》"}, {"id": "8-68", "chapter": 8, "section": "化虚化实", "en": "We'd better give her rope to hang herself — she's bound to give herself away one of these days.", "zh": "等她自作自受，少不得要自己败露的。", "clsEn": "other", "clsZh": "other", "direction": "huaxu", "note": "p182 汉译英实化5；曹雪芹：《红楼梦》"}, {"id": "8-69", "chapter": 8, "section": "化虚化实", "en": "Beauty is but skin-deep.", "zh": "不可以貌取人。 / 美貌只是一层皮。", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p182 英译汉虚化1"}, {"id": "8-70", "chapter": 8, "section": "化虚化实", "en": "Can the leopard change his spots?", "zh": "本性难移啊！ / 花豹岂能改变身上的花斑？", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p182 英译汉虚化2"}, {"id": "8-71", "chapter": 8, "section": "化虚化实", "en": "Since I only got the news at second hand, I took it with a grain of salt.", "zh": "这消息我只是间接听来的，所以并不完全相信。 / 这只是我听来的二手消息，我对它也将信将疑。", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p182 英译汉虚化3"}, {"id": "8-72", "chapter": 8, "section": "化虚化实", "en": "I'll break my neck to get this done by Friday, but I can't promise for sure.", "zh": "我一定要尽最大的努力（拼命也要）在星期五以前完成此事，但我不能说定。", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p182 英译汉虚化4"}, {"id": "8-73", "chapter": 8, "section": "化虚化实", "en": "Don't count your chickens before they are hatched. The real difficulties still lay ahead.", "zh": "你不要过早乐观。真正的困难还在后头呢。 / 俗话说，鸡蛋未孵，勿先数雏。真正的困难还在后头呢。", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p182 英译汉虚化5；已对照扫描原图核定：OCR 作“数维”，见不确定处；已对照扫描原图核定：勿先数雏"}, {"id": "8-74", "chapter": 8, "section": "化虚化实", "en": "I told him he would be biting off more than he could chew if he tried to rebuild the house himself.", "zh": "我告诉他，要是他打算自己重建那座房子，那他是太不自量力了。", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p182 英译汉虚化6；Longman Dictionary of Contemporary English, 1998: 130"}, {"id": "8-75", "chapter": 8, "section": "化虚化实", "en": "Horace hated his work in the office as he had always worked out of doors; he was a square peg in a round hole.", "zh": "霍勒斯很不喜欢他这办公室的工作，因为他一直在户外干活；他是不合其位，不得其所。", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p182 英译汉虚化7"}, {"id": "8-76", "chapter": 8, "section": "化虚化实", "en": "Mr. Wilson is henpecked by his wife; she wears the trousers in the family.", "zh": "威尔逊先生怕老婆，在家里他老婆说了算。", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p183 英译汉虚化8"}, {"id": "8-77", "chapter": 8, "section": "化虚化实", "en": "I've let the cat out of the bag already, Mr. Corthell, and I might as well tell the whole thing now.", "zh": "我已经无意中泄露了秘密，科塞尔先生，干脆现在就把全部情况都告诉你吧。", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p183 英译汉虚化9；F. Norris: The Pit"}, {"id": "8-78", "chapter": 8, "section": "化虚化实", "en": "If he is unhappy with her, why doesn't he leave her? She can be happy without him. It is so silly — this cat-and-dog existence.", "zh": "假如他同她在一块是那么不幸福，那他为什么不离开她呢？没有他，她还是可以幸福的。这是多么无聊呀——这种经常争吵的生活。", "clsEn": "other", "clsZh": "explain", "direction": "huashi", "note": "p183 英译汉虚化10；Theodore Dreiser: The Titan"}, {"id": "8-79", "chapter": 8, "section": "文化词语", "en": "six of one and half a dozen of the other / be all the same; essentially the same / nothing to choose between the two / two of a kind / tweedledum and tweedledee", "zh": "半斤八两", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p183 文化汉英1；多个英译对照"}, {"id": "8-80", "chapter": 8, "section": "文化词语", "en": "be driven to join the Liangshan rebels (a band of peasant rebels of the Song Dynasty, who had their stronghold on Liangshan Mountain) / be driven to revolt / be driven to it / be forced to put up resistance / have to take to the bush", "zh": "逼上梁山", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p183 文化汉英2；多个英译对照"}, {"id": "8-81", "chapter": 8, "section": "文化词语", "en": "the heart of a Bodhisattva — the bowels of compassion (pity) / the bowels of mercy / kind-heartedness / mercifulness", "zh": "菩萨心肠", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p183 文化汉英3；多个英译对照"}, {"id": "8-82", "chapter": 8, "section": "文化词语", "en": "covet the land of Shu after getting the region of Long — have insatiable desires / give him an inch and he'll take a mile. / One conquest breeds appetite for another. / The more you get, the more you want. / hanker for more", "zh": "得陇望蜀", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p183–184 文化汉英4；多个英译对照"}, {"id": "8-83", "chapter": 8, "section": "文化词语", "en": "serve the State of Qin in the morning and the State of Chu in the evening — be quick to switch sides / be fickle / be inconstant / shiftiness of purpose / a cheap turncoat", "zh": "朝秦暮楚", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p184 文化汉英5；多个英译对照"}, {"id": "8-84", "chapter": 8, "section": "文化词语", "en": "pedantic terms (twaddle) / literary jargon / archaisms", "zh": "之乎者也", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p184 文化汉英6；多个英译对照"}, {"id": "8-85", "chapter": 8, "section": "文化词语", "en": "force five passes and slay six captains — win glory in battle / surmount numerous difficulties / experience many hardships", "zh": "过五关斩六将", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p184 文化汉英7；多个英译对照"}, {"id": "8-86", "chapter": 8, "section": "文化词语", "en": "You can't touch the head of the ten-foot monk — you can't make head or tail of it. / be in the dark / completely at a loss / be puzzled", "zh": "丈八金刚，摸不着头脑", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p184 文化汉英8；多个英译对照"}, {"id": "8-87", "chapter": 8, "section": "文化词语", "en": "evil spirits / demons and monsters", "zh": "魑魅魍魉 / 牛鬼蛇神", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p184 文化汉英9；多个英译对照"}, {"id": "8-88", "chapter": 8, "section": "文化词语", "en": "In the eyes of the lover, his beloved is a beauty. / Beauty is in the eye of the beholder. / Beauty lies in the lover's eyes. / Love is blind.", "zh": "情人眼里出西施", "clsEn": "abstractother", "clsZh": "figuration", "direction": null, "note": "p184 文化汉英10；多个英译对照"}, {"id": "8-89", "chapter": 8, "section": "文化词语", "en": "mind one's p's (P's) and q's (Q's)", "zh": "谨言慎行 / 循规蹈矩 / 放规矩些", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p184 文化英汉1；原指英国小学生开始上学时常把 p 与 q 混同起来"}, {"id": "8-90", "chapter": 8, "section": "文化词语", "en": "Achilles' heel", "zh": "艾基利斯致命的脚后跟 / 艾基利斯之踵的弱点 / 致命的弱点 / 要害", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p184 文化英汉2；来自希腊神话"}, {"id": "8-91", "chapter": 8, "section": "文化词语", "en": "Pandora's box", "zh": "潘多拉盒子 / 灾难和罪恶的来源", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p184 文化英汉3；来自希腊神话"}, {"id": "8-92", "chapter": 8, "section": "文化词语", "en": "sword of Damocles", "zh": "达谟克利斯的利剑 / 迫在眉睫的危险 / 逼到眼前的灾难", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p184 文化英汉4；来自希腊神话"}, {"id": "8-93", "chapter": 8, "section": "文化词语", "en": "carry coals to Newcastle", "zh": "运煤到煤都 / 多此一举", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p184 文化英汉5"}, {"id": "8-94", "chapter": 8, "section": "文化词语", "en": "sour grapes", "zh": "酸葡萄 / 把得不到的东西说成是不好的 / 聊以自慰", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p184 文化英汉6；来自《伊索寓言》"}, {"id": "8-95", "chapter": 8, "section": "文化词语", "en": "Judas kiss", "zh": "犹大之吻 / 虚伪的好意 / 阴险的亲热 / 背叛行为 / 出卖行为", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p184 文化英汉7；来自《圣经》"}, {"id": "8-96", "chapter": 8, "section": "文化词语", "en": "Trojan horse", "zh": "特洛伊木马 / 诡计 / 隐患 / 从内部进行颠覆破坏的人 / 起内部破坏作用的因素", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p184 文化英汉8；来自希腊传说"}, {"id": "8-97", "chapter": 8, "section": "文化词语", "en": "sandwich man", "zh": "三明治式广告宣传员 / 身前身后挂着广告或标语牌的广告宣传员", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p185 文化英汉9"}, {"id": "8-98", "chapter": 8, "section": "文化词语", "en": "Catch-22", "zh": "令人尴尬的局面 / 令人左右为难的情况 / 不合理的处境 / 无法摆脱的困境 / 做也倒霉，不做也倒霉", "clsEn": "other", "clsZh": "explain", "direction": null, "note": "p185 文化英汉10；如同军规第22条的；源自 Joseph Heller 1961 年小说 Catch-22《第二十二条军规》，条文自相矛盾、无法执行，教材有说明"}];
+  var EXTRAS = [{"id": "U1", "chapter": 7, "kind": "对照例", "en": "The effect of the overuse of nouns in writing is the placing of too much strain upon the verbs and the resultant prevention of movement of the thought. / One who overuses nouns in writing places too much strain upon the verbs and as a result prevents the thought from moving along.", "zh": "写作时过分使用名词，势必给动词增加太多的负担，因而阻碍思路畅通。", "note": "p135 未编号；原句 / 动词化改写对照"}, {"id": "U2", "chapter": 7, "kind": "对照例", "en": "Integrated into the circulation of national life much more completely than any other modern literature, American belles-lettres also give a much more faithful and adequate picture of the entire civilization to which they belong than literature abroad, whose very compliance with — or willful opposition to — traditions that have long lost their anchorage in the depths of their respective national civilizations, renders them unable to keep abreast of the rejuvenated spirit of their epoch. / American belles-lettres circulate in the national life much more than other modern literatures do; they picture the entire civilization to which they belong more faithfully and adequately. The spirit of the times has become young again, and literatures abroad cannot keep abreast with it because of certain traditions they comply with or willfully oppose. These traditions were once anchored in the depths of their national civilizations, but have lost that anchorage long ago.", "note": "p136 未编号；原句 / 改写对照，无汉译"}, {"id": "U3", "chapter": 7, "kind": "对照例", "en": "The aim of this study is to work out an empirical method of conversational analysis capable of recovering the social assumptions that underlie the verbal communication process by focusing on actors' use of speech to interact, i.e., to create and maintain a particular definition of a social situation. The basic theoretical position that sets this work apart from other work in sociolinguistics is that, in the analysis of face-to-face encounters, the sorts of things that social anthropologists and sociologists refer to by such terms as role, status, social identities, and social relationships will be treated as communicative symbols. They are signaled in the act of speaking and have a function in the communication process akin to that of syntax in the communication of referential meaning. Just as grammatical knowledge enables the speaker to distinguish potentially meaningful sentences from non-sentences, knowledge of the social values associated with the activities, social categories, and social relationships implied in the message is necessary in order to understand the situated meaning of a message, i.e., its interpretation in a particular context. / In this book we aim to study how to work out an empirical method by which we can analyze how people converse together. We hope to be able to recover what it is that people assume when they communicate by talking together. We shall focus on how speakers use speech to interact — that is, how they create and maintain what they define as the meaning of a social situation. We hold basic theoretical opinions different from others who work in sociolinguistics. These theories mean that when we analyze the speech of people who talk face-to-face, we treat the sorts of things that social anthropologists and sociologists refer to by such terms as role, status, social identities, and social relationships as symbols by which people communicate with each other. People signal these symbols when they speak. The symbols function when we communicate in a way akin to that in which syntax works to convey referential meaning. Knowing grammar enables us to distinguish sentences with potential meaning from non-sentences. Similarly, it is necessary to know what social values speakers associate with the activities, social categories and relationships that they imply when they talk, in order that we can understand the “situated meaning” of a message, i.e., how we should interpret it in a particular context.", "note": "p136–138 Gumperz & Herasimchuk 会话分析长段；原段 / 动词化改写对照，无汉译；已对照扫描原图核定改写段"}, {"id": "U4", "chapter": 7, "kind": "对照例", "en": "a hard worker = someone who works hard / a slow walker = someone who walks slowly / a good thief = someone who thieves well / a bad sailor = someone who often gets seasick", "zh": "工作勤奋的人 / 走路很慢的人 / 很会偷窃的人 / 会晕船的人", "note": "p138 §二节首未编号施事者名词例"}, {"id": "U5", "chapter": 7, "kind": "词表", "en": "Cabinet Papers Leak Inquiry (The Guardian) / Job Opportunity Discrimination / Figure Control Problem / Railway Station Waiting-room Murder Inquiry Verdict Challenge / space shuttle flight test program / computer programming teaching device manual / satellite communications ground station equipment repairer", "zh": "调查内阁文件泄密事件 / （因种族或性别而异的）就业机会歧视 / 保持优美身材的问题 / 对火车站候车室谋杀案调查结论的异议 / 航天飞机试飞计划 / 计算机程序编制教学方法手册 / 卫星通信地面站设备修理人员", "note": "§三未编号标题式短语例"}, {"id": "U6", "chapter": 7, "kind": "词表", "en": "China tea = tea of (from) China / China trade = trade with China / China policy = policy towards China / China lobby = lobby speaking for China / China card = China as a card / China syndrome = symptoms characteristic of China", "note": "p141 未编号；名词定语语义关系随语境而变，无汉译"}, {"id": "U7", "chapter": 7, "kind": "词表", "en": "race hatred = racial hatred / affluence society = affluent society / launch pad = launching pad / economy measure / economic measure / bankruptcy lawyer / bankrupt businessman / efficiency expert / efficient worker / obesity specialist / obese specialist", "zh": "种族仇恨 / 富裕社会 / 发射台 / 节约措施 / 经济措施 / 处理破产诉讼的律师 / 破了产的商人 / 研究提高工作效率的专家 / 工作效率高的工人 / 肥胖病专家 / 胖专家", "note": "p144 未编号；名词定语与形容词定语同义及异义对照"}, {"id": "U8", "chapter": 7, "kind": "对照例", "en": "Adequate clearance between the rear face of the last stack in the load and inside surface of the rear doors was provided to enable the refrigerated air flowing from the front to the rear of the trailer to enter the longitudinal air channels through the load which opened on the rear of the load at this point.", "note": "§四未编号介词充斥句，无汉译"}, {"id": "U9", "chapter": 7, "kind": "对照例", "en": "In view of the fact that Mr. Jones is not very well, I am taking the opportunity of replying on his behalf. Our company's well-defined position is that it stands ready at all times to co-operate with your firm whenever it is called upon to do so. The majority of stockholders are in complete sympathy with your company's goals and objectives in regard to the construction of a new plant. It may be within your recollection that prior to 2006, this company tendered your company a loan consisting of a large amount of money in order to put it in a solvent and strong financial position. The occasion was the time of your company's most ambitious retooling operation, when it was hardly in a position to utilize existing resources. Despite the fact that the company had many obstacles to overcome, it did not wait until such time as the situation would improve. The loan was repaid in short order. It is because of this fact that our company continually displays the utmost confidence in the operations of your company. / I am replying for Mr. Jones, who is ill. Our company is always ready to co-operate. Most of our stockholders sympathize with your aim to build a new plant. You will recall that before 2006, we loaned you large sums of money to put you in a strong financial position. It was during the ambitious retooling operation, when you couldn't use existing funds. Although you had many difficulties, you didn't wait until the situation improved. You repaid the loan. Our company has faith in your operations.", "note": "p145–146 商务回信；原稿 / 动词化改写对照，无汉译"}, {"id": "U10", "chapter": 7, "kind": "词表", "en": "is of the opinion (= believe) / come into conflict with (= conflict) / arrive at a decision (= decide) / bring to a conclusion (= finish) / undertake a study of (= study) / take into consideration (= consider) / afford an opportunity to (= allow) / carry out experiments (= experiment) / conduct an investigation into (= investigate) / of a kindly nature (= kind) / of an unusual character (= unusual) / beyond the shadow of a doubt (= certain) / due to the fact that (= because) / on two separate occasions (= twice) / in view of the foregoing circumstances (= therefore)", "note": "p146–147 未编号弱式短语表"}, {"id": "U11", "chapter": 7, "kind": "对照例", "en": "The combine does the harvesting of the grain. / The combine harvests the grain.", "zh": "联合收割机收割谷物。", "note": "p148 未编号；虚化动词说法 / 实义动词说法对照"}, {"id": "U12", "chapter": 7, "kind": "对照例", "en": "Why should the government have fallen? There were several reasons.", "note": "p149 未编号，无汉译"}, {"id": "U13", "chapter": 7, "kind": "词表", "en": "support → supportive / thank → thankful / create → creative / sleep → asleep", "note": "p149 未编号；动词转形容词例"}, {"id": "U14", "chapter": 7, "kind": "对照例", "en": "He's come (gone) to borrow books. / I've brought a dictionary. / You should think a way out to help me (him). / to use a dictionary / to write in English / He is in the classroom. / He is studying in the classroom. / People are coming and going. / He went in an eastward direction. / Sunflowers turn towards the sun. / to wage a battle against nature", "zh": "他来（去）借书。／他借书来（去）了。／他来（去）借书来（去）了。 / 我拿了一本词典来。（= 我拿来了一本词典） / 你们要想一个办法来（去）帮助我（他）。 / 用词典（动词） / 用英语写（介词） / 他在教室。（动词） / 他在教室学习。（介词） / 人们来来往往。（动词） / 他往东走去。（介词） / 葵花朵朵向太阳。（动词） / 向自然开战。（介词）", "note": "p151–152 未编号；动词充当助动词、介词等例"}, {"id": "U15", "chapter": 7, "kind": "词表", "zh": "AA：谈谈 听听 想想 瞧瞧 歇歇 试试 摸摸；A一A：谈一谈 吃一吃 走一走 看一看 避一避；A了A：谈了谈 想了想 踩了踩 摇了摇 笑了笑；A了一A：想了一想 摇了一摇 算了一算 试了一试；A着A着（A了A了）：看着看着 走着走着 老了老了 完了完了；AABB：说说笑笑 来来往往 吃吃喝喝 摇摇晃晃 吵吵闹闹；ABAB：讨论讨论 学习学习 休息休息 热闹热闹 走动走动；ABAC：无依无靠 有始有终 任劳任怨 没完没了 敢作敢为", "note": "p153 未编号动词重叠格式表"}, {"id": "U16", "chapter": 7, "kind": "词表", "zh": "对偶复意：惊天动地 发号施令 离乡背井 土崩瓦解 唉声叹气 千变万化 想方设法 添砖加瓦 粗制滥造 提心吊胆 突飞猛进 咬牙切齿；对立并联：求同存异 深入浅出 死去活来 迎新弃旧 前仆后继 去伪存真 厚古薄今 弃暗投明 顾此失彼 避实就虚 破私立公 承前启后；双重动词：指控（指责+控诉）抗击（抵抗+反击）赏析（欣赏+评析）辨析（辨别+分析）封存（封闭+保存）述评（叙述+评论）搜捕（搜查+逮捕）宣讲（宣传+讲解）调控（调节+控制）", "note": "p153–154 未编号；“唉声叹气”已对照扫描原图核定"}, {"id": "U17", "chapter": 8, "kind": "对照例", "en": "Whereas the micro-economic neo-classical theory of distribution was based on a postulate of rationality suited to their static analysis and institutional assumptions, we are no longer justified in accepting this basis and are set the problem of discovering the value premises suited to the expectational analysis and the institutional nature of modern business. The neo-classical postulate of rationality and the concept of the entrepreneur as the profit maximizing individual, should, I think, be replaced by a sociological analysis of the goals of the firm in relation to its nature as an organization within the socio-political system.", "note": "p162 §二未编号；英国商业决策段，无汉译"}, {"id": "U18", "chapter": 8, "kind": "对照例", "en": "Strangeness of samples has been shown to lead to relative rejection of products in the comparative absence of clues to a frame of reference within which judgment may take place. Variation in clues selected by judges as a basis for evaluation lead to greater inter-judge disagreement. Addition of a functional (utilitarian) basis for judgment tends to reduce relative importance of product physical characteristics as a basis for judgment. In the absence of any judgmental frame of reference reduction in the number of product physical attributes apparent to the judge appears to reduce operation of bases for rejection and increase homogeneity of judgment between subjects; inter-sample discrimination is also reduced.", "note": "p162–163 §二未编号；美国军用食品检验段，无汉译"}, {"id": "U19", "chapter": 8, "kind": "词表", "en": "Buzz-phrase Generator — Column 1: 0 integrated; 1 overall; 2 systematized; 3 parallel; 4 functional; 5 responsive; 6 optimal; 7 synchronized; 8 compatible; 9 balanced. Column 2: 0 management; 1 organizational; 2 monitored; 3 reciprocal; 4 digital; 5 logistical; 6 transitional; 7 incremental; 8 third-generation; 9 policy. Column 3: 0 options; 1 flexibility; 2 capability; 3 mobility; 4 programming; 5 concept; 6 time-phase; 7 projection; 8 hardware; 9 contingency.", "note": "p163–164 加拿大国防部公式化套语生成表；如 405=functional management concept，352=parallel logistical capability；已对照扫描原图核定"}, {"id": "U20", "chapter": 8, "kind": "对照例", "en": "Persons and what they do, things and what is done to them, are put in the background, and we can only peer at them through a glass darkly. … A writer uses abstract words because his thoughts are cloudy; the habit of using them clouds his thoughts still further; he may end by concealing his meaning not only from his readers but also from himself, and writing such sentences as The actualization of the motivation of the forces must to a great extent be a matter of personal angularity.", "note": "p164 Fowler（1965: 5）引文，未编号，无汉译"}, {"id": "U21", "chapter": 8, "kind": "对照例", "en": "Survival of the Fittest / Those individuals of a species are preserved that are best adapted for their environments", "zh": "适者生存", "note": "§三未编号；4 词 vs 14 词"}, {"id": "U22", "chapter": 8, "kind": "对照例", "en": "Studies serve for delight, for ornament, and for ability", "zh": "读书足以怡情，足以傅彩，足以长才", "note": "§三未编号；Bacon"}, {"id": "U23", "chapter": 8, "kind": "对照例", "en": "Beauty is Truth, Truth Beauty", "zh": "美即真，真即美", "note": "§三未编号；Keats"}, {"id": "U24", "chapter": 8, "kind": "对照例", "en": "Manliness is judged according to whether one is invulnerable to enemy arms or the impacts of the outside world. / Manliness is judged according to one's invulnerability to enemy arms or the impacts of the outside world.", "zh": "男子气是根据能否抵制住敌人的武器或外部世界的影响来判断的。", "note": "§三未编号压缩结构对照（Expanding Reading Skill）"}, {"id": "U25", "chapter": 8, "kind": "对照例", "en": "The fact that we lack manners which are standardized results in an often angry, chaotic society. / The lack of standardization of manners results in an often angry, chaotic society.", "zh": "缺少对礼貌的标准化会导致一个充斥愤怒与混乱的社会。", "note": "§三未编号压缩结构对照（College English）"}, {"id": "U26", "chapter": 8, "kind": "对照例", "en": "When you look through his office window, you will have a panoramic view of the Washington Monument and the Lincoln Memorial. / A glance through his office window offers a panoramic view of the Washington Monument and the Lincoln Memorial.", "zh": "你从他的办公室窗口看出去，就可以看到华盛顿纪念碑和林肯纪念堂的全景。", "note": "§三未编号压缩结构对照"}, {"id": "U27", "chapter": 8, "kind": "词表", "en": "前缀：pan- panorama, Pan-Americanism, panchromatism, pantheism, pansexuality；inter- interactionism, intercession, interdiction, interference；micro- microcosm, microorganism, microdissection, micrology, microanatomy；pro- pro-and-anti-establishment, proclivity, proportion, pronucleus；contra- contradiction, contrabandism, contraception, contrariety, contraposition。后缀：-ness oneness, disinterestedness, thoughtfulness, up-to-dateness, carelessness；-tion occupation, internationalization, realization, decoration, examination；-ity calamity, purity, alkalinity, modernity, liberality, formality, humanity；-ism Marxism, atomism, criticism, vandalism, barbarism, colloquialism；-sion confusion, division, conversion, precision, decision, declension；-ence emergence, reference, despondence, resilience, dependence, existence；-ment entanglement, increment, entertainment, encampment；-ance perseverance, vigilance, attendance, conductance, continuance；-ship hardship, friendship, apprenticeship, marksmanship；-hood childhood, priesthood, falsehood, likelihood, manhood, bachelorhood；-ing swimming, engraving, building, accounting, sewing, coloring", "zh": "pan-（全/整个/总/泛）；inter-（互相/在之间/在之内）；micro-（微/缩微/放大的）；pro-（先/向前/向外/按照）；contra-（相反/反对/针对）；-ness（性质/状态/程度）；-tion（动作/状态/结果）；-ity（性质/状态/程度）；-ism（主义/学说/信仰/行为）；-sion（行为/状态/性质/结果）；-ence（动作/性质/状态）；-ment（行为的结果/手段/工具/过程）；-ance（性质/状况/行动）；-ship（情况/状态/性质/身份/职业/技巧）；-hood（身份/资格/性质）；-ing（动作或过程/结果）", "note": "p166–167 §四1 虚化词缀表"}, {"id": "U28", "chapter": 8, "kind": "词表", "en": "man→manness, manliness, manhood, manfulness, manlessness, manlikeness / dog→doggery, dogdom, doggedness, dogginess, doggishness / father→fatherhood, fatherliness, fathership / stink = give a strong bad smell / service / power", "zh": "发出强烈的臭味 / service＝服务、上菜、服务机构、部门人员、军种、设施、维修、发球、送达、仪式 / power＝能力、体力、动力、权力、势力、电力、强国、有权力的人、有影响的机构", "note": "p168 未编号；词化派生与一词多义例"}, {"id": "U29", "chapter": 8, "kind": "词表", "en": "length / speed / temperature / width / depth / distance / weight / size / Americanism / realization / necessity / correctness / dependence / modernization / abstraction / length / intensity / patriotism / slavishness / commodity / narcotics / daily necessities", "zh": "长短／尺寸（长度） / 快慢（速度） / 冷热（温度） / 宽窄（宽度） / 深浅（深度） / 远近（距离） / 轻重（重量） / 大小（体积） / Americanism≠“美国主义”，应译美国用语/发音/腔/习俗/方式/对美国的信仰或效忠 / realization≠“实现化”，应译领悟/变卖/换取 / 必要性 / 正确性 / 依赖性 / 现代化 / 抽象化 / 长度 / 强度 / 爱国主义 / 奴隶主义 / 商品 / 毒品 / 日用品", "note": "p173–175 汉语具体·三未编号；反义词组与抽象词尾例"}, {"id": "U30", "chapter": 8, "kind": "词表", "en": "complexity / relativity / display / corrosive / jealousy / arrogance / eccentricity / lightheartedness / lithonephrotomy / gravity separation", "zh": "复杂性 / 相对论 / 显示器 / 腐蚀剂 / 忌妒心 / 傲慢态度 / 古怪行为 / 轻松愉快的心情 / 肾结石切除术 / 重力选矿法", "note": "p177 手段2未编号范畴词例"}, {"id": "U31", "chapter": 8, "kind": "词表", "en": "disintegration / ardent loyalty / far-sightedness / perfect harmony / impudence / careful consideration / total exhaustion / feed on fancies / with great eagerness / offend public decency / make a little contribution / on the verge of destruction / await with great anxiety / lack of perseverance", "zh": "土崩瓦解 / 赤胆忠心 / 远见卓识 / 水乳交融 / 厚颜无耻，不要脸 / 深思熟虑 / 精疲力竭 / 画饼充饥 / 如饥似渴 / 伤风败俗 / 添砖加瓦 / 危在旦夕 / 望穿秋水 / 三天打鱼，两天晒网", "note": "p180–181 手段4未编号形象性词语例"}];
+
+  var CLS_EN_CH7 = { nominalization: '名词化', agentive: '施事者名词', headline: '标题式短语', preposition: '介词短语', weakverb: '弱化动词', adjadv: '形副表动义', other: '其他' };
+  var CLS_ZH_CH7 = { verbseries: '动词连用', verbcomponent: '动词充当成分', reduplication: '重复重叠', other: '其他' };
+  var CLS_EN_CH8 = { affix: '虚化词缀', lexicalization: '词化', prepvague: '介词虚泛', loanword: '外来词', abstractother: '抽象表达（其他）', other: '其他' };
+  var CLS_ZH_CH8 = { verbreplace: '动词取代', category: '范畴词', explain: '具体阐释', figuration: '形象词语', other: '其他' };
+  function clsEnLabel(ex) { return (ex.chapter === 7 ? CLS_EN_CH7 : CLS_EN_CH8)[ex.clsEn] || ex.clsEn; }
+  function clsZhLabel(ex) { return (ex.chapter === 7 ? CLS_ZH_CH7 : CLS_ZH_CH8)[ex.clsZh] || ex.clsZh; }
+  function clsEnOptions(ex) { return ex.chapter === 7 ? CLS_EN_CH7 : CLS_EN_CH8; }
+  function clsZhOptions(ex) { return ex.chapter === 7 ? CLS_ZH_CH7 : CLS_ZH_CH8; }
+
+  function extraById(id) {
+    for (var i = 0; i < EXTRAS.length; i++) if (EXTRAS[i].id === id) return EXTRAS[i];
+    return null;
+  }
+  function exampleById(id) {
+    for (var i = 0; i < EXAMPLES.length; i++) if (EXAMPLES[i].id === id) return EXAMPLES[i];
+    return null;
+  }
+  function splitPair(text) {
+    var parts = String(text || '').split(' / ');
+    return { a: (parts[0] || '').trim(), b: parts.slice(1).join(' / ').trim() };
+  }
+
+  var CONV = [];
+  ['7-48', '7-49', '7-50'].forEach(function (id) {
+    var ex = exampleById(id);
+    var pair = splitPair(ex.en);
+    CONV.push({ title: '节约用词 word economy（' + id + '）', prompt: pair.a.replace(/\s*\(\d+ words\)\s*$/, ''),
+      answer: pair.b, type: '静态→动态 · 去 expletive there 改实义动词',
+      note: '教材词数对照：' + ex.note + '。中文译文：' + ex.zh, wordCount: true });
+  });
+  (function () {
+    var u3 = extraById('U3');
+    var pair = splitPair(u3.en);
+    CONV.push({ title: 'Gumperz 长段改写（名词化段落→动词化段落）', prompt: pair.a,
+      answer: pair.b, type: '静态→动态 · 名词化改动词化',
+      note: '教材未编号对照例：原段名词化、介词成串，改写后动词一个接一个。先自己试改第一句，再对照全段。' });
+    var u11 = extraById('U11');
+    var pair11 = splitPair(u11.en);
+    CONV.push({ title: '虚化动词→实义动词', prompt: pair11.a, answer: pair11.b,
+      type: '静态→动态 · empty verb 改实义动词', note: '中文译文：' + u11.zh + '。does the harvesting 是虚化动词＋名词，harvests 一个实义动词就够了。' });
+  })();
+  ['8-34', '8-35', '8-40'].forEach(function (id) {
+    var ex = exampleById(id);
+    CONV.push({ title: '化虚为实（' + id + '）', prompt: ex.en, answer: ex.zh,
+      type: '化虚为实 · 范畴词使抽象概念具体化',
+      note: '教材分类：英文' + clsEnLabel(ex) + '，中文' + clsZhLabel(ex) + '（' + ex.note + '）。先自己译，再对照教材译文找范畴词。' });
+  });
+  (function () {
+    var ex = exampleById('7-3');
+    CONV.push({ title: '动态→静态（汉译英 · 施事者名词）', prompt: ex.zh, answer: ex.en,
+      type: '动态→静态 · 动词转施事者名词', note: '“能吃能睡”是汉语动词连用，英语用施事者名词 eater / sleeper，叙述由动态转静态。' });
+  })();
+
+  var NARRATIVE_A = splitPair(extraById('U1').en).a;
+  var NARRATIVE_B = splitPair(extraById('U1').en).b;
+
+  var HYPS = [
+    { id: 'H1', title: 'H1 · 教材例句的名词占比高于一般文本、接近科技英语',
+      dataSay: '实测：201 组例句英文名词占比 29.71%（907 / 3053 词），只比一般文本参照值 28% 略高，离科技英语 44% 还远；第七章 29.8%、第八章 29.61%。例句含对照的动态/具体改写，拉低了名词占比。你的自带文本名词占比是多少？科技文、学术文应该向 44% 靠。投完票去数据墙看看全班分布。' },
+    { id: 'H2', title: 'H2 · 九个介词占介词用法的九成以上',
+      dataSay: '实测：201 组例句介词 410 个，九个介词（with, to, from, at, in, of, by, for, on）350 个，九介词占比 85.37%，接近但未到教材注释说的九成以上；第八章 87.2% 高于第七章 83.42%，介词密度 13.43%。例句特意挑介词短语和标题式短语，about/after/through 等介词出现得比日常文本多。' },
+    { id: 'H3', title: 'H3 · 英译汉多化虚为实，汉译英多化实为虚',
+      dataSay: '实测：201 组里标注化虚为实 62 组、化实为虚 14 组、未标注 125 组；第八章中文具体化四手段里具体阐释 50 组、形象词语 22 组、动词取代 11 组、范畴词 8 组。范畴词使用率第八章 29.17%（28 / 96 组），远高于第七章 10.89%。教材举例的方向偏重与“英译汉化虚为实”一致，但这不等于真实翻译的方向比例。' }
+  ];
+
+  var QUIZ = [
+    { q: 'Q1 · 下列哪一句是名词化（nominalization）的典型说法？',
+      opts: ['A. The doctor arrived quickly and examined the patient carefully.', 'B. The doctor\'s quick arrival and careful examination of the patient brought about his speedy recovery.', 'C. He is a good eater and a good sleeper.', 'D. He is at his books.'],
+      answer: 1,
+      explain: '答案是 B。arrival、examination、recovery 都是名词，动词只剩 brought about，叙述呈静态。A 是动态说法，C 是施事者名词，D 是介词短语代动词短语。' },
+    { q: 'Q2 · He is a good eater and a good sleeper. 里的 eater、sleeper 属于教材所说的哪一类？',
+      opts: ['A. 标题式短语', 'B. 施事者名词（agentive noun）', 'C. 弱化动词', 'D. 虚化词缀'],
+      answer: 1,
+      explain: '答案是 B。-er 派生名词兼表身份与动作，汉译常转回动词：“他能吃能睡”。这类名词是英语静态倾向的六方面之一。' },
+    { q: 'Q3 · 把英语抽象名词句译成汉语时，用“问题/情况/工作/态度/局面”等词使抽象概念具体化，属于哪种手段？',
+      opts: ['A. 用动词取代抽象名词', 'B. 用范畴词使抽象概念具体化', 'C. 用具体词语阐释抽象词义', 'D. 用形象性词语使抽象意义具体化'],
+      answer: 1,
+      explain: '答案是 B。这是汉语表达英语抽象词义四手段的第二种：用范畴词使抽象概念具体化，如 flexibility 译成“灵活态度”、uncertainties 译成“摇摆不定的局面”。' },
+    { q: 'Q4 · 下列哪一组最能说明“化虚为实”？',
+      opts: ['A. 他能吃能睡 → He is a good eater and a good sleeper.', 'B. Survival of the Fittest（4 词）vs 具体说法（14 词）', 'C. 英语抽象名词句译成汉语时转成动词、范畴词或形象性词语', 'D. There are many advantages to buying that house. → Buying that house offers many advantages.'],
+      answer: 2,
+      explain: '答案是 C。英译汉“化虚为实/实化”：英语抽象表达转成汉语具体表达（动词取代、范畴词、具体阐释、形象词语）。A 是汉译英动态转静态，B 是抽象压缩，D 是节约用词。' },
+    { q: 'Q5 · There are numerous travel agencies that exist throughout the world.（10 词）改成 Numerous travel agencies exist throughout the world.（7 词），去掉的是什么？',
+      opts: ['A. 名词化结构', 'B. expletive there 造成的啰唆说法', 'C. 施事者名词', 'D. 标题式短语'],
+      answer: 1,
+      explain: '答案是 B。expletive there 造成啰唆，改用实义动词 exist 作谓语即可节约用词（word economy：10→7、19→14、8→6）。' }
+  ];
+
+  /* ================= i18n（切换导航、标题与按钮文字） ================= */
+  var I18N = {
+    zh: { nav_theory: '理论导读', nav_lab: '数据实验室', nav_mine: '学生动手', nav_verify: '验证环节',
+      nav_discuss: '课堂讨论', nav_quiz: '课堂小测', nav_guide: '教师指南', nav_stats: '教师统计', nav_model: '静态指数',
+      sec_theory: '1 · 理论导读', sec_lab: '2 · 数据实验室', sec_mine: '3 · 学生动手 · 我的数据',
+      sec_verify: '4 · 验证环节 · 假设检验', sec_discuss: '5 · 课堂讨论', sec_quiz: '6 · 评价 · 课堂小测',
+      sec_guide: '7 · 教师指南', sec_stats: '8 · 教师统计视图', sec_model: '9 · 静态指数模型',
+      btn_analyze: '分析我的文本', btn_submit: '提交到班级汇总', btn_refresh: '刷新数据墙',
+      btn_clear: '清空班级数据', btn_stats: '刷新统计', toggle: 'EN' },
+    en: { nav_theory: 'Theory', nav_lab: 'Data Lab', nav_mine: 'My Data', nav_verify: 'Verify',
+      nav_discuss: 'Discuss', nav_quiz: 'Quiz', nav_guide: 'Teacher Guide', nav_stats: 'Statistics', nav_model: 'Static Index',
+      sec_theory: '1 · Theory', sec_lab: '2 · Data Lab', sec_mine: '3 · Hands-on · My Data',
+      sec_verify: '4 · Verify · Hypotheses', sec_discuss: '5 · Discussion', sec_quiz: '6 · Quiz',
+      sec_guide: '7 · Teacher Guide', sec_stats: '8 · Class Statistics', sec_model: '9 · Static Index',
+      btn_analyze: 'Analyze my text', btn_submit: 'Submit to class wall', btn_refresh: 'Refresh wall',
+      btn_clear: 'Clear class data', btn_stats: 'Refresh statistics', toggle: '中文' }
+  };
+  var uiLang = 'zh';
+  function applyI18n() {
+    var dict = I18N[uiLang];
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.getElementById('langToggle').textContent = dict.toggle;
+  }
+  document.getElementById('langToggle').addEventListener('click', function () {
+    uiLang = uiLang === 'zh' ? 'en' : 'zh';
+    applyI18n();
+  });
+
+  /* ================= 工具 ================= */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    var res = await fetch(path, {
+      method: opts.method || 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.ok === false) {
+      throw new Error((data && data.error) || ('HTTP ' + res.status));
+    }
+    return data;
+  }
+
+  /* ================= 课堂口令门（服务器端验证 /api/gate） ================= */
+  var GATE_KEY = 'lab_gate_ok';
+  function bootAfterUnlock() {
+    checkBackend().then(function () {
+      loadWall();
+      loadVotes();
+    });
+  }
+  function unlockGate() {
+    document.body.classList.remove('locked');
+    var g = document.getElementById('gate');
+    if (g) g.remove();
+    try { sessionStorage.setItem(GATE_KEY, '1'); } catch (e) {}
+    bootAfterUnlock();
+  }
+  function initGate() {
+    var ok = false;
+    try { ok = sessionStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
+    if (ok) {
+      document.body.classList.remove('locked');
+      var g0 = document.getElementById('gate');
+      if (g0) g0.remove();
+      bootAfterUnlock();
+      return;
+    }
+    document.getElementById('gateForm').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var pin = document.getElementById('gatePin').value.trim();
+      var msg = document.getElementById('gateMsg');
+      var btn = document.getElementById('gateBtn');
+      if (!pin) {
+        msg.textContent = '请先输入课堂口令。';
+        msg.className = 'msg err';
+        return;
+      }
+      btn.disabled = true;
+      msg.textContent = '正在验证…';
+      msg.className = 'msg';
+      try {
+        await api('/api/gate', { method: 'POST', body: { pin: pin } });
+        unlockGate();
+      } catch (e) {
+        msg.textContent = e.message || '口令不对，请重新输入';
+        msg.className = 'msg err';
+        document.getElementById('gatePin').value = '';
+        document.getElementById('gatePin').focus();
+        btn.disabled = false;
+      }
+    });
+    document.getElementById('gatePin').focus();
+  }
+
+  /* ================= 双模块页签 ================= */
+  function setModule(mod) {
+    document.querySelectorAll('[data-module-tab]').forEach(function (btn) {
+      var active = btn.getAttribute('data-module-tab') === mod;
+      btn.classList.toggle('active', active);
+      btn.classList.toggle('secondary', !active);
+    });
+    document.querySelectorAll('[data-module-panel]').forEach(function (panel) {
+      panel.style.display = panel.getAttribute('data-module-panel') === mod ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-module-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setModule(btn.getAttribute('data-module-tab')); });
+  });
+
+  /* ================= 未编号对照例与词表 ================= */
+  function renderExtras() {
+    var html = '';
+    [7, 8].forEach(function (ch) {
+      html += '<h3>' + (ch === 7 ? '第七章未编号对照例与词表' : '第八章未编号对照例与词表') + '</h3>';
+      EXTRAS.filter(function (x) { return x.chapter === ch; }).forEach(function (x) {
+        html += '<div class="sent-row"><p class="en-text"><strong>' + esc(x.id) + ' · ' + esc(x.kind) + '</strong> ' + esc(x.en || '') + '</p>' +
+          (x.zh ? '<p class="zh-text">' + esc(x.zh) + '</p>' : '') +
+          '<p class="subtitle">' + esc(x.note || '') + '</p></div>';
+      });
+    });
+    $('extrasList').innerHTML = html;
+  }
+  renderExtras();
+
+  /* ================= 指标卡片与条形图 ================= */
+  function staticLevel(idx) {
+    return idx < 28 ? '偏动态' : (idx <= 44 ? '居中' : '偏静态');
+  }
+  function enCards(r) {
+    var items = [
+      { n: r.sentences, l: '句子数' },
+      { n: r.units, l: '词数' },
+      { n: fmt(r.avgLen), l: '平均句长（词）' },
+      { n: r.nouns, l: '名词数', hl: true },
+      { n: fmt(r.nounRatio) + '%', l: '名词占比（静态指数）', hl: true },
+      { n: staticLevel(r.nounRatio), l: '分档（<28 偏动态；28–44 居中；>44 偏静态）' },
+      { n: r.verbs, l: '动词数' },
+      { n: fmt(r.verbDensity), l: '动词密度（个/句）', hl: true },
+      { n: fmt(r.verbRatio) + '%', l: '动词占比' },
+      { n: r.prepositions, l: '介词数' },
+      { n: fmt(r.prepDensity) + '%', l: '介词密度', hl: true },
+      { n: fmt(r.ninePrepRatio) + '%', l: '九介词占比（' + r.ninePrep + ' / ' + r.prepositions + '）', hl: true },
+      { n: r.weakVerbs, l: '弱化动词数' },
+      { n: fmt(r.weakRatio) + '%', l: '弱化动词占比', hl: true },
+      { n: r.abstractNouns, l: '抽象名词数' },
+      { n: fmt(r.abstractRatio) + '%', l: '抽象名词占比', hl: true },
+      { n: r.agentiveNouns, l: '施事者名词数' },
+      { n: r.adjectives, l: '形容词数' },
+      { n: r.adverbs, l: '副词数' }
+    ];
+    return '<div class="metric-grid">' + items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function zhCards(r) {
+    var items = [
+      { n: r.sentences, l: '句子数' },
+      { n: r.units, l: '字数' },
+      { n: fmt(r.avgLen), l: '平均句长（字）' },
+      { n: r.verbs, l: '动词数', hl: true },
+      { n: fmt(r.verbDensity), l: '中文动词密度（个/句）', hl: true },
+      { n: r.reduplications, l: '动词重叠式（处）', hl: true },
+      { n: r.categoryWords, l: '范畴词数' },
+      { n: fmt(r.categoryRatio) + '%', l: '含范畴词句占比', hl: true }
+    ];
+    if (r.categoryGroupRatio !== undefined) {
+      items.push({ n: fmt(r.categoryGroupRatio) + '%', l: '范畴词使用率（' + r.groupsWithCategory + ' / ' + r.groupsWithZh + ' 组）', hl: true });
+    }
+    return '<div class="metric-grid">' + items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function bars(rows) {
+    var max = 0;
+    rows.forEach(function (r) { if (r.value > max) max = r.value; });
+    if (max === 0) max = 1;
+    return rows.map(function (r) {
+      var w = Math.max(1, Math.round((r.value / max) * 100));
+      return '<div class="bar-row"><span>' + esc(r.label) + '</span>' +
+        '<div class="bar"><i class="' + (r.cls || '') + '" style="width:' + w + '%"></i></div>' +
+        '<span class="bar-val">' + fmt(r.value) + '</span></div>';
+    }).join('');
+  }
+  function sentenceTableEn(r) {
+    var rows = r.items.map(function (it, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + it.words + '</td><td>' + it.nouns + '</td><td>' + fmt(it.nounRatio) + '%</td><td>' + it.verbs + '</td><td>' + it.prepositions + '</td><td>' + it.abstractNouns + '</td></tr>';
+    }).join('');
+    return '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>#</th><th>句子</th><th>词数</th><th>名词</th><th>名词占比</th><th>动词</th><th>介词</th><th>抽象名词</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="subtitle">逐句计数是规则判定的近似口径，拿不准的词课堂上由学生人工复核。</p>';
+  }
+  function sentenceTableZh(r) {
+    var rows = r.items.map(function (it, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + it.chars + '</td><td>' + it.verbs + '</td><td>' + it.reduplications + '</td><td>' + it.categoryWords + '</td></tr>';
+    }).join('');
+    return '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>#</th><th>句子</th><th>字数</th><th>动词</th><th>重叠式</th><th>范畴词</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  /* ================= 2. 数据实验室：任务一 逐句标注 ================= */
+  var clsScore = { en: 0, zh: 0 };
+  var clsDone = { en: {}, zh: {} };
+  var clsTried = { en: {}, zh: {} };
+  var shardNo = null;
+  function shardAssigned(idx) {
+    return shardNo === null || (idx % 80) + 1 === shardNo;
+  }
+  function renderClsGroups() {
+    [7, 8].forEach(function (ch) {
+      var html = '';
+      var sections = [];
+      EXAMPLES.forEach(function (ex) {
+        if (ex.chapter === ch && sections.indexOf(ex.section) === -1) sections.push(ex.section);
+      });
+      sections.forEach(function (sec) {
+        var list = EXAMPLES.filter(function (ex) { return ex.chapter === ch && ex.section === sec; });
+        html += '<h3>' + esc(sec) + '（' + list.length + ' 组）</h3>';
+        list.forEach(function (ex) {
+          var idx = EXAMPLES.indexOf(ex);
+          var enOpts = clsEnOptions(ex);
+          var zhOpts = clsZhOptions(ex);
+          html += '<div class="sent-row" id="sent-' + ex.id + '" data-idx="' + idx + '"' +
+            (shardAssigned(idx) ? '' : ' style="display:none;"') + '>' +
+            '<p class="en-text"><strong>' + esc(ex.id) + '.</strong> ' + esc(ex.en) + '</p>' +
+            '<p class="zh-text">' + (ex.zh ? esc(ex.zh) : '（教材未给汉译）') + (ex.note ? '（' + esc(ex.note) + '）' : '') + '</p>' +
+            '<p class="subtitle">英文手段：</p><div class="cls-btns">' +
+            Object.keys(enOpts).map(function (k) {
+              return '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-dim="en" data-cls="' + k + '">' + esc(enOpts[k]) + '</button>';
+            }).join('') + '</div>' +
+            '<p class="subtitle">中文手段：</p><div class="cls-btns">' +
+            Object.keys(zhOpts).map(function (k) {
+              return '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-dim="zh" data-cls="' + k + '">' + esc(zhOpts[k]) + '</button>';
+            }).join('') + '</div>' +
+            '<p class="fb" id="fb-en-' + ex.id + '"></p>' +
+            '<p class="fb" id="fb-zh-' + ex.id + '"></p>' +
+            '<p class="subtitle" style="display:none;" id="ans-' + ex.id + '">答案：英文属于<strong>' + esc(clsEnLabel(ex)) + '</strong>，中文属于<strong>' + esc(clsZhLabel(ex)) + '</strong>' +
+            (ex.direction ? '，转换方向：<strong>' + (ex.direction === 'huaxu' ? '化虚为实' : '化实为虚') + '</strong>' : '') + '。</p>' +
+            '</div>';
+        });
+      });
+      $('clsGroupsCh' + ch).innerHTML = html;
+    });
+    document.querySelectorAll('#lab [data-sent]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = Number(btn.getAttribute('data-sent'));
+        var dim = btn.getAttribute('data-dim');
+        var picked = btn.getAttribute('data-cls');
+        var ex = EXAMPLES[idx];
+        if (clsDone[dim][ex.id]) return;
+        var answer = dim === 'en' ? ex.clsEn : ex.clsZh;
+        var fb = $('fb-' + dim + '-' + ex.id);
+        if (picked === answer) {
+          clsDone[dim][ex.id] = true;
+          if (!clsTried[dim][ex.id]) clsScore[dim]++;
+          clsTried[dim][ex.id] = true;
+          btn.classList.add('picked-correct');
+          document.querySelectorAll('#sent-' + ex.id + ' [data-dim="' + dim + '"]').forEach(function (b) { b.disabled = true; });
+          fb.textContent = '✓ ' + (dim === 'en' ? '英文手段' : '中文手段') + '答对了！';
+          fb.className = 'fb show ok';
+          if (clsDone.en[ex.id] && clsDone.zh[ex.id]) $('ans-' + ex.id).style.display = '';
+          $('clsScoreEn').textContent = String(clsScore.en);
+          $('clsScoreZh').textContent = String(clsScore.zh);
+        } else {
+          clsTried[dim][ex.id] = true;
+          btn.classList.add('picked-wrong');
+          btn.disabled = true;
+          fb.textContent = '✗ 不是这一类，再想想这组例句的形式。';
+          fb.className = 'fb show no';
+        }
+      });
+    });
+  }
+  renderClsGroups();
+  $('btnShard').addEventListener('click', function () {
+    var n = Number($('shardNo').value);
+    if (!Number.isInteger(n) || n < 1 || n > 80) {
+      $('shardMsg').textContent = '请先输入 1–80 的编号。';
+      $('shardMsg').className = 'msg err';
+      return;
+    }
+    shardNo = n;
+    var mine = EXAMPLES.filter(function (ex, idx) { return shardAssigned(idx); });
+    $('shardMsg').textContent = '编号 ' + n + ' 的分片共 ' + mine.length + ' 组：' + mine.map(function (ex) { return ex.id; }).join('、') + '。';
+    $('shardMsg').className = 'msg ok';
+    renderClsGroups();
+  });
+  $('btnShardAll').addEventListener('click', function () {
+    shardNo = null;
+    $('shardMsg').textContent = '已显示全部 201 组。';
+    $('shardMsg').className = 'msg';
+    renderClsGroups();
+  });
+  $('btnClsAll').addEventListener('click', function () {
+    EXAMPLES.forEach(function (ex) {
+      var ans = $('ans-' + ex.id);
+      if (ans) ans.style.display = '';
+      document.querySelectorAll('#sent-' + ex.id + ' [data-sent]').forEach(function (b) {
+        var dim = b.getAttribute('data-dim');
+        var answer = dim === 'en' ? ex.clsEn : ex.clsZh;
+        if (b.getAttribute('data-cls') === answer) b.classList.add('picked-correct');
+        b.disabled = true;
+      });
+      clsDone.en[ex.id] = true;
+      clsDone.zh[ex.id] = true;
+    });
+  });
+  $('btnClsReset').addEventListener('click', function () {
+    clsScore = { en: 0, zh: 0 };
+    clsDone = { en: {}, zh: {} };
+    clsTried = { en: {}, zh: {} };
+    $('clsScoreEn').textContent = '0';
+    $('clsScoreZh').textContent = '0';
+    $('clsStatsResult').innerHTML = '';
+    renderClsGroups();
+  });
+
+  /* ================= 2. 数据实验室：任务二 算指数 ================= */
+  $('btnClsStats').addEventListener('click', function () {
+    var r = J.analyzeExamples(EXAMPLES);
+    var html = '<h3>英文八项指标（201 组）</h3>' + enCards(r.enAll);
+    html += '<h3>名词占比对照教材参照值</h3>' + bars([
+      { label: '一般文本参照', value: 28, cls: '' },
+      { label: '201 组例句实测', value: r.enAll.nounRatio, cls: 'green' },
+      { label: '第七章例句', value: r.enCh7.nounRatio, cls: '' },
+      { label: '第八章例句', value: r.enCh8.nounRatio, cls: 'orange' },
+      { label: '科技英语参照', value: 44, cls: '' }
+    ]);
+    html += '<h3>九介词占比对照教材参照值</h3>' + bars([
+      { label: '第七章例句', value: r.enCh7.ninePrepRatio, cls: '' },
+      { label: '201 组例句实测', value: r.enAll.ninePrepRatio, cls: 'green' },
+      { label: '第八章例句', value: r.enCh8.ninePrepRatio, cls: 'orange' },
+      { label: '教材参照（九成）', value: 90, cls: '' }
+    ]);
+    html += '<p class="subtitle">动词密度 ' + fmt(r.enAll.verbDensity) + ' 个/句、动词占比 ' + fmt(r.enAll.verbRatio) + '%；教材说强名词化下动词频率仅为一般英语的 1/2–1/3（Gramley &amp; Patzold 1992）——拿你的自带文本动词占比和这里对照，就能看出名词化把动词压下去多少。弱化动词占比 ' + fmt(r.enAll.weakRatio) + '%，抽象名词占比 ' + fmt(r.enAll.abstractRatio) + '%（第八章 ' + fmt(r.enCh8.abstractRatio) + '% 高于第七章 ' + fmt(r.enCh7.abstractRatio) + '%），施事者名词 ' + r.enAll.agentiveNouns + ' 个。</p>';
+    html += '<h3>中文指标（197 组有汉译）</h3>' + zhCards(r.zhAll);
+    html += '<p class="subtitle">中文动词密度第七章 ' + fmt(r.zhCh7.verbDensity) + ' 个/句、第八章 ' + fmt(r.zhCh8.verbDensity) + ' 个/句；动词重叠式共 ' + r.zhAll.reduplications + ' 处（' + esc(r.zhAll.redupList.join('、')) + '）；范畴词使用率第七章 ' + fmt(r.zhCh7.categoryGroupRatio) + '%、第八章 ' + fmt(r.zhCh8.categoryGroupRatio) + '%。</p>';
+    html += '<h3>化虚/化实分布与分类分布</h3>';
+    html += bars([
+      { label: '化虚为实', value: r.direction.huaxu, cls: 'green' },
+      { label: '化实为虚', value: r.direction.huashi, cls: 'orange' },
+      { label: '未标注方向', value: r.direction.none, cls: '' }
+    ]);
+    html += '<p class="subtitle">第七章英文手段：名词化 ' + (r.clsEnCh7.nominalization || 0) + ' 组、施事者名词 ' + (r.clsEnCh7.agentive || 0) + ' 组、标题式短语 ' + (r.clsEnCh7.headline || 0) + ' 组、介词短语 ' + (r.clsEnCh7.preposition || 0) + ' 组、弱化动词 ' + (r.clsEnCh7.weakverb || 0) + ' 组、形副表动义 ' + (r.clsEnCh7.adjadv || 0) + ' 组、其他 ' + (r.clsEnCh7.other || 0) + ' 组；中文手段：动词连用 ' + (r.clsZhCh7.verbseries || 0) + ' 组、动词充当成分 ' + (r.clsZhCh7.verbcomponent || 0) + ' 组、重复重叠 ' + (r.clsZhCh7.reduplication || 0) + ' 组、其他 ' + (r.clsZhCh7.other || 0) + ' 组。</p>';
+    html += '<p class="subtitle">第八章英文手段：虚化词缀 ' + (r.clsEnCh8.affix || 0) + ' 组、词化 ' + (r.clsEnCh8.lexicalization || 0) + ' 组、介词虚泛 ' + (r.clsEnCh8.prepvague || 0) + ' 组、外来词 ' + (r.clsEnCh8.loanword || 0) + ' 组、抽象表达（其他）' + (r.clsEnCh8.abstractother || 0) + ' 组、其他 ' + (r.clsEnCh8.other || 0) + ' 组；中文具体化四手段：动词取代 ' + (r.clsZhCh8.verbreplace || 0) + ' 组、范畴词 ' + (r.clsZhCh8.category || 0) + ' 组、具体阐释 ' + (r.clsZhCh8.explain || 0) + ' 组、形象词语 ' + (r.clsZhCh8.figuration || 0) + ' 组、其他 ' + (r.clsZhCh8.other || 0) + ' 组。</p>';
+    html += '<p class="subtitle">Survival of the Fittest 抽象说法 4 词、具体说法 14 词：抽象压缩把词数压到三分之一以下，代价是形象和具体信息一起被压掉——这正是化虚为实时要补回来的东西。</p>';
+    $('clsStatsResult').innerHTML = html;
+  });
+
+  /* ================= 2. 数据实验室：任务三 转换练习 ================= */
+  function wordCountEn(text) {
+    return (String(text || '').match(/[A-Za-z]+(?:['-][A-Za-z]+)*/g) || []).length;
+  }
+  function renderConv() {
+    var html = '';
+    CONV.forEach(function (c, i) {
+      html += '<div class="sent-row">' +
+        '<p><strong>' + (i + 1) + '. ' + esc(c.title) + '</strong></p>' +
+        '<p class="en-text">' + esc(c.prompt) + '</p>' +
+        (c.wordCount ? '<p class="subtitle">原句词数：<strong>' + wordCountEn(c.prompt) + '</strong> 词。先在下面改写，数一数你的词数。</p>' +
+          '<textarea id="convTry' + i + '" placeholder="在这里改写，尽量少用词"></textarea>' +
+          '<p class="subtitle" id="convCount' + i + '">你的改写：0 词</p>' : '') +
+        '<button class="btn small" type="button" data-conv="' + i + '">显示参考说法</button>' +
+        '<div class="explain" id="convAns' + i + '"><p class="en-text">' + esc(c.answer) + '</p>' +
+        (c.wordCount ? '<p class="subtitle">参考说法词数：<strong>' + wordCountEn(c.answer) + '</strong> 词。</p>' : '') +
+        '<p class="subtitle">转换类型：<strong>' + esc(c.type) + '</strong>。' + esc(c.note) + '</p></div>' +
+        '</div>';
+    });
+    $('convList').innerHTML = html;
+    document.querySelectorAll('#convList [data-conv]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = Number(btn.getAttribute('data-conv'));
+        var ans = $('convAns' + i);
+        var show = !ans.classList.contains('show');
+        ans.classList.toggle('show', show);
+        btn.textContent = show ? '收起参考说法' : '显示参考说法';
+      });
+    });
+    CONV.forEach(function (c, i) {
+      if (!c.wordCount) return;
+      var ta = $('convTry' + i);
+      ta.addEventListener('input', function () {
+        $('convCount' + i).textContent = '你的改写：' + wordCountEn(ta.value) + ' 词（原句 ' + wordCountEn(c.prompt) + ' 词，参考 ' + wordCountEn(c.answer) + ' 词）';
+      });
+    });
+  }
+  renderConv();
+
+  /* ================= 2. 数据实验室：实验对照 ================= */
+  $('cmpTextA').textContent = NARRATIVE_A;
+  $('cmpTextB').textContent = NARRATIVE_B;
+  $('btnCompare').addEventListener('click', function () {
+    var ra = J.analyzeStatic(NARRATIVE_A, 'en');
+    var rb = J.analyzeStatic(NARRATIVE_B, 'en');
+    var html = '<div style="overflow-x:auto;"><table class="wall"><thead><tr>' +
+      '<th>组别</th><th>词数</th><th>名词占比</th><th>动词密度</th><th>介词密度</th><th>弱化动词占比</th><th>抽象名词占比</th>' +
+      '</tr></thead><tbody>' +
+      '<tr><td>A 组 · 名词化说法</td><td>' + ra.units + '</td><td><strong>' + fmt(ra.nounRatio) + '%</strong></td><td>' + fmt(ra.verbDensity) + '</td><td>' + fmt(ra.prepDensity) + '%</td><td>' + fmt(ra.weakRatio) + '%</td><td>' + fmt(ra.abstractRatio) + '%</td></tr>' +
+      '<tr><td>B 组 · 动词化改写</td><td>' + rb.units + '</td><td><strong>' + fmt(rb.nounRatio) + '%</strong></td><td>' + fmt(rb.verbDensity) + '</td><td>' + fmt(rb.prepDensity) + '%</td><td>' + fmt(rb.weakRatio) + '%</td><td>' + fmt(rb.abstractRatio) + '%</td></tr>' +
+      '</tbody></table></div>' +
+      '<h3>名词占比对照</h3>' + bars([
+        { label: 'A 组 · 名词化说法', value: ra.nounRatio, cls: '' },
+        { label: 'B 组 · 动词化改写', value: rb.nounRatio, cls: 'orange' },
+        { label: '一般文本参照', value: 28, cls: '' },
+        { label: '科技英语参照', value: 44, cls: '' }
+      ]) +
+      '<div class="note green"><strong>对照结论：</strong>同一意思，名词化说法名词占比 ' + fmt(ra.nounRatio) + '%、动词化改写 ' + fmt(rb.nounRatio) + '%。名词一多，介词跟着多、动词跟着弱——<strong>名词化、介词优势、动词弱化是连在一起的一串现象</strong>，不是孤立的三个知识点。</div>';
+    $('compareResult').innerHTML = html;
+  });
+
+  /* ================= 后端连接状态 ================= */
+  async function checkBackend() {
+    try {
+      await api('/api/submissions?chapter=ch7');
+      $('backendStatus').innerHTML = '<span class="dot ok"></span>已连接云端数据库';
+      return true;
+    } catch (e) {
+      $('backendStatus').innerHTML = '<span class="dot warn"></span>未连接后端：仅本地分析可用（部署后自动连接）';
+      return false;
+    }
+  }
+
+  /* ================= 3. 学生动手 ================= */
+  var myLastResult = null;
+  var myLastLang = 'en';
+  $('btnAnalyzeMine').addEventListener('click', function () {
+    var text = $('myText').value;
+    var lang = document.querySelector('input[name="myLang"]:checked').value;
+    if (!text.trim()) {
+      $('myResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>';
+      $('mySentences').innerHTML = '';
+      return;
+    }
+    var r = J.analyzeStatic(text, lang);
+    myLastResult = r;
+    myLastLang = lang;
+    if (lang === 'zh') {
+      $('myResult').innerHTML = zhCards(r) +
+        '<p class="subtitle">中文对照：这段中文动词密度 ' + fmt(r.verbDensity) + ' 个/句（教材 201 组中文实测 2.88 个/句，第七章 3.4、第八章 2.41），动词重叠式 ' + r.reduplications + ' 处，范畴词 ' + r.categoryWords + ' 个。名词占比是针对英文的指标，中文结果只作对照、<strong>不提交</strong>到班级数据墙。</p>';
+      $('mySentences').innerHTML = sentenceTableZh(r);
+      $('btnSubmitMine').disabled = true;
+      $('submitMsg').textContent = '中文结果不提交：班级数据墙只汇总英文名词占比。';
+      $('submitMsg').className = 'msg';
+      return;
+    }
+    $('myResult').innerHTML = enCards(r) +
+      '<h3>与教材参照值对比</h3>' + bars([
+        { label: '一般文本参照', value: 28, cls: '' },
+        { label: '你的文本', value: r.nounRatio, cls: 'green' },
+        { label: '201 组例句实测', value: 29.71, cls: '' },
+        { label: '科技英语参照', value: 44, cls: 'orange' }
+      ]) +
+      '<p class="subtitle">你的文本名词占比 ' + fmt(r.nounRatio) + '%（' + staticLevel(r.nounRatio) + '），动词密度 ' + fmt(r.verbDensity) + ' 个/句，介词密度 ' + fmt(r.prepDensity) + '%，九介词占比 ' + fmt(r.ninePrepRatio) + '%，弱化动词占比 ' + fmt(r.weakRatio) + '%，抽象名词占比 ' + fmt(r.abstractRatio) + '%。想想它属于哪种文体，数字对不对得上。</p>';
+    $('mySentences').innerHTML = sentenceTableEn(r);
+    $('btnSubmitMine').disabled = false;
+    $('submitMsg').textContent = '';
+    $('submitMsg').className = 'msg';
+  });
+
+  $('btnSubmitMine').addEventListener('click', async function () {
+    if (!myLastResult || myLastLang !== 'en') return;
+    var btn = $('btnSubmitMine');
+    btn.disabled = true;
+    try {
+      await api('/api/submissions', {
+        method: 'POST',
+        body: {
+          chapter: 'ch7',
+          nickname: $('myNickname').value.trim() || '匿名',
+          text_lang: 'en',
+          word_count: myLastResult.units,
+          connective_count: myLastResult.nouns,
+          density: myLastResult.nounRatio,
+          avg_sentence_length: myLastResult.avgLen
+        }
+      });
+      $('submitMsg').textContent = '提交成功！已进入班级数据墙。';
+      $('submitMsg').className = 'msg ok';
+      loadWall();
+    } catch (e) {
+      $('submitMsg').textContent = '提交失败：' + e.message + '（请检查网络或后端连接）';
+      $('submitMsg').className = 'msg err';
+      btn.disabled = false;
+    }
+  });
+
+  async function loadWall() {
+    try {
+      var data = await api('/api/submissions?chapter=ch7');
+      var avg = (data.avgDensity === null || data.avgDensity === undefined) ? '' : '，班级平均名词占比 <strong>' + fmt(Number(data.avgDensity)) + '%</strong>';
+      $('wallSummary').innerHTML = '<p>已提交 <strong>' + data.count + '</strong> 人' + avg + '。</p>';
+      var rows = data.items || [];
+      if (!rows.length) {
+        $('wallBody').innerHTML = '<tr><td colspan="7">还没有提交，快来做第一个吧。</td></tr>';
+        return;
+      }
+      $('wallBody').innerHTML = rows.map(function (r) {
+        var t = r.created_at ? new Date(r.created_at).toLocaleString('zh-CN', { hour12: false }) : '';
+        var avgL = (r.avg_sentence_length === null || r.avg_sentence_length === undefined) ? '—' : fmt(Number(r.avg_sentence_length));
+        return '<tr><td>' + esc(r.nickname || '匿名') + '</td><td>' + (r.text_lang === 'zh' ? '中文' : '英文') + '</td><td>' + r.word_count + '</td><td>' + avgL + '</td><td>' + r.connective_count + '</td><td>' + fmt(Number(r.density)) + '%</td><td>' + esc(t) + '</td></tr>';
+      }).join('');
+    } catch (e) {
+      $('wallSummary').innerHTML = '<p class="msg err">班级数据墙未连接：' + esc(e.message) + '</p>';
+      $('wallBody').innerHTML = '<tr><td colspan="7">未连接后端</td></tr>';
+    }
+  }
+  $('btnRefreshWall').addEventListener('click', loadWall);
+
+  $('btnClear').addEventListener('click', async function () {
+    var pin = $('clearPin').value.trim();
+    if (!pin) {
+      $('clearMsg').textContent = '请先输入教师 PIN。';
+      $('clearMsg').className = 'msg err';
+      return;
+    }
+    if (!window.confirm('确定要清空第七、八章合并实验室的全部班级数据吗？提交、投票、小测记录都会被删除，不可恢复。第三、四、五、六章的数据不受影响。')) return;
+    try {
+      await api('/api/clear', { method: 'POST', body: { pin: pin, chapter: 'ch7' } });
+      $('clearMsg').textContent = '已清空。';
+      $('clearMsg').className = 'msg ok';
+      $('clearPin').value = '';
+      loadWall();
+      loadVotes();
+      loadStats();
+    } catch (e) {
+      $('clearMsg').textContent = '清空失败：' + e.message;
+      $('clearMsg').className = 'msg err';
+    }
+  });
+
+  /* ================= 4. 验证环节 ================= */
+  var CHOICE_LABEL = { confirm: '证实', refute: '证伪', unsure: '存疑' };
+  function renderHyps() {
+    var html = '';
+    HYPS.forEach(function (h) {
+      html += '<h3>' + esc(h.title) + '</h3>';
+      html += '<p><strong>数据怎么说：</strong>' + esc(h.dataSay) + '</p>';
+      html += '<div class="vote-btns">' +
+        '<button class="btn small" type="button" data-h="' + h.id + '" data-choice="confirm">证实</button>' +
+        '<button class="btn small secondary" type="button" data-h="' + h.id + '" data-choice="refute">证伪</button>' +
+        '<button class="btn small secondary" type="button" data-h="' + h.id + '" data-choice="unsure">存疑</button>' +
+        '</div>';
+      html += '<div id="voteBars-' + h.id + '"><p class="subtitle">正在加载票数…</p></div>';
+    });
+    $('hypotheses').innerHTML = html;
+    document.querySelectorAll('#hypotheses [data-h]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var h = btn.getAttribute('data-h');
+        var choice = btn.getAttribute('data-choice');
+        try {
+          await api('/api/votes', { method: 'POST', body: { hypothesis: h, choice: choice, chapter: 'ch7' } });
+          loadVotes();
+        } catch (e) {
+          window.alert('投票失败：' + e.message);
+        }
+      });
+    });
+  }
+
+  async function loadVotes() {
+    try {
+      var data = await api('/api/votes?chapter=ch7');
+      HYPS.forEach(function (h) {
+        var t = (data.tally && data.tally[h.id]) || { confirm: 0, refute: 0, unsure: 0, total: 0 };
+        var el = $('voteBars-' + h.id);
+        if (!el) return;
+        if (!t.total) {
+          el.innerHTML = '<p class="subtitle">还没有投票。</p>';
+          return;
+        }
+        el.innerHTML = ['confirm', 'refute', 'unsure'].map(function (c) {
+          var pct = Math.round((t[c] / t.total) * 100);
+          var cls = c === 'confirm' ? 'green' : (c === 'refute' ? 'orange' : '');
+          return '<div class="bar-row"><span>' + CHOICE_LABEL[c] + ' ' + t[c] + ' 票</span>' +
+            '<div class="bar"><i class="' + cls + '" style="width:' + Math.max(1, pct) + '%"></i></div>' +
+            '<span class="bar-val">' + pct + '%</span></div>';
+        }).join('') + '<p class="subtitle">共 ' + t.total + ' 票</p>';
+      });
+    } catch (e) {
+      HYPS.forEach(function (h) {
+        var el = $('voteBars-' + h.id);
+        if (el) el.innerHTML = '<p class="msg err">票数未连接：' + esc(e.message) + '</p>';
+      });
+    }
+  }
+
+  /* ================= 6. 课堂小测（含查看正确答案） ================= */
+  var quizAnswers = [null, null, null, null, null];
+  var quizSeen = [false, false, false, false, false];
+  var quizShown = [false, false, false, false, false];
+  var quizSubmitted = false;
+  var quizAllShown = false;
+
+  function quizExplainVisible(qi) {
+    return quizShown[qi] || quizAnswers[qi] !== null;
+  }
+  function refreshQuizExplain(qi) {
+    var ex = $('explain' + qi);
+    if (!ex) return;
+    if (quizExplainVisible(qi)) ex.classList.add('show');
+    else ex.classList.remove('show');
+    var btn = document.querySelector('#quizBox [data-reveal="' + qi + '"]');
+    if (btn) btn.textContent = quizShown[qi] ? '收起答案' : '查看正确答案';
+    var correctBtn = document.querySelector('#quizBox [data-q="' + qi + '"][data-o="' + QUIZ[qi].answer + '"]');
+    if (correctBtn) {
+      if (quizShown[qi] && quizAnswers[qi] === null) correctBtn.classList.add('correct');
+      else if (quizAnswers[qi] === null) correctBtn.classList.remove('correct');
+    }
+  }
+  function renderQuiz() {
+    var html = '';
+    QUIZ.forEach(function (q, qi) {
+      html += '<h3>' + esc(q.q) + '</h3>';
+      q.opts.forEach(function (opt, oi) {
+        html += '<button class="quiz-opt" type="button" data-q="' + qi + '" data-o="' + oi + '">' + esc(opt) + '</button>';
+      });
+      html += '<button class="btn small secondary" type="button" data-reveal="' + qi + '">查看正确答案</button>';
+      html += '<p class="explain" id="explain' + qi + '">' + esc(q.explain) + '</p>';
+    });
+    $('quizBox').innerHTML = html;
+    document.querySelectorAll('#quizBox .quiz-opt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = Number(btn.getAttribute('data-q'));
+        var oi = Number(btn.getAttribute('data-o'));
+        if (quizAnswers[qi] !== null) return;
+        quizAnswers[qi] = oi;
+        var q = QUIZ[qi];
+        document.querySelectorAll('#quizBox [data-q="' + qi + '"]').forEach(function (b) {
+          b.disabled = true;
+          var boi = Number(b.getAttribute('data-o'));
+          if (boi === q.answer) b.classList.add('correct');
+          else if (boi === oi) b.classList.add('wrong');
+        });
+        if (quizSeen[qi]) {
+          $('explain' + qi).textContent = q.explain + '（本题查看过答案，计为未答对。）';
+        }
+        refreshQuizExplain(qi);
+        if (quizAnswers.every(function (a) { return a !== null; })) showQuizResult();
+      });
+    });
+    document.querySelectorAll('#quizBox [data-reveal]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = Number(btn.getAttribute('data-reveal'));
+        quizSeen[qi] = true;
+        quizShown[qi] = !quizShown[qi];
+        refreshQuizExplain(qi);
+      });
+    });
+  }
+
+  $('btnToggleAllAnswers').addEventListener('click', function () {
+    quizAllShown = !quizAllShown;
+    QUIZ.forEach(function (q, qi) {
+      if (quizAllShown) quizSeen[qi] = true;
+      quizShown[qi] = quizAllShown;
+      refreshQuizExplain(qi);
+    });
+    $('btnToggleAllAnswers').textContent = quizAllShown ? '收起全部答案' : '查看全部答案';
+  });
+
+  function showQuizResult() {
+    var score = 0;
+    quizAnswers.forEach(function (a, i) { if (a === QUIZ[i].answer && !quizSeen[i]) score++; });
+    var cheer = score === 5 ? '满分！静态与动态、抽象与具体已经掌握了。'
+      : score >= 3 ? '不错！再想想错的那几题。'
+      : score >= 1 ? '刚起步，别灰心，回看数据实验室再试一次。'
+      : '别灰心，先回看理论导读和数据实验室，下节课再测一次。';
+    $('quizResult').innerHTML =
+      '<div class="note green"><strong>得分 ' + score + ' / 5</strong> —— ' + cheer + '</div>' +
+      '<label for="quizNickname">昵称 / 学号后两位（提交得分用）</label>' +
+      '<input type="text" id="quizNickname" maxlength="20" placeholder="例如：小林 / 07">' +
+      '<div><button class="btn" id="btnSubmitQuiz" type="button">提交得分</button></div>' +
+      '<p class="msg" id="quizSubmitMsg"></p>';
+    $('btnRetakeQuiz').style.display = '';
+    $('btnSubmitQuiz').addEventListener('click', async function () {
+      if (quizSubmitted) return;
+      quizSubmitted = true;
+      try {
+        await api('/api/quiz', {
+          method: 'POST',
+          body: { chapter: 'ch7', nickname: $('quizNickname').value.trim() || '匿名', score: score, answers: quizAnswers.slice() }
+        });
+        $('quizSubmitMsg').textContent = '得分已提交。';
+        $('quizSubmitMsg').className = 'msg ok';
+      } catch (e) {
+        $('quizSubmitMsg').textContent = '提交失败：' + e.message;
+        $('quizSubmitMsg').className = 'msg err';
+        quizSubmitted = false;
+      }
+    });
+  }
+
+  $('btnRetakeQuiz').addEventListener('click', function () {
+    quizAnswers = [null, null, null, null, null];
+    quizSeen = [false, false, false, false, false];
+    quizShown = [false, false, false, false, false];
+    quizSubmitted = false;
+    quizAllShown = false;
+    $('btnToggleAllAnswers').textContent = '查看全部答案';
+    $('btnRetakeQuiz').style.display = 'none';
+    $('quizResult').innerHTML = '';
+    renderQuiz();
+  });
+
+  /* ================= 8. 教师统计 ================= */
+  function statCard(label, value) {
+    return '<div class="metric"><div class="num">' + esc(String(value)) + '</div><div class="lbl">' + esc(label) + '</div></div>';
+  }
+  function countBars(rows) {
+    var max = 0;
+    rows.forEach(function (r) { if (r.value > max) max = r.value; });
+    if (max === 0) max = 1;
+    return rows.map(function (r) {
+      var w = Math.max(1, Math.round((r.value / max) * 100));
+      return '<div class="bar-row"><span>' + esc(r.label) + '</span>' +
+        '<div class="bar"><i style="width:' + w + '%"></i></div>' +
+        '<span class="bar-val">' + r.value + '</span></div>';
+    }).join('');
+  }
+  async function loadStats() {
+    var box = $('statsBox');
+    box.innerHTML = '<p>正在加载统计…</p>';
+    try {
+      var d = await api('/api/stats?chapter=ch7');
+      var html = '<div class="stat-cards">' +
+        statCard('提交人数', d.submissionCount) +
+        statCard('班级平均名词占比', fmt(d.avgDensity) + '%') +
+        statCard('小测人数', d.quizCount) +
+        statCard('小测平均分', fmt(d.avgScore) + ' / 5') +
+        '</div>';
+      html += '<h3>提交语言分布（份数）</h3>' + countBars([
+        { label: '英文文本', value: d.byLang.en },
+        { label: '中文文本', value: d.byLang.zh }
+      ]);
+      html += '<h3>投票分布</h3>';
+      ['H1', 'H2', 'H3'].forEach(function (h) {
+        var t = d.voteDist[h] || { confirm: 0, refute: 0, unsure: 0, total: 0 };
+        html += '<p><strong>' + h + '</strong>（共 ' + t.total + ' 票）：证实 ' + t.confirm + ' · 证伪 ' + t.refute + ' · 存疑 ' + t.unsure + '</p>';
+      });
+      html += '<h3>小测得分分布（人数）</h3>' + countBars([
+        { label: '0 分', value: d.scoreDist[0] || 0 },
+        { label: '1 分', value: d.scoreDist[1] || 0 },
+        { label: '2 分', value: d.scoreDist[2] || 0 },
+        { label: '3 分', value: d.scoreDist[3] || 0 },
+        { label: '4 分', value: d.scoreDist[4] || 0 },
+        { label: '5 分', value: d.scoreDist[5] || 0 }
+      ]);
+      box.innerHTML = html;
+    } catch (e) {
+      box.innerHTML = '<p class="msg err">统计未连接：' + esc(e.message) + '</p>';
+    }
+  }
+  $('btnRefreshStats').addEventListener('click', loadStats);
+
+  /* ================= 9. 静态指数模型 ================= */
+  $('btnModelSingle').addEventListener('click', function () {
+    var text = $('modelText').value;
+    var lang = document.querySelector('input[name="modelLang"]:checked').value;
+    if (!text.trim()) {
+      $('modelSingleResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>';
+      return;
+    }
+    var r = J.analyzeStatic(text, lang);
+    if (lang === 'zh') {
+      $('modelSingleResult').innerHTML = zhCards(r) +
+        '<p class="subtitle">中文不测静态指数：汉语多用动词、叙述呈动态，这段中文动词密度 ' + fmt(r.verbDensity) + ' 个/句、范畴词 ' + r.categoryWords + ' 个。想看静态指数，请贴英文。</p>' +
+        sentenceTableZh(r);
+      return;
+    }
+    $('modelSingleResult').innerHTML = enCards(r) +
+      '<p class="subtitle">静态指数（名词占比）<strong>' + fmt(r.nounRatio) + '%</strong>（' + staticLevel(r.nounRatio) + '）；一般文本参照 28%、科技英语参照 44%、教材 201 组例句实测 29.71%。</p>' +
+      sentenceTableEn(r);
+  });
+
+  $('btnModelPair').addEventListener('click', function () {
+    var enText = $('modelPairEn').value;
+    var zhText = $('modelPairZh').value;
+    var dir = document.querySelector('input[name="modelDir"]:checked').value;
+    if (!enText.trim() || !zhText.trim()) {
+      $('modelPairResult').innerHTML = '<p class="msg err">请把英文和中文两边都贴上。</p>';
+      return;
+    }
+    var re = J.analyzeStatic(enText, 'en');
+    var rz = J.analyzeStatic(zhText, 'zh');
+    var verdict = '';
+    var good = false;
+    if (dir === 'en2zh') {
+      if (re.nounRatio >= 28 && rz.verbDensity >= 2) {
+        verdict = '英文名词占比 ' + fmt(re.nounRatio) + '%（' + staticLevel(re.nounRatio) + '）→ 中文动词密度 ' + fmt(rz.verbDensity) + ' 个/句：英译汉把名词化、抽象说法换成了动词连用或具体表达，符合“静态转动态、化虚为实”。';
+        good = true;
+      } else {
+        verdict = '英文名词占比 ' + fmt(re.nounRatio) + '%，中文动词密度 ' + fmt(rz.verbDensity) + ' 个/句。英译汉时，英文的名词化、抽象名词通常要转成中文的动词、范畴词或形象性词语——对照一下你的译文有没有这样处理。';
+      }
+    } else {
+      if (re.nounRatio >= 28 && rz.verbDensity >= 2) {
+        verdict = '中文动词密度 ' + fmt(rz.verbDensity) + ' 个/句 → 英文名词占比 ' + fmt(re.nounRatio) + '%（' + staticLevel(re.nounRatio) + '）：汉译英把动词连用换成了名词化、静态说法，做到了英汉词类与句式转换。';
+        good = true;
+      } else {
+        verdict = '中文动词密度 ' + fmt(rz.verbDensity) + ' 个/句，英文名词占比 ' + fmt(re.nounRatio) + '%。汉译英时，中文的动词连用常常要换成英文的名词化、施事者名词或介词短语——对照一下你的译文有没有这样处理。';
+      }
+    }
+    var html = '<h3>英文</h3>' + enCards(re);
+    html += '<h3>中文</h3>' + zhCards(rz);
+    html += '<div class="note' + (good ? ' green' : '') + '"><strong>对照结论：</strong>' + esc(verdict) + '</div>';
+    $('modelPairResult').innerHTML = html;
+  });
+
+  function renderModelRef() {
+    var r = J.analyzeExamples(EXAMPLES);
+    var rows = [
+      { label: '教材 201 组例句（英文）', en: r.enAll },
+      { label: '第七章 103 组（英文）', en: r.enCh7 },
+      { label: '第八章 98 组（英文）', en: r.enCh8 }
+    ].map(function (g) {
+      return '<tr><td>' + esc(g.label) + '</td><td>' + g.en.sentences + '</td><td><strong>' + fmt(g.en.nounRatio) + '%</strong>（' + staticLevel(g.en.nounRatio) + '）</td><td>' + fmt(g.en.verbDensity) + '</td><td>' + fmt(g.en.prepDensity) + '%</td><td>' + fmt(g.en.ninePrepRatio) + '%</td><td>' + fmt(g.en.weakRatio) + '%</td><td>' + fmt(g.en.abstractRatio) + '%</td></tr>';
+    }).join('');
+    rows += '<tr><td>教材 197 组中文译文（按组计）</td><td>' + r.zhAll.sentences + '</td><td>—（动词密度 <strong>' + fmt(r.zhAll.verbDensity) + '</strong> 个/句）</td><td>' + r.zhAll.verbs + ' 个动词</td><td>—</td><td>—</td><td>—</td><td>范畴词使用率 ' + fmt(r.zhAll.categoryGroupRatio) + '%</td></tr>';
+    $('modelRefTable').innerHTML = '<div style="overflow-x:auto;"><table class="wall"><thead><tr>' +
+      '<th>参照组</th><th>句子数</th><th>名词占比（静态指数）</th><th>动词密度</th><th>介词密度</th><th>九介词占比</th><th>弱化动词占比</th><th>抽象名词占比</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="subtitle">教材 201 组英文名词占比 29.71%、中文动词密度 2.88 个/句：英语多用名词、叙述呈静态，汉语多用动词、叙述呈动态。化虚为实 ' + r.direction.huaxu + ' 组、化实为虚 ' + r.direction.huashi + ' 组。</p>';
+  }
+  $('btnModelRef').addEventListener('click', renderModelRef);
+  renderModelRef();
+
+  /* ================= 初始化 ================= */
+  renderHyps();
+  renderQuiz();
+  initGate();
+})();
+</script>
+</body>
+</html>
