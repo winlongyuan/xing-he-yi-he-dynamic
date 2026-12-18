@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>间接与直接 · 替换与重复 · 综述 · 课堂数据互动实验室（动态版）| 英汉语言对比数据工程 第九、十章+综述</title>
+<style>
+  :root {
+    --ink: #1c2b3a;
+    --brand: #14557e;
+    --brand-dark: #0e3d5c;
+    --accent: #c96a1b;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --line: #d7e0e8;
+    --muted: #5a6b7a;
+    --good: #1e7d4f;
+    --bad: #b3261e;
+    --bar-bg: #e8eef3;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header.topbar {
+    background: var(--brand-dark);
+    color: #fff;
+    padding: 28px 20px 22px;
+    text-align: center;
+  }
+  header.topbar h1 { margin: 0 0 8px; font-size: 1.7rem; line-height: 1.4; }
+  header.topbar p { margin: 4px 0; opacity: 0.92; font-size: 1rem; }
+  header.topbar a.back-link { color: #fff; }
+  .topbar-row {
+    display: flex; justify-content: center; align-items: center;
+    gap: 14px; flex-wrap: wrap; margin-top: 12px;
+  }
+  .lang-toggle {
+    background: #fff; color: var(--brand-dark); border: none;
+    font-size: 1rem; font-weight: 700; padding: 8px 18px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .backend-status {
+    font-size: 0.95rem; background: rgba(255,255,255,0.14);
+    padding: 6px 14px; border-radius: 999px;
+  }
+  .backend-status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .dot.ok { background: #58d68d; }
+  .dot.warn { background: #f5b041; }
+  nav.mainnav {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--brand); color: #fff;
+    display: flex; flex-wrap: wrap; justify-content: center;
+    padding: 0 8px;
+  }
+  nav.mainnav a {
+    color: #fff; text-decoration: none; font-size: 1rem;
+    padding: 12px 14px; display: block;
+  }
+  nav.mainnav a:hover { background: var(--brand-dark); }
+  nav.coursenav {
+    background: #fdf6ec; color: var(--ink);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 8px; padding: 12px 8px; border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+  }
+  nav.coursenav span { font-weight: 700; color: var(--accent); }
+  nav.coursenav a {
+    color: var(--brand-dark); text-decoration: none; font-weight: 700;
+    padding: 6px 16px; border: 1.5px solid var(--brand); border-radius: 999px;
+    background: #fff;
+  }
+  nav.coursenav a:hover { background: var(--brand); color: #fff; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+  section.card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 24px 22px; margin-bottom: 26px;
+  }
+  section.card h2 {
+    margin: 0 0 6px; font-size: 1.45rem; color: var(--brand-dark);
+    border-bottom: 3px solid var(--accent); padding-bottom: 8px;
+  }
+  section.card h3 { margin: 22px 0 8px; font-size: 1.15rem; color: var(--brand); }
+  .subtitle { color: var(--muted); font-size: 0.98rem; margin: 0 0 14px; }
+  .note {
+    background: #fdf6ec; border-left: 5px solid var(--accent);
+    padding: 12px 16px; border-radius: 6px; margin: 14px 0; font-size: 0.98rem;
+  }
+  .note.blue { background: #eef5fb; border-left-color: var(--brand); }
+  .note.green { background: #edf7f1; border-left-color: var(--good); }
+  .btn {
+    background: var(--brand); color: #fff; border: none; cursor: pointer;
+    font-size: 1.05rem; font-weight: 700; padding: 12px 24px;
+    border-radius: 8px; margin: 6px 6px 6px 0;
+  }
+  .btn:hover { background: var(--brand-dark); }
+  .btn.secondary { background: #e8eef3; color: var(--brand-dark); }
+  .btn.warn { background: var(--bad); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.small { font-size: 0.95rem; padding: 8px 16px; }
+  input[type="text"], input[type="number"], textarea, select {
+    font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line);
+    border-radius: 8px; width: 100%; font-family: inherit;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  label { font-weight: 700; display: block; margin: 12px 0 6px; }
+  .radio-row { display: flex; gap: 20px; align-items: center; margin: 6px 0; }
+  .radio-row label { display: inline; font-weight: 400; margin: 0; }
+  .text-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 12px 0; }
+  .text-cols.two { grid-template-columns: repeat(2, 1fr); }
+  .text-card {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 14px;
+    background: #fbfcfe;
+  }
+  .text-card .tag {
+    display: inline-block; font-size: 0.85rem; font-weight: 700;
+    background: var(--brand); color: #fff; border-radius: 999px; padding: 2px 10px;
+    margin-bottom: 8px;
+  }
+  .text-card .tag.zh { background: var(--accent); }
+  .text-card p { margin: 6px 0; }
+  .text-card .en-text { font-size: 1.02rem; }
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0;
+  }
+  .metric {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 10px;
+    text-align: center; background: #fff;
+  }
+  .metric .num { font-size: 1.6rem; font-weight: 800; color: var(--brand-dark); line-height: 1.2; }
+  .metric .lbl { font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+  .metric.hl { border-color: var(--accent); background: #fdf6ec; }
+  .metric.hl .num { color: var(--accent); }
+  .bar-row { display: grid; grid-template-columns: 190px 1fr 64px; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.98rem; }
+  .bar { height: 22px; background: var(--bar-bg); border-radius: 5px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--brand); border-radius: 5px; min-width: 2px; }
+  .bar > i.orange { background: var(--accent); }
+  .bar > i.green { background: var(--good); }
+  .bar-val { text-align: right; font-weight: 700; }
+  details { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+  summary { cursor: pointer; font-weight: 700; color: var(--brand); font-size: 1.05rem; }
+  table.wall { width: 100%; border-collapse: collapse; font-size: 0.98rem; margin-top: 10px; }
+  table.wall th, table.wall td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  table.wall th { background: #eef5fb; }
+  .vote-btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; margin: 8px 0;
+    background: #fbfcfe; border: 1.5px solid var(--line); color: var(--ink);
+    font-size: 1.02rem; padding: 12px 16px; border-radius: 8px; cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--brand); }
+  .quiz-opt:disabled { cursor: default; opacity: 0.75; }
+  .quiz-opt.correct { border-color: var(--good); background: #edf7f1; }
+  .quiz-opt.wrong { border-color: var(--bad); background: #fdecea; }
+  .explain { font-size: 0.98rem; margin: 6px 0 14px; display: none; }
+  .explain.show { display: block; }
+  .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 0.92rem; padding: 10px 16px 40px; }
+  .msg { margin: 10px 0; font-weight: 700; }
+  .msg.ok { color: var(--good); }
+  .msg.err { color: var(--bad); }
+  .cls-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .cls-btns .btn { margin: 0; }
+  .cls-btns .btn:disabled { opacity: 0.55; }
+  .cls-btns .btn.picked-correct { background: var(--good); color: #fff; }
+  .cls-btns .btn.picked-wrong { background: var(--bad); color: #fff; }
+  .sent-row { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .sent-row:last-child { border-bottom: none; }
+  .sent-row .en-text { font-size: 1.05rem; }
+  .sent-row .zh-text { color: var(--muted); font-size: 0.98rem; margin: 4px 0; }
+  .sent-row .fb { font-size: 0.98rem; margin: 6px 0 0; display: none; }
+  .sent-row .fb.show { display: block; }
+  .sent-row .fb.ok { color: var(--good); font-weight: 700; }
+  .sent-row .fb.no { color: var(--bad); font-weight: 700; }
+  .module-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+  .module-tabs .btn { margin: 0; }
+  .module-tabs .btn.active { background: var(--accent); color: #fff; }
+  .shard-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 10px 0; }
+  .shard-row .field { flex: 1 1 200px; }
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    .text-cols, .text-cols.two { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    .bar-row { grid-template-columns: 130px 1fr 56px; }
+    section.card { padding: 18px 14px; }
+    nav.mainnav a { padding: 10px 8px; font-size: 0.95rem; }
+  }
+  /* 课堂口令门：未解锁时隐藏全部课件内容，只显示口令卡 */
+  body.locked header, body.locked nav, body.locked main { display: none; }
+  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .gate-card { max-width: 480px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08); }
+  .gate-card h1 { font-size: 1.35rem; margin: 0 0 8px; }
+  .gate-card p { color: var(--muted); }
+  .gate-card label { display: block; font-weight: 700; margin: 14px 0 6px; }
+  .gate-card input { width: 100%; box-sizing: border-box; font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; }
+  .gate-card .btn { margin-top: 14px; }
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h1>间接与直接 · 替换与重复 · 综述 · 课堂数据互动实验室</h1>
+    <p>《英汉语言对比数据工程》第九、十章+综述合并实验室 · 动态版</p>
+    <p>请输入课堂口令进入实验室（口令由老师在课上公布）。</p>
+    <form id="gateForm">
+      <label for="gatePin">课堂口令</label>
+      <input type="password" id="gatePin" autocomplete="off" placeholder="请输入课堂口令">
+      <button class="btn" id="gateBtn" type="submit">进入实验室</button>
+      <p class="msg" id="gateMsg"></p>
+    </form>
+  </div>
+</div>
+
+<header class="topbar">
+  <h1>间接与直接 · 替换与重复 · 综述 · 课堂数据互动实验室</h1>
+  <p>Indirect vs. Direct / Substitutive vs. Repetitive / Modes of Expression — 《英汉语言对比数据工程》第九、十章+综述合并实验室</p>
+  <p>教材：连淑能《英汉对比研究》第九章（第 188–220 页）、第十章（第 221–271 页）与综述（第 272–279 页） · 适用：翻译专业 / 智能翻译工程</p>
+  <p><a class="back-link" href="jingtai-chouxiang.html">← 第七、八章：静态与动态 · 抽象与具体</a></p>
+  <div class="topbar-row">
+    <button class="lang-toggle" id="langToggle" type="button">EN</button>
+    <span class="backend-status" id="backendStatus"><span class="dot warn"></span>正在连接云端数据库…</span>
+  </div>
+</header>
+
+<nav class="mainnav">
+  <a href="#theory" data-i18n="nav_theory">理论导读</a>
+  <a href="#lab" data-i18n="nav_lab">数据实验室</a>
+  <a href="#mine" data-i18n="nav_mine">学生动手</a>
+  <a href="#verify" data-i18n="nav_verify">验证环节</a>
+  <a href="#discuss" data-i18n="nav_discuss">课堂讨论</a>
+  <a href="#quiz" data-i18n="nav_quiz">课堂小测</a>
+  <a href="#guide" data-i18n="nav_guide">教师指南</a>
+  <a href="#stats" data-i18n="nav_stats">教师统计</a>
+  <a href="#model" data-i18n="nav_model">间接指数</a>
+</nav>
+
+<nav class="coursenav">
+  <span>章节导航：</span>
+  <a href="index.html">第三章 形合与意合</a><span>|</span>
+  <a href="fanfu-yujian.html">第四章 繁复与简短</a><span>|</span>
+  <a href="wucheng-yujian.html">第五章 物称与人称</a><span>|</span>
+  <a href="beidong-zhudong.html">第六章 被动与主动</a><span>|</span>
+  <a href="jingtai-chouxiang.html">第七、八章 静态与动态 · 抽象与具体</a><span>|</span>
+  <span>第九、十章+综述 间接与直接 · 替换与重复（本章）</span>
+</nav>
+
+<main>
+<section class="card" id="theory">
+  <h2 data-i18n="sec_theory">1 · 理论导读</h2>
+  <p class="subtitle">三模块同页：第九章看“绕不绕”，第十章看“重不重复”，综述把全书收成理性与悟性两条线。Theory first, then verify with data.</p>
+  <div class="module-tabs" role="tablist" aria-label="模块切换">
+    <button class="btn active" type="button" data-module-tab="ch9">模块一 · 第九章《间接与直接》</button>
+    <button class="btn secondary" type="button" data-module-tab="ch10">模块二 · 第十章《替换与重复》</button>
+    <button class="btn secondary" type="button" data-module-tab="zs">模块三 · 综述《英汉语言常用的表达方式》</button>
+  </div>
+
+  <div data-module-panel="ch9">
+    <h3>核心论点 · 英语表达倾向间接、婉约，汉语表达倾向直接、明快（第九章）</h3>
+    <p>差异主要见于英语比汉语更多使用委婉、含蓄和迁回的表达方式；汉语表示客气礼貌时，较常使用敬辞、谦辞或婉言。</p>
+    <h3>一、委婉（Euphemism）</h3>
+    <p>用婉转、间接的方式谈论不宜直言的人或事物。英汉都有委婉语（死亡、上厕所、怀孕等），但英语数量更多、使用更频繁、范围更广：官方委婉语（economic adjustment 代替 economic crisis、underprivileged、inner city、liquidation）、职业委婉语（meat technologist = butcher、funeral director、law enforcement officer）、学校委婉语（lie → difficulty in distinguishing between imaginary and factual material）、各种事物委婉语（predriven classic、industrial action、golden years）。委婉可以避免难堪、调节关系，过多则闪烁其词、掩盖事实——CIA 用 terminate with extreme prejudice 代替 murder 就是危险的误导。</p>
+    <h3>二、含蓄（Implicitness）</h3>
+    <p><strong>低调陈述（understatement）：</strong>大事化小、轻描淡写，英国有 the home of understatement 之誉；rather、quite、a bit、all right、not bad、nice 常是低调词。<strong>间接肯定（litotes）：</strong>用否定强调反义，not bad、no small、cannot be overestimated；汉语较多直接肯定。<strong>委婉否定：</strong>转移否定（I don't think…）、肯定形式表否定（You could have come at a better time. / I wish she would come.）。<strong>婉转暗示：</strong>含而不露、留下弦外之音，如 You might have been more careful.</p>
+    <h3>三、迁回（Periphrasis）</h3>
+    <p>用较多、较长或不清的词语表达简短词语就能说清的意思：合成介词（as a consequence of、in accordance with）、被动式与非人称表达、官样文章与行话（gobbledygook）。The answer is in the negative. 就是 No.；Please cause an investigation to be made… 就是 Please find out the truth. 汉语用词具体明确，力戒晦涩虚泛，反对故意拐弯抹角。</p>
+    <h3>汉语的敬辞、谦辞与婉言</h3>
+    <p>敬辞褒扬对方（贵姓、尊夫人、光临、大作、高见、令尊、阁下），谦辞贬抑自己（鄙人、拙著、舍亲、小女、愚见、寒舍），反映“贬己尊人”的人际态度；英语往往没有对应说法，采用较为直接或婉转的说法。汉语婉言如待业/下岗、个人问题、方便、富态、例假、炒鱿鱼，但数量种类不如英语，缺乏政治、经济、外交、战争等题材的委婉语。总的说来汉语注重直言、简明、畅达——孔子说：“辞达而已。”</p>
+  </div>
+
+  <div data-module-panel="ch10" style="display:none;">
+    <h3>核心论点 · 英语尽量避免重复，用替代、省略、变换；汉语习惯重复，讲究整齐匀称（第十章）</h3>
+    <p>除非有意强调或修辞需要，英语总的倾向是尽量避免重复相同的音节、词语或句式；无意图的重复被视为粗心、笨拙、令人厌烦。汉语则常用实称、还原和复说，重复广泛表现在词语调配、句式安排和篇章结构上。</p>
+    <h3>英语避重复三手段</h3>
+    <p><strong>一、替代（Substitution）：</strong>名词性替代（that、one、those、it、the former/the latter）、动词性替代（do、do so、Neither does she）、分句性替代（so/not、if so/if not、vice versa）。“Pronouns were invented to avoid the necessity of repeating nouns”；汉语少用代词、较常重复名词，如 He hated failure; he had conquered <em>it</em>… 汉译重复“失败”。<strong>二、省略（Ellipsis）：</strong>零位替代，并列结构承前省略（Histories make men wise; poets witty…），汉语往往重复这些词语。<strong>三、变换（Variation）：</strong>同义词近义词替换（ask/question/interrogate，addiction/drinking/alcoholism）、同名异称（Mrs. Thatcher 的六种称呼）、上义词替代下义词（Ford → the car，tractor → the vehicle，Africa → the continent）。变换要适度，过分的 elegant variation 同样令人困惑。</p>
+    <h3>汉语重复三形态</h3>
+    <p><strong>一、重叠（Reduplication）：</strong>名词（人人、家家户户、男男女女）、动词（说说、考虑考虑）、形容词（干干净净、雪白雪白）及附加式、象声词重叠，格式远多于英语的 AA 式及元音/辅音变式（bye-bye、ping-pong、walkie-talkie）。李清照“寻寻觅觅，冷冷清清，凄凄惨惨戚戚”连用七对叠字。<strong>二、重复（Repetition）：</strong>词复八种（不懂就是不懂、他说他的我干我的、火车上看书的看书聊天的聊天、穷也有穷的好处、旧是旧、他读书读得很多、爱什么挑什么、写信也好打电话也好）与意复（四字格、谚语、同义合成词）。<strong>三、对偶与排比：</strong>字数相等、句法相似、整齐匀称；汉语排比至少三项、共同词语反复出现，英语 parallelism 可两项、可省略替代。汉译英常省略、融合、回避对偶排比（取之不尽用之不竭 → inexhaustible；“进一步”多省略或变换）。</p>
+  </div>
+
+  <div data-module-panel="zs" style="display:none;">
+    <h3>核心论点 · 英语常用的表达方式源于理性，汉语常用的表达方式源于悟性（综述）</h3>
+    <p>综述把全书收成两条线：英语六点——形合、演绎与突显语序、抽象性、客观性、三段式、确定性；汉语六点——意合、悟性式语篇与自然语序、直觉性与形象性、意向性、整齐匀称与对偶排比、模糊性。原文无印刷对照表，下表按英汉各六点一一镜像归纳。</p>
+    <div style="overflow-x:auto;"><table class="wall">
+      <thead><tr><th>对照维度</th><th>英语常用的表达方式（理性）</th><th>汉语常用的表达方式（悟性）</th></tr></thead>
+      <tbody><tr><td>1 哲学背景与句法组织</td><td>亚里士多德形式逻辑、理性主义；形合法（hypotaxis），形态外露，关联词与显性衔接，主谓协调，低语境依赖，语法“硬”</td><td>儒、道、佛的悟性；意合法（parataxis），重意会轻形式，少用关联词，隐含逻辑，高语境依赖，语法“软”而富弹性</td></tr><tr><td>2 语篇思维与信息顺序</td><td>演绎式，突出主题句，直线性；突显语序、由一般到具体，开门见山，头短尾长，where the argument is going</td><td>领悟式归纳、临摹、螺旋或漫谈式，隐性连贯；自然语序、由具体到一般，层层剥笋，头长尾短，where the argument is coming from</td></tr><tr><td>3 用词取向</td><td>抽象性：以虚表实、抽象词语、名词化，拼音文字信号化、逻辑化</td><td>直觉性与形象性：以实表虚、具体形象词语，汉字象形会意，动词化表达</td></tr><tr><td>4 主客关系</td><td>客观性：主客分明，客体意识，被动式与非人称表达，重事实、数据与经验性证据，低调陈述</td><td>意向性：主客不分，主体意识，主动式、意念被动与人称主语，知情意融合，多主观修饰</td></tr><tr><td>5 结构与审美</td><td>三段论、三位一体影响；主从分明、长短交错、替代变换，尤其三段式A-B-and-C</td><td>阴阳二元、整体思维；整齐匀称、成双成对，对偶排比、平行结构、四字短语，起承转合</td></tr><tr><td>6 确定性与模糊性</td><td>确定性：严谨精确，概念定义明确，形态与句法规则严格，歧义较少，刚性语言</td><td>模糊性：概念界定不精，形态变化缺乏，成分常省略，歧义较多，柔性语言，明晰不足而暗示有余</td></tr></tbody>
+    </table></div>
+    <p class="subtitle">注：综述正文书页272–278、注释延至279；对照表为按原文六点镜像归纳，非教材印刷表。</p>
+  </div>
+
+  <h3>本实验室实测（120 组精选例句，实时计算）</h3>
+  <div class="metric-grid" id="theoryMetrics"><div class="metric"><div class="num">…</div><div class="lbl">正在计算</div></div></div>
+  <div class="note">
+    <strong>教学提示 · 120 组是精选例句，不是随机抽样：</strong>第九章例句专挑委婉、含蓄、迁回，第十章专挑替代、省略、变换与重叠、重复、对偶排比，指标自然偏高。它们用来讲清概念、对照方向，不能直接当作“英语/汉语的平均水平”。真实水平要靠学生自带文本实测：官方文、外交辞令间接指数偏高，日常对话偏低；政论、宣传文中文重复指数偏高，科技说明文偏低。
+  </div>
+</section>
+
+<section class="card" id="lab">
+  <h2 data-i18n="sec_lab">2 · 数据实验室</h2>
+  <p class="subtitle">先给 120 组例句逐句标注，再算指标对照三模块，最后练直言↔委婉、重复↔替代转换。Click to run the numbers.</p>
+  <div class="note blue">
+    <strong>统计口径（全课统一）：</strong>① 英文间接标记 = 委婉词表命中（pass away、underprivileged、industrial action 等）＋低调/含蓄词（rather、quite、somewhat、a bit、not bad 等）＋迁回短语（in accordance with、with a view to、in the negative 等），间接指数 = 间接标记 ÷ 英文总词数 × 100；② 英文替代密度 = 替代词（代词 it/they/this/that、one/ones、do so、the former/the latter、so/not、vice versa 等）÷ 英文总词数 × 100；③ 英文重复率 = 重复出现的实词词次 ÷ 英文总词数 × 100（另报类符/形符比）；④ 中文敬谦婉标记 = 敬辞/谦辞/婉言词表命中数；⑤ 中文重叠处数 = AA/AABB/ABAB 等重叠式正则命中（近似口径）；⑥ 中文重复率 = 重复二字组词次 ÷ 中文字数 × 100；⑦ 中文对偶排比代理指标 = 等长分句对数（逗号/分号分隔、字数相等的相邻分句）。词表与正则都是“近似口径”，拿不准处课堂上由学生人工复核。英文含对照说法全文计入。
+  </div>
+
+  <h3>任务一 · 120 组例句逐句标注（分组完成）</h3>
+  <p class="subtitle">每组例句标两次：英文手段一次、中文手段一次。首次答对才计分，答错可以再试。80 人班级每人约 1–2 组：输入你的编号（1–80），点“只看我的分片”，只做分给你的那几组；做完再切回全部对照。</p>
+  <div class="module-tabs" role="tablist" aria-label="标注模块切换">
+    <button class="btn active" type="button" data-module-tab="ch9">模块一 · 间接与直接（50 组）</button>
+    <button class="btn secondary" type="button" data-module-tab="ch10">模块二 · 替换与重复（50 组）</button>
+    <button class="btn secondary" type="button" data-module-tab="zs">模块三 · 综述（20 组）</button>
+  </div>
+  <div class="shard-row">
+    <div class="field">
+      <label for="shardNo">我的编号（1–80）</label>
+      <input type="number" id="shardNo" min="1" max="80" placeholder="例如：7">
+    </div>
+    <button class="btn small" id="btnShard" type="button">只看我的分片</button>
+    <button class="btn small secondary" id="btnShardAll" type="button">显示全部</button>
+  </div>
+  <p class="msg" id="shardMsg"></p>
+  <p><strong>英文手段首次答对 <span id="clsScoreEn">0</span> / 120 · 中文手段首次答对 <span id="clsScoreZh">0</span> / 120</strong>
+  <button class="btn small secondary" id="btnClsAll" type="button">显示全部答案</button>
+  <button class="btn small secondary" id="btnClsReset" type="button">重新开始</button></p>
+  <div data-module-panel="ch9"><div id="clsGroupsCh9"></div></div>
+  <div data-module-panel="ch10" style="display:none;"><div id="clsGroupsCh10"></div></div>
+  <div data-module-panel="zs" style="display:none;"><div id="clsGroupsZs"></div></div>
+
+  <h3>任务二 · 算指数（三模块对照）</h3>
+  <p class="subtitle">系统按上面的口径实时计算 120 组语料的间接、替代、重复等指标，分第九章、第十章、综述对照。</p>
+  <p><button class="btn" id="btnClsStats" type="button">一键算指数</button></p>
+  <div id="clsStatsResult"></div>
+
+  <h3>任务三 · 转换练习（直言↔委婉 / 重复↔替代 / 对偶↔融合）</h3>
+  <p class="subtitle">先自己改写，再点“显示参考说法”对照。不判对错，课堂讨论。</p>
+  <div id="convList"></div>
+
+  <h3>实验对照 · 官腔迁回说法 vs 平易直言说法</h3>
+  <p class="subtitle">同一意思的两种说法，间接指数、句长差多少？A 组是教材的迁回/官腔说法，B 组是教材的平易改写。</p>
+  <div class="text-cols two">
+    <div class="text-card"><span class="tag">A 组 · 迁回说法（教材原句）</span><p class="en-text" id="cmpTextA"></p></div>
+    <div class="text-card"><span class="tag zh">B 组 · 平易说法（教材改写）</span><p class="en-text" id="cmpTextB"></p></div>
+  </div>
+  <button class="btn" id="btnCompare" type="button">对照两组</button>
+  <div id="compareResult"></div>
+</section>
+
+<section class="card" id="mine">
+  <h2 data-i18n="sec_mine">3 · 学生动手 · 我的数据</h2>
+  <p class="subtitle">粘贴一段文本，先点分析；英文算完可以提交到班级汇总。Your text, your data.</p>
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="myLang" value="en" checked> 英文 English（间接指数、替代密度、重复率）</label>
+    <label><input type="radio" name="myLang" value="zh"> 中文 Chinese（敬谦婉、重叠、重复对照，仅本地计算）</label>
+  </div>
+  <label for="myText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="myText" placeholder="例如：粘贴一段英语新闻、官方声明或课文，再点下面的“分析我的文本”。"></textarea>
+  <div><button class="btn" id="btnAnalyzeMine" type="button" data-i18n="btn_analyze">分析我的文本</button></div>
+  <div id="myResult"></div>
+  <div id="mySentences"></div>
+  <h3>第三步：提交到班级汇总（仅英文）</h3>
+  <p class="subtitle">班级数据墙以间接指数为汇总指标；中文只做敬谦婉与重复对照，不提交（避免两种指标混在同一个班级平均数里）。</p>
+  <label for="myNickname">昵称 / 学号后两位（用于班级数据墙，不收集真实姓名）</label>
+  <input type="text" id="myNickname" maxlength="20" placeholder="例如：小林 / 07">
+  <div><button class="btn" id="btnSubmitMine" type="button" data-i18n="btn_submit" disabled>提交到班级汇总</button></div>
+  <p class="msg" id="submitMsg"></p>
+  <h3>班级数据墙（全班提交，实时同步）</h3>
+  <p><button class="btn small secondary" id="btnRefreshWall" type="button" data-i18n="btn_refresh">刷新数据墙</button></p>
+  <div id="wallSummary"><p>正在加载班级数据…</p></div>
+  <div style="overflow-x:auto;">
+    <table class="wall">
+      <thead><tr><th>昵称</th><th>语言</th><th>词数</th><th>平均句长</th><th>间接标记数</th><th>间接指数</th><th>提交时间</th></tr></thead>
+      <tbody id="wallBody"><tr><td colspan="7">正在加载…</td></tr></tbody>
+    </table>
+  </div>
+  <h3>教师清空（需 PIN）</h3>
+  <p class="subtitle">下课或新一轮实验前清空全班数据。清空后提交、投票、小测记录全部删除，不可恢复。只清第九、十章+综述合并实验室的数据，不动第三至八章。</p>
+  <label for="clearPin">教师 PIN</label>
+  <input type="text" id="clearPin" maxlength="20" placeholder="输入教师 PIN" autocomplete="off">
+  <div><button class="btn warn" id="btnClear" type="button" data-i18n="btn_clear">清空班级数据</button></div>
+  <p class="msg" id="clearMsg"></p>
+</section>
+
+<section class="card" id="verify">
+  <h2 data-i18n="sec_verify">4 · 验证环节 · 假设检验</h2>
+  <p class="subtitle">先看“数据怎么说”，再投票：证实 / 证伪 / 存疑。Vote after reading the data.</p>
+  <div id="hypotheses"></div>
+  <div class="note green" id="verifySummary"><strong>引导总结：</strong>正在按 120 组例句实时计算……</div>
+</section>
+
+<section class="card" id="discuss">
+  <h2 data-i18n="sec_discuss">5 · 课堂讨论</h2>
+  <p class="subtitle">结合刚才的数据，小组讨论 3–5 分钟，派代表发言。Discuss in groups, then share.</p>
+  <ol>
+    <li><strong>委婉是礼貌，还是掩盖？</strong>
+      <details><summary>讨论提示</summary>
+      <p>pass away、king-sized 是体贴，terminate with extreme prejudice、liquidation、economic adjustment 却在掩盖事实。同样是委婉，界线在哪？看对象（对逝者家属 vs 对公众）、看后果（避免难堪 vs 妨碍知情）、看可还原性（听者能否立刻听懂原意）。翻译官方文本时，委婉该保留、该直译点破，还是加注？想想 underprivileged 译成“机遇不佳的人”和译成“穷人”，读者感受差在哪。</p></details></li>
+    <li><strong>汉语重复是啰唆，还是美？</strong>
+      <details><summary>讨论提示</summary>
+      <p>“寻寻觅觅，冷冷清清”“良药苦口利于病，忠言逆耳利于行”是美；“进一步”用18次、“坚决”用26次的工作报告，教材却说汉译英要省略变换。重复什么时候是修辞、什么时候是赘言？对照英语：He hated failure; he had conquered it… 直译保留 it 会怎样？汉语重复“失败”为什么不觉得啰唆？再想机器翻译：它倾向于保留重复还是自动替代省略？</p></details></li>
+    <li><strong>综述的理性/悟性，能解释前九章吗？</strong>
+      <details><summary>讨论提示</summary>
+      <p>形合与意合、繁复与简短、物称与人称、被动与主动、静态与动态、抽象与具体、间接与直接、替换与重复——能不能都收进“英语理性、汉语悟性”一条线？哪一章最贴合，哪一章最勉强？英语也有直接粗俗的一面、汉语也有含蓄委婉的一面，教材说特点是相对而言、与身份文体目的有关。综述的六点对照是规律、倾向，还是刻板印象？用你自带文本的实测数据说话。</p></details></li>
+  </ol>
+</section>
+
+<section class="card" id="quiz">
+  <h2 data-i18n="sec_quiz">6 · 评价 · 课堂小测</h2>
+  <p class="subtitle">五道题，点选项即时判对错；答完显示得分，可以提交到班级统计。5 questions, instant feedback.</p>
+  <div>
+    <button class="btn small secondary" id="btnToggleAllAnswers" type="button">查看全部答案</button>
+    <button class="btn small secondary" id="btnRetakeQuiz" type="button" style="display:none;">重答</button>
+  </div>
+  <p class="subtitle">提示：查看过答案的题，在判分时计为未答对；重答会清掉已展开的答案。</p>
+  <div id="quizBox"></div>
+  <div id="quizResult"></div>
+</section>
+
+<section class="card" id="guide">
+  <h2 data-i18n="sec_guide">7 · 教师指南</h2>
+  <p class="subtitle">点击展开查看课堂流程、教学提示与课后作业。For the teacher.</p>
+  <details>
+    <summary>课堂流程（两课时 90 分钟；也可压缩为一课时只做模块一+综述对照表，点击展开）</summary>
+    <table class="wall">
+      <thead><tr><th>环节</th><th>时间</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>导入</td><td>5 分钟</td><td>用 The answer is in the negative. 开场：先让学生猜意思，再公布就是 No.——引出间接与直接；再用“寻寻觅觅，冷冷清清”引出重复之美。</td></tr>
+        <tr><td>理论导读</td><td>20 分钟</td><td>模块一讲清委婉、含蓄（低调/间接肯定/委婉否定/暗示）、迁回与汉语敬谦婉；模块二讲清替代、省略、变换与重叠、重复、对偶排比；模块三用六行对照表收全书。</td></tr>
+        <tr><td>数据实验</td><td>35 分钟</td><td>学生按编号分片做 120 组逐句标注（每人 1–2 组），再一键算指数对照三模块；练转换练习与官腔对照；每人粘贴一段自带文本（新闻/官方声明/政论文）实测并提交英文间接指数。</td></tr>
+        <tr><td>验证讨论</td><td>15 分钟</td><td>三条假设先看数据再投票；小组讨论委婉界线、重复美丑、理性/悟性解释力。</td></tr>
+        <tr><td>小测收束</td><td>15 分钟</td><td>五题小测提交得分；教师统计看平均间接指数、投票与得分分布；布置课后作业。</td></tr>
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary>教学提示与课后作业（点击展开）</summary>
+    <p>指标是词表＋正则的近似口径：委婉词表只收教材高频项，学生文本里没命中的委婉说法要人工补标；中文重叠正则会误伤“妈妈”“谢谢”类词，课堂上正好讨论口径边界。120 组是精选例句，指标偏高是挑选的结果，务必点明不能当平均水平。</p>
+    <p>课后作业：① 找一段英文官方/外交文本与一段中文政论/宣传文本，各算间接指数与重复率，写 200 字对照；② 把“进一步加强、认真搞好”类排比短语译成英语，说明省略/变换了什么；③ 用综述六行对照表任选一行，找一组新例句验证或反驳。</p>
+  </details>
+</section>
+
+<section class="card" id="stats">
+  <h2 data-i18n="sec_stats">8 · 教师统计视图</h2>
+  <p class="subtitle">全班数据汇总：平均间接指数、提交分布、投票分布、小测得分分布。Live class statistics.</p>
+  <p><button class="btn" id="btnRefreshStats" type="button" data-i18n="btn_stats">刷新统计</button></p>
+  <div id="statsBox"><p>点“刷新统计”查看全班数据。</p></div>
+</section>
+
+<section class="card" id="model">
+  <h2 data-i18n="sec_model">9 · 间接指数模型</h2>
+  <p class="subtitle">把英文间接标记密度当作 0–100 的“间接指数”，测一段英文有多“绕”；再拿一对译文对照，看翻译是把直言换成了委婉、把重复换成了替代，还是反过来。</p>
+  <div class="note blue">
+    <strong>模型公式：</strong>间接指数 =（委婉词表命中＋低调/含蓄词＋迁回短语）÷ 英文总词数 × 100。分档为课堂经验值：1 分以下偏直言，1–3 分居中，3 分以上偏间接（官方/外交文本常更高）。中文对照看敬谦婉标记、重叠处数与重复率。
+    <br><strong>判定口径：</strong>分析器按词表＋正则判定，是“近似口径”；没收进词表的委婉说法测不出来，拿不准处课堂人工复核。
+    <br><strong>注意：</strong>指数只在本地计算，不提交到班级数据墙；数据墙只收词数、平均句长、间接标记数与间接指数。
+  </div>
+  <h3>用法一 · 单文本检测</h3>
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelLang" value="en" checked> 英文 English</label>
+    <label><input type="radio" name="modelLang" value="zh"> 中文 Chinese（只看敬谦婉与重复）</label>
+  </div>
+  <label for="modelText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="modelText" placeholder="例如：粘贴一段英文官方声明，再点下面的“测一测间接指数”。"></textarea>
+  <div><button class="btn" id="btnModelSingle" type="button">测一测间接指数</button></div>
+  <div id="modelSingleResult"></div>
+  <h3>用法二 · 翻译对照</h3>
+  <p class="subtitle">贴一对译文，看英文间接/替代与中文敬谦婉/重复怎么变。先选翻译方向，再贴文本。</p>
+  <label>翻译方向 / Direction</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelDir" value="en2zh" checked> 英译汉（英文是原文）</label>
+    <label><input type="radio" name="modelDir" value="zh2en"> 汉译英（中文是原文）</label>
+  </div>
+  <label for="modelPairEn">英文 / English</label>
+  <textarea id="modelPairEn" placeholder="英文原文或英文译文"></textarea>
+  <label for="modelPairZh">中文 / Chinese</label>
+  <textarea id="modelPairZh" placeholder="中文译文或中文原文"></textarea>
+  <div><button class="btn" id="btnModelPair" type="button">对照两边指数</button></div>
+  <div id="modelPairResult"></div>
+  <h3>教材参照组（实时算出）</h3>
+  <p class="subtitle">下面这张表是拿教材例句实时算出来的，不是写死的数字；点“刷新参照”可重算。</p>
+  <p><button class="btn small" id="btnModelRef" type="button">刷新参照</button></p>
+  <div id="modelRefTable"><p>点“刷新参照”查看教材各组指数。</p></div>
+</section>
+</main>
+
+<footer>
+  <p>《英汉语言对比数据工程》第九、十章+综述《间接与直接》《替换与重复》《英汉语言常用的表达方式》合并实验室 · 课堂数据互动实验室（动态版）</p>
+  <p>例句来源：连淑能《英汉对比研究》第九章（第 188–220 页）、第十章（第 221–271 页）与综述（第 272–279 页），120 组精选例句均标注书页与小节，英文 OCR 错误已修正；个别教材未给汉译处已注明为实验室直译。综述六行对照表为按原文六点镜像归纳，非教材印刷表。</p>
+  <p>隐私说明：仅收集昵称 / 学号后两位与分析结果，不收集真实姓名、学号全号等个人信息；教师清空后数据不可恢复。</p>
+</footer>
+
+<script>
+var EXAMPLES = [{"id": "9-1", "chapter": 9, "section": "一、委婉", "en": "In private I should merely call him a liar. In the Press you should use the words: “Reckless disregard for truth”, and in Parliament — that you regret he “should have been so misinformed”. (J. Galsworthy)", "zh": "私下里我就会干脆把他叫做说谎的人。报刊上你却要用这样的字眼：“粗暴地无视事实”；在议会里则说，你很遗憾他“竟然得到如此错误的信息”。", "clsEn": "euphemism", "clsZh": "direct", "note": "书页188 §一；私下直言 vs 公开委婉"}, {"id": "9-2", "chapter": 9, "section": "一、委婉", "en": "pass away / breathe one's last / go to one's Maker / join the great majority / pay the debt of nature / go to a better world", "zh": "去世、逝世、谢世、归寂、作古、牺牲、命归黄泉（帝王之死为“崩”，大夫之死为“卒”）", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页188–189 §一；“死亡”的英汉委婉语"}, {"id": "9-3", "chapter": 9, "section": "一、委婉", "en": "go to the restroom (washroom) / use the bathroom / wash one's hands / relieve oneself / answer a call of nature / powder one's nose", "zh": "方便、解手、大解、小解、净手、如厕、去洗手间", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页189 §一；“上厕所”的委婉语"}, {"id": "9-4", "chapter": 9, "section": "一、委婉", "en": "be expecting / in a family way / in an interesting condition", "zh": "有喜了、身怀六甲", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页189 §一；“怀孕”的委婉语"}, {"id": "9-5", "chapter": 9, "section": "一、委婉", "en": "powder room (= ladies' room) / soiled linen (= dirty clothes) / unpleasant odour (= nasty smell) / nether garments, unmentionables (= trousers)", "zh": "女厕所 / 脏衣服 / 难闻的气味 / 裤子", "clsEn": "euphemism", "clsZh": "direct", "note": "书页189 §一；维多利亚时代委婉语"}, {"id": "9-6", "chapter": 9, "section": "一、委婉·官方", "en": "economic adjustment (= economic crisis) / underutilization, human resources underdevelopment (= unemployment)", "zh": "经济调整（掩盖经济危机）/ 未充分利用人才、人力资源未充分开发（掩盖失业）", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页190 §一1 官方委婉语"}, {"id": "9-7", "chapter": 9, "section": "一、委婉·官方", "en": "the economically disadvantaged individuals / the underprivileged / negative saver", "zh": "经济上处于不利地位者 / 机遇不佳的人 / 负数储蓄者（债台高筑者）", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页190 §一1 官方委婉语"}, {"id": "9-8", "chapter": 9, "section": "一、委婉·官方", "en": "I used to think I was poor. Then they told me I wasn't poor, I was needy. They told me it was self-defeating to think of myself as needy, I was underprivileged. Then they told me underprivileged was overused, I was disadvantaged. I still don't have a dime, but I have a great vocabulary!", "zh": "我以前总以为自己穷，后来他们告诉我，我并非“穷”，而是“拮据”；而后他们又告诉我，认为自己“拮据”未免自我坍台，还是说“机遇不佳”；而后他们又说，这个说法已经用腻了，现在该说“境况不利”。到头来我还是身无分文，可词儿却有了一大堆！", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页190 §一1；穷人自述讽刺官方委婉语"}, {"id": "9-9", "chapter": 9, "section": "一、委婉·官方", "en": "inner city, central city (= slums) / substandard housing (= rotting slums)", "zh": "内城区（贫民区）/ 不合规格的住房（拥挤污秽的栖身之所）", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页190–191 §一1 官方委婉语"}, {"id": "9-10", "chapter": 9, "section": "一、委婉·官方", "en": "house of correction, correctional facility (= prison) / less than truthful (= lying) / intelligence gathering (= wiretapping) / liquidation (= assassination)", "zh": "改造所、教养院（监狱）/ 不大真实（捏造）/ 收集情报（窃听）/ 清算（暗杀）", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页191 §一1 官方委婉语"}, {"id": "9-11", "chapter": 9, "section": "一、委婉·官方", "en": "Defenseless villages are bombarded from the air... this is called pacification. Millions of peasants are robbed of their farms... this is called transfer of population or rectification of frontiers. (George Orwell)", "zh": "毫无防御的村庄遭到空袭……这叫做“绥靖”。千百万农民被夺走农场……这叫做“人口转移”或“边界调整”。", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页191 §一1；Orwell 论政治委婉语"}, {"id": "9-12", "chapter": 9, "section": "一、委婉·官方", "en": "international armed conflict (= war of aggression) / air support (= air raid) / neutralize the adversary (= kill the enemy) / strategic withdrawal (= defeat)", "zh": "国际武装冲突（侵略战争）/ 空中增援（空袭）/ 压制对手（杀死敌人）/ 战略撤退（战败）", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页191 §一1 五角大楼英语"}, {"id": "9-13", "chapter": 9, "section": "一、委婉·官方", "en": "a useful and businesslike meeting / a serious and candid discussion / deflation, rolling readjustment (= depression)", "zh": "有益而一本正经的会晤（什么问题也没有解决）/ 认真而坦率的讨论（存在重大分歧）/ 通货紧缩、周期性重新调整（经济萧条）", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页192 §一1 外交辞令"}, {"id": "9-14", "chapter": 9, "section": "一、委婉·职业", "en": "meat technologist (= butcher) / rodent operator (= rat catcher) / landscape architect (= gardener) / clairvoyant reader (= fortune teller)", "zh": "屠夫 / 捕鼠工 / 园丁、园艺工 / 算命卖卜者", "clsEn": "euphemism", "clsZh": "direct", "note": "书页192 §一2 职业委婉语"}, {"id": "9-15", "chapter": 9, "section": "一、委婉·职业", "en": "funeral director (= undertaker) / aisle manager (= floorwalker) / beautician, hair stylist, tonsorial artist (= barber) / household executive (= housewife)", "zh": "丧葬承办者、殡仪员 / 百货公司的巡视员 / 理发师 / 家庭妇女", "clsEn": "euphemism", "clsZh": "direct", "note": "书页192–193 §一2 职业委婉语"}, {"id": "9-16", "chapter": 9, "section": "一、委婉·职业", "en": "law enforcement officer (not cop) / “I'm not a liar, I'm just a prevaricator.”", "zh": "执法人员（不要称警察为 cop）/ “我不是说谎者，我只是个支吾其词的人。”", "clsEn": "euphemism", "clsZh": "direct", "note": "书页193 §一2 职业委婉语"}, {"id": "9-17", "chapter": 9, "section": "一、委婉·学校", "en": "lie → show difficulty in distinguishing between imaginary and factual material / with credibility gap", "zh": "撒谎 → 在区分想象与事实材料上有困难 / 有信誉差距", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页193 §一3 学校委婉语"}, {"id": "9-18", "chapter": 9, "section": "一、委婉·学校", "en": "cheat → need help in learning to adhere to rules and standards of fair play; steal → need help in learning to respect the property rights of others; a bully → have qualities of leadership but need help in learning to use them democratically", "zh": "作弊 → 需要帮助学习遵守公平竞赛的规则与标准；偷窃 → 需要帮助学习尊重他人的财产权；恃强欺弱者 → 有领导才能，但需要帮助学习民主地运用它", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页193 §一3 学校委婉语"}, {"id": "9-19", "chapter": 9, "section": "一、委婉·事物", "en": "predriven classic (= used car) / industrial action (= strike) / memory garden (= cemetery) / golden years (= old age) / in the altogether (= naked)", "zh": "用过的车 / 罢工 / 墓地 / 老年时期 / 赤身裸体", "clsEn": "euphemism", "clsZh": "direct", "note": "书页194 §一4 各种事物委婉语"}, {"id": "9-20", "chapter": 9, "section": "二、含蓄", "en": "After three days in Japan, the spinal column becomes extraordinary flexible.", "zh": "在日本小住三日，脊椎骨就会变得异乎寻常的柔软灵活。（其实是说：三天里鞠了许多躬）", "clsEn": "implicit", "clsZh": "direct", "note": "书页194 §一末；委婉与幽默"}, {"id": "9-21", "chapter": 9, "section": "一、委婉", "en": "The CIA, for instance, substitutes the vague phrase “terminate with extreme prejudice” for the ugly word “murder”. The Pentagon refers to weapons designed to kill people as “antipersonnel implements”. Instead of “bombing”, the Air Force speaks of “protective reaction strikes”.", "zh": "例如中央情报局用含糊的“以极端偏见予以终止”代替难听的“谋杀”一词。五角大楼把杀人武器称为“反人员器械”。空军不说“轰炸”，而说“保护性反应打击”。", "clsEn": "euphemism", "clsZh": "wanyan", "note": "书页195 §一末；掩饰现实的委婉语"}, {"id": "9-22", "chapter": 9, "section": "二、含蓄·低调陈述", "en": "An Englishman will say “I have a little house in the country”; when he invites you to stay with him you will discover that the little house is a place with three hundred bedrooms.", "zh": "英国人会说“我乡下有一所小房子”；等他邀请你去住，你才发现那“小房子”有三百间卧室。", "clsEn": "implicit", "clsZh": "direct", "note": "书页195 §二1 低调陈述（A. Maurois）"}, {"id": "9-23", "chapter": 9, "section": "二、含蓄·低调陈述", "en": "If you are a world tennis-champion, say “Yes, I don't play too badly”. If you have crossed the Atlantic alone in a small boat, say “I do a little sailing”.", "zh": "如果你是世界网球冠军，就说“是的，我打得不算太差”。如果你独自乘小船横渡了大西洋，就说“我偶尔航行一下”。", "clsEn": "implicit", "clsZh": "direct", "note": "书页195 §二1 低调陈述"}, {"id": "9-24", "chapter": 9, "section": "二、含蓄·低调陈述", "en": "It was nothing; a pinprick.", "zh": "没什么，刺耳的话而已。（大事化小）", "clsEn": "implicit", "clsZh": "direct", "note": "书页195–196 §二1 低调陈述"}, {"id": "9-25", "chapter": 9, "section": "二、含蓄·低调陈述", "en": "The house has been here since 1880, and no hurricane had ever bothered it.", "zh": "这房子建于1880年，至今飓风还没有找过它的麻烦。（不用 destroy 而用 bother；后来飓风竟把它夷为平地）", "clsEn": "implicit", "clsZh": "direct", "note": "书页196 §二1 低调陈述"}, {"id": "9-26", "chapter": 9, "section": "二、含蓄·低调陈述", "en": "Beethoven was undoubtedly a difficult pupil for he had a strongly independent mind, and was impatient of accepted rules and convention.", "zh": "贝多芬无疑是个难教的学生，因为他有着坚定的独立见解，而且对陈规惯例深恶痛绝。（不用 hate 而用 impatient）", "clsEn": "implicit", "clsZh": "direct", "note": "书页196 §二1 低调陈述"}, {"id": "9-27", "chapter": 9, "section": "二、含蓄·低调陈述", "en": "She's rather good-looking.", "zh": "她相当漂亮。（rather 相当于 very，本意是“她非常漂亮”）", "clsEn": "implicit", "clsZh": "direct", "note": "书页196 §二1 低调词 rather"}, {"id": "9-28", "chapter": 9, "section": "二、含蓄·低调陈述", "en": "He has written quite a number of books.", "zh": "他写了相当多的书。（quite a number of 相当于 a lot of，本意是“他写了很多书”）", "clsEn": "implicit", "clsZh": "direct", "note": "书页196 §二1 低调词 quite"}, {"id": "9-29", "chapter": 9, "section": "二、含蓄·低调陈述", "en": "He's been a bit poorly since the winter. But I didn't expect him to go like this.", "zh": "入冬以来他就一直不大舒服，但我没料到他就这样丢下这个世界去了。（a bit 相当于 quite，本意是“他一直相当不舒服”）", "clsEn": "implicit", "clsZh": "wanyan", "note": "书页196 §二1 低调词 a bit"}, {"id": "9-30", "chapter": 9, "section": "二、含蓄·低调陈述", "en": "“Um, she's all right.” / “It's not bad, you know.” / “Nice, yes, very nice.”", "zh": "“嗯，她还不错。”/“不坏，你知道。”/“好，是的，很好。”（all right、not bad、nice 常作最高级用，意为“极好”）", "clsEn": "implicit", "clsZh": "direct", "note": "书页197 §二1 低调陈述"}, {"id": "9-31", "chapter": 9, "section": "二、含蓄·间接肯定", "en": "not bad (= good) / It wasn't easy (= It was very difficult) / no rare occurrence (= a frequent occurrence) / no small (= great)", "zh": "不错（好）/ 不容易（非常困难）/ 并非罕见（常见）/ 不小（大）；汉语多直接肯定", "clsEn": "implicit", "clsZh": "direct", "note": "书页198 §二2 间接肯定（litotes）"}, {"id": "9-32", "chapter": 9, "section": "二、含蓄·间接肯定", "en": "To my no small astonishment, I found the house on fire.", "zh": "我发现房子着了火，这使我大吃一惊。", "clsEn": "implicit", "clsZh": "direct", "note": "书页198 §二2 间接肯定"}, {"id": "9-33", "chapter": 9, "section": "二、含蓄·间接肯定", "en": "Her face wasn't a bad one; it had what they called charm. (J. Galsworthy)", "zh": "她的面孔不算难看，有一般人所说的魅力。", "clsEn": "implicit", "clsZh": "direct", "note": "书页198 §二2 间接肯定"}, {"id": "9-34", "chapter": 9, "section": "二、含蓄·间接肯定", "en": "He didn't half like that girl. (= He liked her very much)", "zh": "他非常喜欢那姑娘。", "clsEn": "implicit", "clsZh": "direct", "note": "书页199 §二2 间接肯定"}, {"id": "9-35", "chapter": 9, "section": "二、含蓄·间接肯定", "en": "I couldn't feel better. (= I'm feeling first-rate) / I couldn't agree with you more.", "zh": "我感到好极了。/ 我太赞成你的看法了。", "clsEn": "implicit", "clsZh": "direct", "note": "书页199 §二2 间接肯定"}, {"id": "9-36", "chapter": 9, "section": "二、含蓄·间接肯定", "en": "The importance of this conference cannot be overestimated.", "zh": "这次会议的重要性无论怎么强调也不过分。", "clsEn": "implicit", "clsZh": "direct", "note": "书页199 §二2 间接肯定"}, {"id": "9-37", "chapter": 9, "section": "二、含蓄·委婉否定", "en": "We don't believe that Chinese is inferior to any other language in the world.", "zh": "我们相信，汉语并不亚于世界其他任何语言。（转移否定：否定前移至主句）", "clsEn": "implicit", "clsZh": "direct", "note": "书页201 §二3 委婉否定·转移否定"}, {"id": "9-38", "chapter": 9, "section": "二、含蓄·委婉否定", "en": "I don't suppose you need to worry.", "zh": "我看你可不必担心。", "clsEn": "implicit", "clsZh": "wanyan", "note": "书页201 §二3 委婉否定·转移否定"}, {"id": "9-39", "chapter": 9, "section": "二、含蓄·委婉否定", "en": "You could have come at a better time.", "zh": "肯定式：你本来可以在更合适的时候来。否定义：你来得不是时候。", "clsEn": "implicit", "clsZh": "direct", "note": "书页202 §二3 肯定形式表否定"}, {"id": "9-40", "chapter": 9, "section": "二、含蓄·委婉否定", "en": "I wish she would come.", "zh": "肯定式：但愿她能来。否定义：可惜她不能来。", "clsEn": "implicit", "clsZh": "direct", "note": "书页203 §二3 肯定形式表否定"}, {"id": "9-41", "chapter": 9, "section": "二、含蓄·委婉否定", "en": "Life is far from being a bed of roses. / His work often falls short of the mark.", "zh": "生活远非尽乐事。/ 他的作品常常达不到标准。", "clsEn": "implicit", "clsZh": "direct", "note": "书页204 §二3 肯定形式表否定"}, {"id": "9-42", "chapter": 9, "section": "二、含蓄·婉转暗示", "en": "You might have been more careful.", "zh": "婉转：你本应该更细心些。明言：你不应该这么粗心大意。", "clsEn": "implicit", "clsZh": "direct", "note": "书页205 §二4 婉转暗示"}, {"id": "9-43", "chapter": 9, "section": "三、迁回", "en": "as a consequence of (= because of) / for the reason that (= because) / by virtue of (= by) / in accordance with (= by) / with the exception of (= except) / in the neighborhood of (= about) / despite the fact that (= although)", "zh": "由于 / 因为 / 凭借 / 按照 / 除……外 / 大约 / 尽管（合成介词代替简单介词、连词）", "clsEn": "periphrasis", "clsZh": "direct", "note": "书页205–206 §三 迁回·合成介词"}, {"id": "9-44", "chapter": 9, "section": "三、迁回", "en": "saying “The absence of intelligence is an indication of satisfactory developments” instead of “No news is good news”", "zh": "不说“没有消息就是好消息”，而说“情报的缺席是令人满意的事态发展的征兆”", "clsEn": "periphrasis", "clsZh": "direct", "note": "书页206 §三 迁回（Fowler）"}, {"id": "9-45", "chapter": 9, "section": "三、迁回", "en": "The answer is in the negative. (= No.) / Please cause an investigation to be made with a view to ascertaining the truth. (= Please find out the truth.)", "zh": "答复是否定的。（不。）/ 请着手进行调查以期查明真相。（请查明真相。）", "clsEn": "periphrasis", "clsZh": "direct", "note": "书页209 §三 迁回 vs 平易"}, {"id": "9-46", "chapter": 9, "section": "三、迁回", "en": "I'm terribly sorry to interrupt you, but I wonder if you would be so kind as to lower your voices a little.", "zh": "非常抱歉打扰你们，不过我想请问你们能否好心把声音放低一点。", "clsEn": "periphrasis", "clsZh": "wanyan", "note": "书页209 §三 迁回 vs 平易"}, {"id": "9-47", "chapter": 9, "section": "汉语敬辞谦辞", "en": "I'm Li. Could I have your name? / I've heard so much about you.", "zh": "贱姓李，请问尊客贵姓？/ 久仰，久仰。", "clsEn": "direct", "clsZh": "humble", "note": "书页214 汉语敬谦辞例1–2；英语无对应说法，用直接或婉转说法"}, {"id": "9-48", "chapter": 9, "section": "汉语敬辞谦辞", "en": "I wonder if you would be kind enough to enlighten me on this matter. / May I have your advice? / We request the honour of your presence.", "zh": "不知高见以为何如？/ 敬请光临。", "clsEn": "periphrasis", "clsZh": "honorific", "note": "书页214 汉语敬谦辞例3、12"}, {"id": "9-49", "chapter": 9, "section": "汉语敬辞谦辞", "en": "I had the pleasure of perusing your work. / May I ask how old you are, Grandpa?", "zh": "我拜读了您的大作。/ 老大爷，您今年高寿？", "clsEn": "periphrasis", "clsZh": "honorific", "note": "书页214 汉语敬谦辞例11、5"}, {"id": "9-50", "chapter": 9, "section": "汉语婉言", "en": "unemployment / marriage / going to the toilet / being fat / menstruation / funeral / being dismissed", "zh": "待业、下岗（失业）/ 个人问题（婚姻问题）/ 方便（大小便）/ 富态（身体发胖）/ 例假（月经）/ 后事、白喜（丧事）/ 炒鱿鱼（解雇）", "clsEn": "direct", "clsZh": "wanyan", "note": "书页215 汉语婉言和委婉语"}, {"id": "10-1", "chapter": 10, "section": "替换总论·音节重复", "en": "Commercials seldom make for entertaining and relaxing listening. → Commercials seldom entertain and relax the listener.", "zh": "广告很少能使人听得愉快放松。（原句音节重复，改写避开 -ing 重复；汉译为实验室直译）", "clsEn": "variation", "clsZh": "plain", "note": "书页221 总论1 音节重复"}, {"id": "10-2", "chapter": 10, "section": "替换总论·音节重复", "en": "Close examination of the results of the investigation led to a reorganization of the department. → Close study of the results of the inquiry led to a reorganization of the department.", "zh": "对调查结果的仔细研究导致了该部门的改组。（examination/investigation 改为 study/inquiry）", "clsEn": "variation", "clsZh": "plain", "note": "书页221 总论1 音节重复"}, {"id": "10-3", "chapter": 10, "section": "替换总论·词语重复", "en": "We listened to an account of the customs of the inhabitants of the village. → We listened to an account of the villagers' customs.", "zh": "我们听了关于村民风俗的叙述。（of 重复改为所有格）", "clsEn": "variation", "clsZh": "plain", "note": "书页221–222 总论2 词语重复"}, {"id": "10-4", "chapter": 10, "section": "替换总论·词语重复", "en": "Dr. Brown seriously maintains that in the near future opium-smoking will be as serious as the absinthe scourge in France. → ...will be as grave as...", "zh": "布朗博士严肃地认为，不久的将来吸鸦片将像法国的苦艾酒祸害一样严重。（第二个 serious 改 grave）", "clsEn": "variation", "clsZh": "plain", "note": "书页222 总论2 词语重复"}, {"id": "10-5", "chapter": 10, "section": "替换总论·词语重复", "en": "Even to borrow money is wrong, according to Kant, because if everyone did borrow money, there would be no money left to borrow. → ...if everyone did this...", "zh": "康德认为，即使借钱也是不对的，因为如果人人都这样做，就没有钱可借了。（did this 替代 did borrow money）", "clsEn": "substitution", "clsZh": "plain", "note": "书页222 总论2 词语重复"}, {"id": "10-6", "chapter": 10, "section": "三、对偶与排比", "en": "Bitter medicine cures sickness, unpalatable advice benefits conduct.", "zh": "良药苦口利于病，忠言逆耳利于行。", "clsEn": "antithesis", "clsZh": "parallel", "note": "书页252 §三 对偶例4"}, {"id": "10-7", "chapter": 10, "section": "替换总论·意义重复", "en": "advance planning / repeat again / exactly identical / entirely complete / still remains / foreign imports", "zh": "提前计划 / 再重复一遍 / 完全相同 / 完全完整 / 仍然保留 / 外国进口货（意义重复，英语文体学家视为赘言）", "clsEn": "repetition", "clsZh": "repetition", "note": "书页223 总论4 意义重复"}, {"id": "10-8", "chapter": 10, "section": "一、替代·名词性", "en": "Translation from English into Chinese is not so easy as that from English into French.", "zh": "英译汉不如英译法容易。（that 替代 translation）", "clsEn": "substitution", "clsZh": "plain", "note": "书页224 §一1 名词性替代"}, {"id": "10-9", "chapter": 10, "section": "一、替代·名词性", "en": "A chemical change is one in which the structure of particles is changed and a new substance is formed.", "zh": "化学变化是改变粒子结构、形成新物质的一种变化。（one 替代 a chemical change，汉语重复“变化”）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页224 §一1 名词性替代"}, {"id": "10-10", "chapter": 10, "section": "一、替代·名词性", "en": "Electrical charges of a similar kind repel each other and those that are dissimilar attract.", "zh": "同性电荷相斥，异性电荷相吸。（those 替代 electrical charges）", "clsEn": "substitution", "clsZh": "parallel", "note": "书页224 §一1 名词性替代"}, {"id": "10-11", "chapter": 10, "section": "一、替代·名词性", "en": "He hated failure; he had conquered it all his life, risen above it, and despised it in others.", "zh": "他讨厌失败，他一生中曾战胜失败，超越失败，并且藐视别人的失败。（英语用 it，汉语重复“失败”）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页224 §一1 名词性替代"}, {"id": "10-12", "chapter": 10, "section": "一、替代·名词性", "en": "Ours is no longer a nation subject to insult and humiliation.", "zh": "我们的民族再也不是一个被人侮辱的民族了。（汉语重复“民族”，英语用 ours 替代）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页224 §一1 汉译英"}, {"id": "10-13", "chapter": 10, "section": "一、替代·名词性", "en": "We have advocated the principle of peaceful co-existence, which is now growing more and more popular in the world.", "zh": "我们提倡和平共处的原则，这项原则目前在世界上已越来越得人心了。（汉语重复“原则”，英语用 which）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页224–225 §一1 汉译英"}, {"id": "10-14", "chapter": 10, "section": "一、替代·名词性", "en": "Any given culture is a reflection of the politics and economics of a given society, and the former in turn has a tremendous effect and influence on the latter.", "zh": "一定的文化是一定社会的政治和经济的反映，又给予一定社会的政治和经济以巨大的作用和影响。（the former/the latter 替代，汉语复说）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页225 §一1 汉译英"}, {"id": "10-15", "chapter": 10, "section": "一、替代·动词性", "en": "The Americans are reducing their defence expenditure this year. I wonder if the Russians will do too.", "zh": "美国人今年已在削减国防开支，我怀疑俄国人也会这样做。（do 替代 reduce）", "clsEn": "substitution", "clsZh": "plain", "note": "书页225 §一2 动词性替代"}, {"id": "10-16", "chapter": 10, "section": "一、替代·动词性", "en": "In any case work does not include time, but power does.", "zh": "在任何情况下，功不包括时间，但功率却包括时间。（does 替代 includes，汉语重复“包括时间”）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页225 §一2 动词性替代"}, {"id": "10-17", "chapter": 10, "section": "一、替代·动词性", "en": "You don't want to lag behind. Neither does she.", "zh": "你不愿意落后，她也不愿意落后。（汉语重复“不愿意落后”）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页225 §一2 动词性替代"}, {"id": "10-18", "chapter": 10, "section": "一、替代·动词性", "en": "You should help him since you have promised to do so.", "zh": "你答应了要帮助他就应当帮助他。（do so 替代 help him，汉语重复“帮助他”）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页225 §一2 动词性替代"}, {"id": "10-19", "chapter": 10, "section": "一、替代·分句性", "en": "People believe that the American team will win the football game. Peter thinks so, but I believe not.", "zh": "人们认为美国队将赢得这场足球赛，彼得也是这样想的，我却认为并非如此。（so/not 替代 that 从句）", "clsEn": "substitution", "clsZh": "plain", "note": "书页225–226 §一3 分句性替代"}, {"id": "10-20", "chapter": 10, "section": "一、替代·分句性", "en": "They say he will come tonight. If so, the meeting will be held tomorrow. If not, there won't be any meeting tomorrow.", "zh": "他们说他今晚会来。如果是这样，明天就开会。如果不是这样，明天就不开会了。", "clsEn": "substitution", "clsZh": "repetition", "note": "书页226 §一3 分句性替代"}, {"id": "10-21", "chapter": 10, "section": "一、替代·分句性", "en": "Achievements have a dual character, and so have mistakes.", "zh": "成绩有两重性，错误也有两重性。（汉语重复“有两重性”）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页226 §一3 汉译英"}, {"id": "10-22", "chapter": 10, "section": "一、替代·分句性", "en": "We must have a fundamental evaluation of a person's work and establish whether his achievements amount to 30 per cent and his mistakes to 70 per cent, or vice versa.", "zh": "一个人的工作，究竟是三分成绩七分错误，还是七分成绩三分错误，必须有个根本的估价。（vice versa 替代重复部分）", "clsEn": "substitution", "clsZh": "parallel", "note": "书页226 §一3 汉译英"}, {"id": "10-23", "chapter": 10, "section": "一、替代·代词", "en": "Flattery is more dangerous than hatred because it covers the stain which the other causes to be wiped out.", "zh": "阿谀比怨恨更危险，因为阿谀掩饰了污点，而怨恨却能使人消除污点。（it/the other 汉译还原实称）", "clsEn": "substitution", "clsZh": "repetition", "note": "书页227 §一 代词还原"}, {"id": "10-24", "chapter": 10, "section": "三、对偶与排比", "en": "strengthen the socialist legal system / enhance the ability to distinguish between right and wrong / cement the ties of unity between the army and the people", "zh": "进一步加强社会主义法制 / 进一步提高分清是非的能力 / 进一步加强军民团结（“进一步”汉译英多省略或变换；工作报告里“进一步”用18次、“坚决”26次）", "clsEn": "ellipsis", "clsZh": "repetition", "note": "书页260 §三 排比式词语汉译英"}, {"id": "10-25", "chapter": 10, "section": "一、替代·代词", "en": "Halliday put his pipe down, crossed his hands behind his neck, and turned his face towards the window.", "zh": "哈利德放下烟斗，两手交叉着放在脖子后面，转过头去看窗子。（his 汉译多省略）", "clsEn": "substitution", "clsZh": "plain", "note": "书页227 §一 代词省略"}, {"id": "10-26", "chapter": 10, "section": "二、省略", "en": "A man is called selfish, not for pursuing his own good, but for neglecting his neighbor's.", "zh": "说一个人自私自利，并非因为他只图自己的利益，而是因为他不顾邻人的利益。（neighbor's 后省略 good，汉语重复“利益”）", "clsEn": "ellipsis", "clsZh": "repetition", "note": "书页228 §二 省略"}, {"id": "10-27", "chapter": 10, "section": "二、省略", "en": "Ambition is the mother of destruction as well as of evil.", "zh": "野心不仅是罪恶的根源，也是毁灭的根源。（英语省略 the mother，汉语重复“根源”）", "clsEn": "ellipsis", "clsZh": "repetition", "note": "书页228–229 §二 省略"}, {"id": "10-28", "chapter": 10, "section": "二、省略", "en": "Work with, and not against, nature.", "zh": "要顺应自然工作，不要违反自然工作。（英语省略 work，汉语重复“工作”）", "clsEn": "ellipsis", "clsZh": "repetition", "note": "书页229 §二 省略"}, {"id": "10-29", "chapter": 10, "section": "二、省略", "en": "Histories make men wise; poets witty; the mathematics subtle; natural philosophy deep; moral grave; logic and rhetoric able to contend. (F. Bacon)", "zh": "读史使人明智，读诗使人灵秀，数学使人周密，科学使人深刻，伦理学使人庄重，逻辑修辞之学使人善辩。（英语承前省略 make men，汉语重复“使人”）", "clsEn": "ellipsis", "clsZh": "parallel", "note": "书页229 §二 省略"}, {"id": "10-30", "chapter": 10, "section": "二、省略", "en": "Reading makes a full man; conference a ready man; and writing an exact man. (Francis Bacon)", "zh": "读书使人充实，讨论使人机智，写作使人准确。", "clsEn": "ellipsis", "clsZh": "parallel", "note": "书页229 §二 省略"}, {"id": "10-31", "chapter": 10, "section": "二、省略", "en": "A: Do you think he will? B: I don't know. He might. A: I suppose he ought to, but perhaps he feels he can't.", "zh": "甲：你想他会吗？乙：我不知道。他也许会。甲：我想他应该，但也许他觉得不能。（情态动词后省略同一动词短语，靠语境理解；汉译为实验室直译）", "clsEn": "ellipsis", "clsZh": "plain", "note": "书页229–230 §二 省略（Firth 对话）"}, {"id": "10-32", "chapter": 10, "section": "三、变换", "en": "ask (Anglo-Saxon) / question (French) / interrogate (Latin); fire / flame / conflagration; small, little / petite / diminutive", "zh": "问 / 询问、质问 / 审问；火 / 火焰 / 大火；小 / 小巧的 / 微小的（同义词来源多元：盎格鲁-撒克逊、法语、拉丁语）", "clsEn": "variation", "clsZh": "plain", "note": "书页231 §三 变换·同义词"}, {"id": "10-33", "chapter": 10, "section": "三、变换", "en": "He selected and arranged one hundred sayings popular at home and abroad on the subject of friendship. Its popularity needs no explanation, for a brief perusal of the quotations shows that they embody the notions of civilized friendship. The maxims stress selflessness.", "zh": "他选编了一百条友谊方面的国内外名言。无须解释人们为什么这么喜爱这本书，因为只要稍加细读，就可以看到这些名言体现了文明友谊的观念。名言强调的是无私。（sayings/quotations/maxims 变换，汉语重复“名言”）", "clsEn": "variation", "clsZh": "repetition", "note": "书页231 §三 变换"}, {"id": "10-34", "chapter": 10, "section": "三、变换", "en": "Addiction to alcohol is one of the primary public-health problems... Drinking is a central factor in divorce... alcoholism is a big contributor to hospital admissions.", "zh": "酗酒是主要公共卫生问题之一……酗酒是离婚的一个核心因素……酗酒是住院的一大促成因素。（英语 addiction/drinking/alcoholism、factor/contributor 变换，汉语重复“酗酒”“因素”）", "clsEn": "variation", "clsZh": "repetition", "note": "书页231–232 §三 变换"}, {"id": "10-35", "chapter": 10, "section": "三、变换", "en": "Mrs. Thatcher / she / the Prime Minister / the Iron Lady / the leader of the Conservative Party / the first woman Prime Minister", "zh": "撒切尔夫人（同一篇评论里六种称呼避免重复提及；汉语较常重复同一名称）", "clsEn": "variation", "clsZh": "repetition", "note": "书页232 §三 同名异称法"}, {"id": "10-36", "chapter": 10, "section": "三、变换", "en": "A: The machine broke. B: Where did you buy the old thing, anyway? A: I bought it at the discount house. B: Then toss the stuff out.", "zh": "甲：机器坏了。乙：你到底在哪儿买的这旧玩意儿？甲：我在折扣商店买的。乙：那就把这东西扔掉吧。（machine/old thing/it/stuff 上义词替代下义词）", "clsEn": "variation", "clsZh": "plain", "note": "书页233 §三 上义词替代"}, {"id": "10-37", "chapter": 10, "section": "三、变换", "en": "John's bought himself a new Ford. He practically lives in the car.", "zh": "约翰给自己买了一部新的福特牌汽车，他几乎就住在这部汽车里。（car 替代 Ford，汉语重复“汽车”）", "clsEn": "variation", "clsZh": "repetition", "note": "书页233 §三 上义词替代"}, {"id": "10-38", "chapter": 10, "section": "三、变换", "en": "The monkey's most extraordinary accomplishment was learning to operate a tractor. By the age of nine, the monkey had learned to solo on the vehicle.", "zh": "这只猴子最了不起的技能是学会驾驶拖拉机。到了九岁的时候，这只猴子已经学会单独表演驾驶拖拉机了。（vehicle 替代 tractor，汉语重复“拖拉机”）", "clsEn": "variation", "clsZh": "repetition", "note": "书页233 §三 上义词替代"}, {"id": "10-39", "chapter": 10, "section": "三、变换", "en": "Yesterday a pigeon carried the first message from the city to the town. The bird covered the distance in three minutes.", "zh": "昨天一只鸽子把第一条信息从市里带到了镇里。这段距离鸽子飞了三分钟。（bird 替代 pigeon）", "clsEn": "variation", "clsZh": "plain", "note": "书页234 §三 上义词替代"}, {"id": "10-40", "chapter": 10, "section": "三、变换", "en": "The people of Africa are waging a hard struggle to win the complete emancipation of the continent.", "zh": "非洲人民正在为争取非洲的彻底解放进行着艰巨的斗争。（continent 替代 Africa，汉语重复“非洲”）", "clsEn": "variation", "clsZh": "repetition", "note": "书页234 §三 变换汉译英"}, {"id": "10-41", "chapter": 10, "section": "三、变换", "en": "Shakespeare's plays are notable for their moral neutrality. For example, in Julius Caesar Shakespeare is not wholly sympathetic to Caesar, Brutus, Antony, or Octavius. Caesar is killed in the middle of the play and the audience's attention is then directed to the other main characters.", "zh": "莎士比亚的戏剧以道德中立著称。例如在《裘力斯·凯撒》中，莎士比亚对凯撒、布鲁图斯、安东尼或奥克泰维斯都不完全同情。凯撒在剧中被杀，观众的注意力随即转向其他主要人物。（替代、省略、变换改写重复段；汉译为实验室直译）", "clsEn": "variation", "clsZh": "plain", "note": "书页235 §三 变换改写"}, {"id": "10-42", "chapter": 10, "section": "一、重叠", "en": "everyone / every day / every family; men and women, generation after generation", "zh": "人人、天天、家家户户；男男女女、世世代代、风风雨雨、日日夜夜（名词重叠表“每个、所有、许多”）", "clsEn": "other", "clsZh": "reduplication", "note": "书页237 汉语重复·一重叠1 名词"}, {"id": "10-43", "chapter": 10, "section": "一、重叠", "en": "have a chat / think it over / consider / rest", "zh": "说说、听听、谈谈、想想、瞧瞧、歇歇；考虑考虑、收拾收拾、整理整理、休息休息（动词重叠表轻微、反复、轻松）", "clsEn": "other", "clsZh": "reduplication", "note": "书页237–238 汉语重复·一重叠3 动词"}, {"id": "10-44", "chapter": 10, "section": "一、重叠", "en": "clean and tidy / colourful / snow-white / brand-new", "zh": "干干净净、奇奇怪怪、花花绿绿；笔直笔直、冰凉冰凉、通红通红、雪白雪白、崭新崭新（形容词重叠）", "clsEn": "other", "clsZh": "reduplication", "note": "书页238 汉语重复·一重叠4 形容词"}, {"id": "10-45", "chapter": 10, "section": "一、重叠", "en": "The road was packed with a noisy crowd of men and women, who were selling and buying all kinds of things.", "zh": "路上挤满了男男女女，他们熙熙攘攘，正在买卖各种各样的东西。", "clsEn": "plain", "clsZh": "reduplication", "note": "书页239 汉语重复·一重叠 汉译例1"}, {"id": "10-46", "chapter": 10, "section": "一、重叠", "en": "Walking up and down the empty room, he stopped here and there to touch or look.", "zh": "房间里空空荡荡，他走来走去，这儿停停，那儿停停，东摸摸，西瞧瞧。", "clsEn": "plain", "clsZh": "reduplication", "note": "书页239 汉语重复·一重叠 汉译例2"}, {"id": "10-47", "chapter": 10, "section": "一、重叠", "en": "I look for what I miss, I know not what it is, I feel so sad, so drear, so lonely, without cheer. (许渊冲译)", "zh": "寻寻觅觅，冷冷清清，凄凄惨惨戚戚。（李清照《声声慢》连用七对叠字，译文难再现意美、音美、形美）", "clsEn": "repetition", "clsZh": "reduplication", "note": "书页240–241 汉语重复·一重叠"}, {"id": "10-48", "chapter": 10, "section": "二、重复", "en": "Silence, silence! Unless we burst out, we shall perish in this silence!", "zh": "沉默呵，沉默呵！不在沉默中爆发，就在沉默中灭亡。（鲁迅《纪念刘和珍君》，连续反复与间隔反复）", "clsEn": "repetition", "clsZh": "repetition", "note": "书页241 汉语重复·二重复例1"}, {"id": "10-49", "chapter": 10, "section": "三、对偶与排比", "en": "It was the best of times, it was the worst of times; it was the age of wisdom, it was the age of foolishness; it was the epoch of belief, it was the epoch of incredulity. (C. Dickens)", "zh": "这是最好的时光，这也是最坏的时光；这是智慧的年代，这也是愚蠢的年代；这是信仰的时代，这也是怀疑的时代。（排比）", "clsEn": "antithesis", "clsZh": "parallel", "note": "书页256 §三 排比例3"}, {"id": "10-50", "chapter": 10, "section": "三、对偶与排比", "en": "inexhaustible / Seeing is believing / Right here.", "zh": "取之不尽，用之不竭 / 耳闻为虚，眼见为实 / 远在天边，近在眼前（汉译英融合、省略、回避对偶）", "clsEn": "ellipsis", "clsZh": "parallel", "note": "书页257 §三 汉译英回避对偶"}, {"id": "S-1", "chapter": 11, "section": "一.1 理性与形合", "en": "hypotaxis / explicit cohesion / low-context", "zh": "形合法 / 显性衔接 / 对语境依赖较少", "clsEn": "rational", "clsZh": "other", "note": "综述书页272 §一1"}, {"id": "S-2", "chapter": 11, "section": "一.2 演绎与突显语序", "en": "general topic sentence / linearity / salient order / general-to-specific sequence", "zh": "主题句 / 直线性 / 突显语序 / 由一般到具体", "clsEn": "rational", "clsZh": "other", "note": "综述书页272–273 §一2"}, {"id": "S-3", "chapter": 11, "section": "一.3 理性的抽象性", "en": "nominalization / nominal style", "zh": "名词化表达法（以虚表实、抽象词语）", "clsEn": "abstract", "clsZh": "other", "note": "综述书页273 §一3"}, {"id": "S-4", "chapter": 11, "section": "一.4 理性的客观性", "en": "Let the facts and logic speak for themselves.", "zh": "让事实和逻辑说话（重事实例证、经验性证据）", "clsEn": "objective", "clsZh": "other", "note": "综述书页274 §一4"}, {"id": "S-5", "chapter": 11, "section": "一.4 理性的客观性", "en": "understatement", "zh": "言辞低调（西方人尤其英国人）", "clsEn": "objective", "clsZh": "other", "note": "综述书页274 §一4"}, {"id": "S-6", "chapter": 11, "section": "一.5 三段式", "en": "Tom, Dick, and (or) Harry", "zh": "类似汉语的“张三李四”“阿猫阿狗”（三段式 A-B-and-C）", "clsEn": "triple", "clsZh": "parallel", "note": "综述书页274 §一5"}, {"id": "S-7", "chapter": 11, "section": "一.5 三段式", "en": "government of the people, by the people, for the people", "zh": "民有、民治、民享的政府", "clsEn": "triple", "clsZh": "parallel", "note": "综述书页274 §一5"}, {"id": "S-8", "chapter": 11, "section": "二.1 悟性与意合", "en": "parataxis / iconicity / high-context", "zh": "意合法 / 象似性 / 对语境依赖较多", "clsEn": "other", "clsZh": "parataxis", "note": "综述书页275 §二1"}, {"id": "S-9", "chapter": 11, "section": "二.1 悟性与意合", "en": "meaning beyond words; implication over explicitness", "zh": "言有尽而意无穷；明晰不足而暗示有余；言不尽意，得意忘言", "clsEn": "other", "clsZh": "parataxis", "note": "综述书页275 §二1"}, {"id": "S-10", "chapter": 11, "section": "二.2 悟性式语篇", "en": "implicit coherence / reader-responsible / natural order / specific-to-general sequence", "zh": "隐性连贯 / 读者负责领悟关系 / 自然语序 / 由具体到一般", "clsEn": "other", "clsZh": "parataxis", "note": "综述书页275–276 §二2"}, {"id": "S-11", "chapter": 11, "section": "二.2 悟性式语篇", "en": "where the argument / talk is coming from", "zh": "语篇开头注重论述的来处（头长尾短、层层剥笋）", "clsEn": "other", "clsZh": "parataxis", "note": "综述书页276 §二2"}, {"id": "S-12", "chapter": 11, "section": "二.3 直觉与形象", "en": "concrete, image-laden idioms for abstract meanings", "zh": "土崩瓦解、水乳交融、大锅饭、铁饭碗、窝里斗、墙内开花墙外香（具体形象词语表达抽象意义）", "clsEn": "other", "clsZh": "concrete", "note": "综述书页276 §二3"}, {"id": "S-13", "chapter": 11, "section": "二.3 直觉与形象", "en": "Buckingham Palace", "zh": "白金汉宫（外来词形象性意译）", "clsEn": "other", "clsZh": "concrete", "note": "综述书页276 §二3"}, {"id": "S-14", "chapter": 11, "section": "二.3 直觉与形象", "en": "Coca-Cola", "zh": "可口可乐（模拟拼音加形象）", "clsEn": "other", "clsZh": "concrete", "note": "综述书页276 §二3"}, {"id": "S-15", "chapter": 11, "section": "二.3 直觉与形象", "en": "World Wide Web", "zh": "万维网", "clsEn": "other", "clsZh": "concrete", "note": "综述书页276 §二3"}, {"id": "S-16", "chapter": 11, "section": "二.3 直觉与形象", "en": "verbal style: a chain of verbs in one sentence", "zh": "我去叫他们派一个女生到这儿来帮助你化妆吧（动词化表达、连动兼语接榫）", "clsEn": "other", "clsZh": "concrete", "note": "综述书页276 §二3"}, {"id": "S-17", "chapter": 11, "section": "二.4 意向性", "en": "warm congratulations on the successful opening of the conference", "zh": "热烈祝贺大会胜利召开（主观性修饰语）", "clsEn": "other", "clsZh": "subjective", "note": "综述书页277 §二4"}, {"id": "S-18", "chapter": 11, "section": "二.4 意向性", "en": "fiery words (military metaphors in everyday reporting)", "zh": "扶贫攻坚战、部署旧城改造冲刺阶段、化妆品进军香港市场、打一场计划生育的歼灭战（军事词语）", "clsEn": "other", "clsZh": "subjective", "note": "综述书页277 §二4"}, {"id": "S-19", "chapter": 11, "section": "二.6 模糊性", "en": "One horse rides two people? / Two people ride one horse.", "zh": "一匹马骑两个人（马骑人？）／两个人骑一匹马（深层与表层结构歧义）", "clsEn": "other", "clsZh": "fuzzy", "note": "综述书页278 §二6"}, {"id": "S-20", "chapter": 11, "section": "二.6 模糊性", "en": "the Way, qi, principle, spirit, sincerity, heart-mind, righteousness, nature, goodness", "zh": "道、气、理、神、诚、心、义、性、善（缺乏精确界定的哲学概念）", "clsEn": "other", "clsZh": "fuzzy", "note": "综述书页278 §二6"}];
+(function () {
+  'use strict';
+  var CHAPTER = 'ch9';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+
+  /* ================= 分类选项（按章设） ================= */
+  var CLS = {
+    9: { en: { euphemism: '委婉', implicit: '含蓄', periphrasis: '迁回', direct: '直接明快', other: '其他' },
+         zh: { honorific: '敬辞', humble: '谦辞', wanyan: '婉言/委婉', direct: '直接明快', other: '其他' } },
+    10: { en: { substitution: '替代', ellipsis: '省略', variation: '变换', repetition: '重复', antithesis: '对偶排比', plain: '平实/融合', other: '其他' },
+          zh: { reduplication: '重叠', repetition: '重复', parallel: '对偶排比', plain: '平实/省略融合', other: '其他' } },
+    11: { en: { rational: '理性·形合演绎', abstract: '抽象性', objective: '客观性', triple: '三段式/替代变换', other: '其他' },
+          zh: { parataxis: '悟性·意合', concrete: '具体形象', subjective: '主体意向', parallel: '整齐成双', fuzzy: '模糊性', other: '其他' } }
+  };
+  function clsLabel(ex, dim) { var m = CLS[ex.chapter][dim]; return m[dim === 'en' ? ex.clsEn : ex.clsZh] || (dim === 'en' ? ex.clsEn : ex.clsZh); }
+
+  /* ================= 分析器（词表+正则近似口径） ================= */
+  var EUPH = ['pass away','passed away','breathe one','join the great majority','pay the debt of nature','go to a better world','restroom','washroom','relieve oneself','answer a call of nature','powder one','be expecting','in a family way','powder room','soiled linen','unpleasant odour','unpleasant odor','unmentionables','economic adjustment','underutilization','underdevelopment','disadvantaged','underprivileged','negative saver','inner city','central city','substandard housing','house of correction','correctional facility','less than truthful','intelligence gathering','liquidation','pacification','transfer of population','rectification of frontiers','international armed conflict','air support','neutralize the adversary','strategic withdrawal','businesslike meeting','candid discussion','deflation','rolling readjustment','meat technologist','rodent operator','landscape architect','clairvoyant reader','funeral director','aisle manager','beautician','tonsorial artist','household executive','law enforcement officer','prevaricator','credibility gap','predriven classic','industrial action','memory garden','golden years','in the altogether','king-sized','terminate with extreme prejudice','antipersonnel','protective reaction strikes','spinal column becomes','euphemism'];
+  var HEDGE = ['rather','quite','somewhat','a bit','a little','all right','not bad','nice','perhaps','maybe','seem','seems','seemed','wonder if','would you mind','might','could have','i wish','far from','falls short','not uncommon','no small','not infrequently','cannot be overestimated',"couldn't agree",'not half'];
+  var PERIPH = ['as a consequence of','for the reason that','by virtue of','in accordance with','on the grounds of','in association with','with the exception of','in the neighborhood of','in a manner similar to','despite the fact that','absence of intelligence','in the negative','with a view to','cause an investigation to be made','would be so kind as to','in receipt of','with regard to','endeavored to obtain','perusal of','upwards of','terribly sorry to interrupt','request the honour of your presence','pleasure of perusing','kind enough to enlighten'];
+  var PROFORM = ['it','its','they','them','their','he','she','his','her','this','that','these','those','one','ones','do so','do it','do that','do this','the same','the former','the latter','vice versa','so have','so does','neither does','thinks so','believe not','if so','if not','which','who','whom','whose'];
+  var STOP = { the:1, a:1, an:1, and:1, or:1, of:1, to:1, in:1, is:1, are:1, was:1, were:1, be:1, been:1, for:1, on:1, with:1, as:1, at:1, by:1, from:1, that:1, this:1, it:1, he:1, she:1, they:1, we:1, you:1, i:1, his:1, her:1, their:1, not:1, no:1, but:1, if:1, so:1, do:1, does:1, have:1, has:1, had:1, will:1, would:1, can:1, could:1 };
+  function countPhrases(low, list) {
+    var n = 0;
+    list.forEach(function (p) {
+      var idx = 0;
+      while (true) { var j = low.indexOf(p, idx); if (j === -1) break; n++; idx = j + p.length; }
+    });
+    return n;
+  }
+  function analyzeEn(text) {
+    text = String(text || '');
+    var words = text.toLowerCase().match(/[a-z]+(?:['-][a-z]+)*/g) || [];
+    var sents = text.split(/[.!?。！？]+/).filter(function (s) { return /[A-Za-z]/.test(s); });
+    var low = ' ' + text.toLowerCase() + ' ';
+    var euph = countPhrases(low, EUPH), hedge = countPhrases(low, HEDGE), periph = countPhrases(low, PERIPH);
+    var pro = 0;
+    PROFORM.forEach(function (p) {
+      if (p.indexOf(' ') > -1) { pro += countPhrases(low, [p]); }
+      else { words.forEach(function (w) { if (w === p) pro++; }); }
+    });
+    var freq = {}, rep = 0;
+    words.forEach(function (w) { if (!STOP[w] && w.length > 2) { freq[w] = (freq[w] || 0) + 1; if (freq[w] > 1) rep++; } });
+    var types = Object.keys(freq).length;
+    var units = words.length, ns = Math.max(1, sents.length);
+    var indirect = euph + hedge + periph;
+    return { lang: 'en', units: units, sentences: sents.length, avgLen: units / ns,
+      euphemism: euph, hedge: hedge, periphrasis: periph, indirect: indirect,
+      indirectIndex: units ? indirect / units * 100 : 0,
+      proform: pro, substDensity: units ? pro / units * 100 : 0,
+      repeatWords: rep, repeatRate: units ? rep / units * 100 : 0,
+      ttr: units ? types / units : 0,
+      items: sents.map(function (s) { var r = analyzeEnShallow(s); return { text: s.trim(), words: r.units, indirect: r.indirect, proform: r.proform, repeatWords: r.repeatWords }; }) };
+  }
+  function analyzeEnShallow(text) {
+    var words = String(text || '').toLowerCase().match(/[a-z]+(?:['-][a-z]+)*/g) || [];
+    var low = ' ' + String(text || '').toLowerCase() + ' ';
+    var pro = 0;
+    PROFORM.forEach(function (p) { if (p.indexOf(' ') > -1) pro += countPhrases(low, [p]); else words.forEach(function (w) { if (w === p) pro++; }); });
+    return { units: words.length, indirect: countPhrases(low, EUPH) + countPhrases(low, HEDGE) + countPhrases(low, PERIPH), proform: pro, repeatWords: 0 };
+  }
+  var HONOR = ['贵姓','尊夫人','光临','贵国','大作','拜访','府上','高见','令尊','惠顾','请教','阁下','敬贺','尊客','高寿','拜读','敬请','光顾','奉告','拜托','您'];
+  var HUMBLE = ['鄙人','拙著','舍亲','小女','愚见','过奖','寒舍','贱姓','久仰','不敢当','哪里哪里','才疏学浅','班门弄斧','请多多指教','望多包涵','不成熟的意见','仅供参考'];
+  var WANYAN = ['待业','下岗','个人问题','方便','富态','例假','后事','白喜','炒鱿鱼','花街柳巷','经济滑坡','市场疲软','失足青年','白衣天使','吃豆腐','穿小鞋','去世','逝世','谢世','归寂','作古','身怀六甲','有喜','解手','如厕','机遇不佳','境况不利','拮据'];
+  function countZhList(text, list) { var n = 0; list.forEach(function (p) { var i = 0; while (true) { var j = text.indexOf(p, i); if (j === -1) break; n++; i = j + p.length; } }); return n; }
+  function analyzeZh(text) {
+    text = String(text || '');
+    var chars = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+    var sents = text.split(/[。！？!?；;]+/).filter(function (s) { return /[\u4e00-\u9fff]/.test(s); });
+    var honor = countZhList(text, HONOR), humble = countZhList(text, HUMBLE), wanyan = countZhList(text, WANYAN);
+    var redup = 0;
+    var m;
+    var re1 = /([\u4e00-\u9fff])\1/g; while ((m = re1.exec(text)) !== null) redup++;
+    var re2 = /([\u4e00-\u9fff]{2})\1/g; while ((m = re2.exec(text)) !== null) redup++;
+    var re3 = /([\u4e00-\u9fff])\1([\u4e00-\u9fff])\2/g; while ((m = re3.exec(text)) !== null) redup++;
+    var bigrams = {}, rep = 0, han = (text.match(/[\u4e00-\u9fff]/g) || []).join('');
+    for (var i = 0; i + 1 < han.length; i++) { var b = han.substr(i, 2); bigrams[b] = (bigrams[b] || 0) + 1; if (bigrams[b] > 1) rep++; }
+    var clauses = text.split(/[，。；、,;]+/).map(function (s) { return (s.match(/[\u4e00-\u9fff]/g) || []).length; }).filter(function (n) { return n >= 3; });
+    var pairs = 0;
+    for (var k = 1; k < clauses.length; k++) if (clauses[k] === clauses[k - 1]) pairs++;
+    var ns = Math.max(1, sents.length);
+    return { lang: 'zh', units: chars, sentences: sents.length, avgLen: chars / ns,
+      honorific: honor, humble: humble, wanyan: wanyan, polite: honor + humble + wanyan,
+      politeDensity: chars ? (honor + humble + wanyan) / chars * 100 : 0,
+      reduplications: redup, repeatBigrams: rep, repeatRate: chars ? rep / chars * 100 : 0,
+      parallelPairs: pairs,
+      items: sents.map(function (s) { var r = analyzeZhShallow(s); return { text: s.trim(), chars: r.units, polite: r.polite, reduplications: r.reduplications, parallelPairs: r.parallelPairs }; }) };
+  }
+  function analyzeZhShallow(text) {
+    var chars = (String(text).match(/[\u4e00-\u9fff]/g) || []).length;
+    var redup = 0, m, re1 = /([\u4e00-\u9fff])\1/g;
+    while ((m = re1.exec(text)) !== null) redup++;
+    return { units: chars, polite: countZhList(text, HONOR) + countZhList(text, HUMBLE) + countZhList(text, WANYAN), reduplications: redup, parallelPairs: 0 };
+  }
+  function analyze(text, lang) { return lang === 'zh' ? analyzeZh(text) : analyzeEn(text); }
+  function analyzeExamples(list) {
+    var en = analyzeEn(list.map(function (e) { return e.en; }).join(' '));
+    var zh = analyzeZh(list.map(function (e) { return e.zh; }).join(''));
+    var clsEn = {}, clsZh = {};
+    list.forEach(function (e) { clsEn[e.clsEn] = (clsEn[e.clsEn] || 0) + 1; clsZh[e.clsZh] = (clsZh[e.clsZh] || 0) + 1; });
+    return { en: en, zh: zh, clsEn: clsEn, clsZh: clsZh, n: list.length };
+  }
+  function byChapter(ch) { return EXAMPLES.filter(function (e) { return e.chapter === ch; }); }
+
+  /* ================= i18n ================= */
+  var I18N = {
+    zh: { nav_theory: '理论导读', nav_lab: '数据实验室', nav_mine: '学生动手', nav_verify: '验证环节', nav_discuss: '课堂讨论', nav_quiz: '课堂小测', nav_guide: '教师指南', nav_stats: '教师统计', nav_model: '间接指数',
+      sec_theory: '1 · 理论导读', sec_lab: '2 · 数据实验室', sec_mine: '3 · 学生动手 · 我的数据', sec_verify: '4 · 验证环节 · 假设检验', sec_discuss: '5 · 课堂讨论', sec_quiz: '6 · 评价 · 课堂小测', sec_guide: '7 · 教师指南', sec_stats: '8 · 教师统计视图', sec_model: '9 · 间接指数模型',
+      btn_analyze: '分析我的文本', btn_submit: '提交到班级汇总', btn_refresh: '刷新数据墙', btn_clear: '清空班级数据', btn_stats: '刷新统计', toggle: 'EN' },
+    en: { nav_theory: 'Theory', nav_lab: 'Data Lab', nav_mine: 'My Data', nav_verify: 'Verify', nav_discuss: 'Discuss', nav_quiz: 'Quiz', nav_guide: 'Teacher Guide', nav_stats: 'Statistics', nav_model: 'Indirect Index',
+      sec_theory: '1 · Theory', sec_lab: '2 · Data Lab', sec_mine: '3 · Hands-on · My Data', sec_verify: '4 · Verify · Hypotheses', sec_discuss: '5 · Discussion', sec_quiz: '6 · Quiz', sec_guide: '7 · Teacher Guide', sec_stats: '8 · Class Statistics', sec_model: '9 · Indirect Index',
+      btn_analyze: 'Analyze my text', btn_submit: 'Submit to class wall', btn_refresh: 'Refresh wall', btn_clear: 'Clear class data', btn_stats: 'Refresh statistics', toggle: '中文' }
+  };
+  var uiLang = 'zh';
+  $('langToggle').addEventListener('click', function () {
+    uiLang = uiLang === 'zh' ? 'en' : 'zh';
+    var dict = I18N[uiLang];
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (dict[k]) el.textContent = dict[k]; });
+    $('langToggle').textContent = dict.toggle;
+  });
+
+  /* ================= API 与口令门 ================= */
+  async function api(path, opts) {
+    opts = opts || {};
+    var res = await fetch(path, { method: opts.method || 'GET', headers: { 'Content-Type': 'application/json' },
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || ('HTTP ' + res.status));
+    return data;
+  }
+  var GATE_KEY = 'lab_gate_ok';
+  function bootAfterUnlock() { checkBackend().then(function () { loadWall(); loadVotes(); }); }
+  function unlockGate() {
+    document.body.classList.remove('locked');
+    var g = $('gate'); if (g) g.remove();
+    try { sessionStorage.setItem(GATE_KEY, '1'); } catch (e) {}
+    bootAfterUnlock();
+  }
+  function initGate() {
+    var ok = false;
+    try { ok = sessionStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
+    if (ok) { document.body.classList.remove('locked'); var g0 = $('gate'); if (g0) g0.remove(); bootAfterUnlock(); return; }
+    $('gateForm').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var pin = $('gatePin').value.trim(), msg = $('gateMsg'), btn = $('gateBtn');
+      if (!pin) { msg.textContent = '请先输入课堂口令。'; msg.className = 'msg err'; return; }
+      btn.disabled = true; msg.textContent = '正在验证…'; msg.className = 'msg';
+      try { await api('/api/gate', { method: 'POST', body: { pin: pin } }); unlockGate(); }
+      catch (e) { msg.textContent = e.message || '口令不对，请重新输入'; msg.className = 'msg err'; $('gatePin').value = ''; $('gatePin').focus(); btn.disabled = false; }
+    });
+    $('gatePin').focus();
+  }
+
+  /* ================= 三模块页签 ================= */
+  function setModule(mod) {
+    document.querySelectorAll('[data-module-tab]').forEach(function (btn) {
+      var active = btn.getAttribute('data-module-tab') === mod;
+      btn.classList.toggle('active', active); btn.classList.toggle('secondary', !active);
+    });
+    document.querySelectorAll('[data-module-panel]').forEach(function (panel) {
+      panel.style.display = panel.getAttribute('data-module-panel') === mod ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-module-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setModule(btn.getAttribute('data-module-tab')); });
+  });
+
+  /* ================= 指标卡片与条形图 ================= */
+  function indirectLevel(idx) { return idx < 1 ? '偏直言' : (idx <= 3 ? '居中' : '偏间接'); }
+  function enCards(r) {
+    var items = [
+      { n: r.sentences, l: '句子数' }, { n: r.units, l: '词数' }, { n: fmt(r.avgLen), l: '平均句长（词）' },
+      { n: r.euphemism, l: '委婉词命中', hl: true }, { n: r.hedge, l: '低调/含蓄词', hl: true }, { n: r.periphrasis, l: '迁回短语', hl: true },
+      { n: fmt(r.indirectIndex), l: '间接指数（标记/百词）', hl: true }, { n: indirectLevel(r.indirectIndex), l: '分档（<1 偏直言；1–3 居中；>3 偏间接）' },
+      { n: r.proform, l: '替代词数' }, { n: fmt(r.substDensity), l: '替代密度（个/百词）', hl: true },
+      { n: r.repeatWords, l: '重复实词词次' }, { n: fmt(r.repeatRate) + '%', l: '英文重复率', hl: true }, { n: fmt(r.ttr), l: '类符/形符比（实词）' }
+    ];
+    return '<div class="metric-grid">' + items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function zhCards(r) {
+    var items = [
+      { n: r.sentences, l: '句子数' }, { n: r.units, l: '字数' }, { n: fmt(r.avgLen), l: '平均句长（字）' },
+      { n: r.honorific, l: '敬辞命中', hl: true }, { n: r.humble, l: '谦辞命中', hl: true }, { n: r.wanyan, l: '婉言命中', hl: true },
+      { n: fmt(r.politeDensity), l: '敬谦婉密度（个/百字）', hl: true },
+      { n: r.reduplications, l: '重叠式（处，近似）', hl: true }, { n: r.repeatBigrams, l: '重复二字组词次' },
+      { n: fmt(r.repeatRate) + '%', l: '中文重复率', hl: true }, { n: r.parallelPairs, l: '等长分句对（对偶排比代理）', hl: true }
+    ];
+    return '<div class="metric-grid">' + items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function bars(rows) {
+    var max = 0;
+    rows.forEach(function (r) { if (r.value > max) max = r.value; });
+    if (max === 0) max = 1;
+    return rows.map(function (r) {
+      var w = Math.max(1, Math.round(r.value / max * 100));
+      return '<div class="bar-row"><span>' + esc(r.label) + '</span><div class="bar"><i class="' + (r.cls || '') + '" style="width:' + w + '%"></i></div><span class="bar-val">' + fmt(r.value) + '</span></div>';
+    }).join('');
+  }
+  function sentenceTable(r, lang) {
+    var rows = r.items.map(function (it, i) {
+      if (lang === 'zh') return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + it.chars + '</td><td>' + it.polite + '</td><td>' + it.reduplications + '</td></tr>';
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + it.words + '</td><td>' + it.indirect + '</td><td>' + it.proform + '</td></tr>';
+    }).join('');
+    var head = lang === 'zh' ? '<th>#</th><th>句子</th><th>字数</th><th>敬谦婉</th><th>重叠</th>' : '<th>#</th><th>句子</th><th>词数</th><th>间接标记</th><th>替代词</th>';
+    return '<div style="overflow-x:auto;"><table class="wall"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="subtitle">逐句计数是词表+正则的近似口径，拿不准处课堂上由学生人工复核。</p>';
+  }
+
+  /* ================= 理论区实测卡 ================= */
+  function renderTheoryMetrics() {
+    var a9 = analyzeExamples(byChapter(9)), a10 = analyzeExamples(byChapter(10)), az = analyzeExamples(byChapter(11));
+    var items = [
+      { n: fmt(a9.en.indirectIndex), l: '第九章英文间接指数（标记/百词）', hl: true },
+      { n: fmt(a10.en.indirectIndex), l: '第十章英文间接指数' },
+      { n: fmt(a10.en.substDensity), l: '第十章英文替代密度（个/百词）', hl: true },
+      { n: fmt(a9.en.substDensity), l: '第九章英文替代密度' },
+      { n: a10.zh.reduplications, l: '第十章中文重叠式（处）', hl: true },
+      { n: fmt(a10.zh.repeatRate) + '%', l: '第十章中文重复率' },
+      { n: a9.zh.polite, l: '第九章中文敬谦婉标记', hl: true },
+      { n: az.n + ' 组', l: '综述例句（六行对照表见模块三）' }
+    ];
+    $('theoryMetrics').innerHTML = items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('');
+    $('verifySummary').innerHTML = '<strong>引导总结：</strong>第九章英文间接指数 ' + fmt(a9.en.indirectIndex) + '、第十章 ' + fmt(a10.en.indirectIndex) +
+      '；第十章英文替代密度 ' + fmt(a10.en.substDensity) + '（第九章 ' + fmt(a9.en.substDensity) + '）；第十章中文重叠 ' + a10.zh.reduplications +
+      ' 处、重复率 ' + fmt(a10.zh.repeatRate) + '%，等长分句对 ' + a10.zh.parallelPairs + ' 对；第九章中文敬谦婉标记 ' + a9.zh.polite +
+      ' 个。<strong>英语间接婉约、避重复而多替代，汉语直接明快、重敬谦婉且习惯重复整齐</strong>——方向与教材一致，幅度取决于文本类型，这正是要学生自带文本再测一遍的原因。';
+  }
+
+  /* ================= 任务一 逐句标注 ================= */
+  var clsScore = { en: 0, zh: 0 }, clsDone = { en: {}, zh: {} }, clsTried = { en: {}, zh: {} }, shardNo = null;
+  function shardAssigned(idx) { return shardNo === null || (idx % 80) + 1 === shardNo; }
+  function renderClsGroups() {
+    [[9, 'clsGroupsCh9'], [10, 'clsGroupsCh10'], [11, 'clsGroupsZs']].forEach(function (pair) {
+      var ch = pair[0], html = '', sections = [];
+      EXAMPLES.forEach(function (ex) { if (ex.chapter === ch && sections.indexOf(ex.section) === -1) sections.push(ex.section); });
+      sections.forEach(function (sec) {
+        var list = EXAMPLES.filter(function (ex) { return ex.chapter === ch && ex.section === sec; });
+        html += '<h3>' + esc(sec) + '（' + list.length + ' 组）</h3>';
+        list.forEach(function (ex) {
+          var idx = EXAMPLES.indexOf(ex);
+          html += '<div class="sent-row" id="sent-' + ex.id + '" data-idx="' + idx + '"' + (shardAssigned(idx) ? '' : ' style="display:none;"') + '>' +
+            '<p class="en-text"><strong>' + esc(ex.id) + '.</strong> ' + esc(ex.en) + '</p>' +
+            '<p class="zh-text">' + esc(ex.zh) + (ex.note ? '（' + esc(ex.note) + '）' : '') + '</p>' +
+            '<p class="subtitle">英文手段：</p><div class="cls-btns">' +
+            Object.keys(CLS[ch].en).map(function (k) { return '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-dim="en" data-cls="' + k + '">' + esc(CLS[ch].en[k]) + '</button>'; }).join('') + '</div>' +
+            '<p class="subtitle">中文手段：</p><div class="cls-btns">' +
+            Object.keys(CLS[ch].zh).map(function (k) { return '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-dim="zh" data-cls="' + k + '">' + esc(CLS[ch].zh[k]) + '</button>'; }).join('') + '</div>' +
+            '<p class="fb" id="fb-en-' + ex.id + '"></p><p class="fb" id="fb-zh-' + ex.id + '"></p>' +
+            '<p class="subtitle" style="display:none;" id="ans-' + ex.id + '">答案：英文属于<strong>' + esc(clsLabel(ex, 'en')) + '</strong>，中文属于<strong>' + esc(clsLabel(ex, 'zh')) + '</strong>。</p></div>';
+        });
+      });
+      $(pair[1]).innerHTML = html;
+    });
+    document.querySelectorAll('#lab [data-sent]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = Number(btn.getAttribute('data-sent')), dim = btn.getAttribute('data-dim'), picked = btn.getAttribute('data-cls');
+        var ex = EXAMPLES[idx];
+        if (clsDone[dim][ex.id]) return;
+        var answer = dim === 'en' ? ex.clsEn : ex.clsZh, fb = $('fb-' + dim + '-' + ex.id);
+        if (picked === answer) {
+          clsDone[dim][ex.id] = true;
+          if (!clsTried[dim][ex.id]) clsScore[dim]++;
+          clsTried[dim][ex.id] = true;
+          btn.classList.add('picked-correct');
+          document.querySelectorAll('#sent-' + ex.id + ' [data-dim="' + dim + '"]').forEach(function (b) { b.disabled = true; });
+          fb.textContent = '✓ ' + (dim === 'en' ? '英文手段' : '中文手段') + '答对了！'; fb.className = 'fb show ok';
+          if (clsDone.en[ex.id] && clsDone.zh[ex.id]) $('ans-' + ex.id).style.display = '';
+          $('clsScoreEn').textContent = String(clsScore.en); $('clsScoreZh').textContent = String(clsScore.zh);
+        } else {
+          clsTried[dim][ex.id] = true; btn.classList.add('picked-wrong'); btn.disabled = true;
+          fb.textContent = '✗ 不是这一类，再想想这组例句的形式。'; fb.className = 'fb show no';
+        }
+      });
+    });
+  }
+  $('btnShard').addEventListener('click', function () {
+    var n = Number($('shardNo').value);
+    if (!Number.isInteger(n) || n < 1 || n > 80) { $('shardMsg').textContent = '请先输入 1–80 的编号。'; $('shardMsg').className = 'msg err'; return; }
+    shardNo = n;
+    var mine = EXAMPLES.filter(function (ex, idx) { return shardAssigned(idx); });
+    $('shardMsg').textContent = '编号 ' + n + ' 的分片共 ' + mine.length + ' 组：' + mine.map(function (ex) { return ex.id; }).join('、') + '。';
+    $('shardMsg').className = 'msg ok'; renderClsGroups();
+  });
+  $('btnShardAll').addEventListener('click', function () { shardNo = null; $('shardMsg').textContent = '已显示全部 120 组。'; $('shardMsg').className = 'msg'; renderClsGroups(); });
+  $('btnClsAll').addEventListener('click', function () {
+    EXAMPLES.forEach(function (ex) {
+      var ans = $('ans-' + ex.id); if (ans) ans.style.display = '';
+      document.querySelectorAll('#sent-' + ex.id + ' [data-sent]').forEach(function (b) {
+        var dim = b.getAttribute('data-dim'), answer = dim === 'en' ? ex.clsEn : ex.clsZh;
+        if (b.getAttribute('data-cls') === answer) b.classList.add('picked-correct');
+        b.disabled = true;
+      });
+      clsDone.en[ex.id] = true; clsDone.zh[ex.id] = true;
+    });
+  });
+  $('btnClsReset').addEventListener('click', function () {
+    clsScore = { en: 0, zh: 0 }; clsDone = { en: {}, zh: {} }; clsTried = { en: {}, zh: {} };
+    $('clsScoreEn').textContent = '0'; $('clsScoreZh').textContent = '0'; $('clsStatsResult').innerHTML = ''; renderClsGroups();
+  });
+
+  /* ================= 任务二 算指数 ================= */
+  $('btnClsStats').addEventListener('click', function () {
+    var a9 = analyzeExamples(byChapter(9)), a10 = analyzeExamples(byChapter(10)), az = analyzeExamples(byChapter(11)), all = analyzeExamples(EXAMPLES);
+    var html = '<h3>英文间接指数三模块对照（标记/百词）</h3>' + bars([
+      { label: '第九章 间接与直接', value: a9.en.indirectIndex, cls: 'green' },
+      { label: '第十章 替换与重复', value: a10.en.indirectIndex, cls: '' },
+      { label: '综述', value: az.en.indirectIndex, cls: 'orange' },
+      { label: '120 组全部', value: all.en.indirectIndex, cls: '' }]);
+    html += '<h3>英文替代密度三模块对照（个/百词）</h3>' + bars([
+      { label: '第九章', value: a9.en.substDensity, cls: '' },
+      { label: '第十章', value: a10.en.substDensity, cls: 'green' },
+      { label: '综述', value: az.en.substDensity, cls: 'orange' }]);
+    html += '<h3>英文重复率三模块对照（%）</h3>' + bars([
+      { label: '第九章', value: a9.en.repeatRate, cls: '' },
+      { label: '第十章', value: a10.en.repeatRate, cls: 'green' },
+      { label: '综述', value: az.en.repeatRate, cls: 'orange' }]);
+    html += '<h3>第九章英文指标（50 组）</h3>' + enCards(a9.en);
+    html += '<h3>第十章英文指标（50 组）</h3>' + enCards(a10.en);
+    html += '<h3>第九章中文指标（50 组）</h3>' + zhCards(a9.zh);
+    html += '<h3>第十章中文指标（50 组）</h3>' + zhCards(a10.zh);
+    html += '<h3>综述指标（20 组）</h3>' + enCards(az.en) + zhCards(az.zh);
+    function dist(a, ch, dim) {
+      var m = dim === 'en' ? a.clsEn : a.clsZh;
+      return Object.keys(CLS[ch][dim]).map(function (k) { return CLS[ch][dim][k] + ' ' + (m[k] || 0) + ' 组'; }).join('、');
+    }
+    html += '<p class="subtitle">标注分布——第九章英文：' + dist(a9, 9, 'en') + '；第九章中文：' + dist(a9, 9, 'zh') +
+      '。第十章英文：' + dist(a10, 10, 'en') + '；第十章中文：' + dist(a10, 10, 'zh') +
+      '。综述英文：' + dist(az, 11, 'en') + '；综述中文：' + dist(az, 11, 'zh') + '。</p>';
+    html += '<div class="note"><strong>读数提醒：</strong>例句是精选的，第九章专挑委婉含蓄迁回、第十章专挑替代与重复，指标偏高是挑选的结果；对照看方向（哪章间接更高、哪章替代更密、中文哪章重叠重复更多），不要把数值当英汉语平均水平。</div>';
+    $('clsStatsResult').innerHTML = html;
+  });
+
+  /* ================= 任务三 转换练习 ================= */
+  var CONV = [
+    { title: '直言 → 委婉（官方口径）', prompt: 'The poor are unemployed because of the economic crisis.', answer: 'The underprivileged are affected by underutilization of human resources during the economic adjustment.', type: '委婉 · 官方委婉语', note: 'poor→underprivileged，unemployment→underutilization，crisis→adjustment（书页190）。讨论：这样改是体贴，还是掩盖？' },
+    { title: '迁回 → 平易', prompt: 'The answer is in the negative. Please cause an investigation to be made with a view to ascertaining the truth.', answer: 'No. Please find out the truth.', type: '迁回 → 直言', note: '教材平易改写（书页209）。数一数词数差多少。', wordCount: true },
+    { title: '敬谦辞 → 英语（无对应说法）', prompt: '贱姓李，请问尊客贵姓？不知高见以为何如？敬请光临。', answer: "I'm Li. Could I have your name? May I have your advice? We request the honour of your presence.", type: '敬辞谦辞 → 直接/婉转说法', note: '教材译法（书页214）。英语没有贬己尊人的对应词，只能直说或借婉转句式。' },
+    { title: '汉语重复 → 英语替代', prompt: '他讨厌失败，他一生中曾战胜失败，超越失败，并且藐视别人的失败。', answer: 'He hated failure; he had conquered it all his life, risen above it, and despised it in others.', type: '重复 → 名词性替代（it）', note: '教材例句（书页224）。汉语重复“失败”四次，英语只出现一次，其余用 it。' },
+    { title: '对偶 → 英语融合省略', prompt: '取之不尽，用之不竭。耳闻为虚，眼见为实。远在天边，近在眼前。', answer: 'inexhaustible. Seeing is believing. Right here.', type: '对偶排比 → 省略融合', note: '教材汉译英处理（书页257）：融合重复义、省略近似义、回避对偶式。' },
+    { title: '排比式词语 → 英语省略变换', prompt: '进一步加强社会主义法制，进一步提高分清是非的能力，进一步加强军民团结。', answer: 'strengthen the socialist legal system; enhance the ability to distinguish between right and wrong; cement the ties of unity between the army and the people', type: '重复 → 省略/变换', note: '教材例（书页260）：三个“进一步”全部省略或变换，动词也换着用（strengthen/enhance/cement）。' }
+  ];
+  function wordCountEn(text) { return (String(text || '').match(/[A-Za-z]+(?:['-][A-Za-z]+)*/g) || []).length; }
+  function renderConv() {
+    $('convList').innerHTML = CONV.map(function (c, i) {
+      return '<div class="sent-row"><p><strong>' + (i + 1) + '. ' + esc(c.title) + '</strong></p>' +
+        '<p class="en-text">' + esc(c.prompt) + '</p>' +
+        (c.wordCount ? '<p class="subtitle">原句词数：<strong>' + wordCountEn(c.prompt) + '</strong> 词。先在下面改写，数一数你的词数。</p>' +
+          '<textarea id="convTry' + i + '" placeholder="在这里改写，尽量少用词"></textarea><p class="subtitle" id="convCount' + i + '">你的改写：0 词</p>' : '') +
+        '<button class="btn small" type="button" data-conv="' + i + '">显示参考说法</button>' +
+        '<div class="explain" id="convAns' + i + '"><p class="en-text">' + esc(c.answer) + '</p>' +
+        (c.wordCount ? '<p class="subtitle">参考说法词数：<strong>' + wordCountEn(c.answer) + '</strong> 词。</p>' : '') +
+        '<p class="subtitle">转换类型：<strong>' + esc(c.type) + '</strong>。' + esc(c.note) + '</p></div></div>';
+    }).join('');
+    document.querySelectorAll('#convList [data-conv]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = Number(btn.getAttribute('data-conv')), ans = $('convAns' + i);
+        var show = !ans.classList.contains('show');
+        ans.classList.toggle('show', show);
+        btn.textContent = show ? '收起参考说法' : '显示参考说法';
+      });
+    });
+    CONV.forEach(function (c, i) {
+      if (!c.wordCount) return;
+      $('convTry' + i).addEventListener('input', function () {
+        $('convCount' + i).textContent = '你的改写：' + wordCountEn(this.value) + ' 词（原句 ' + wordCountEn(c.prompt) + ' 词，参考 ' + wordCountEn(c.answer) + ' 词）';
+      });
+    });
+  }
+
+  /* ================= 实验对照 ================= */
+  var CMP_A = 'Will you be good enough to advise me whether I should accept the invitation? I have endeavored to obtain the required information. It will be observed from a perusal of these documents. The answer is in the negative. Please cause an investigation to be made with a view to ascertaining the truth.';
+  var CMP_B = 'Please tell me whether I should accept the invitation. I have tried to find out what you wanted to know. You will see by reading these documents. No. Please find out the truth.';
+  $('cmpTextA').textContent = CMP_A; $('cmpTextB').textContent = CMP_B;
+  $('btnCompare').addEventListener('click', function () {
+    var ra = analyzeEn(CMP_A), rb = analyzeEn(CMP_B);
+    var html = '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>组别</th><th>词数</th><th>平均句长</th><th>间接标记</th><th>间接指数</th><th>替代密度</th><th>重复率</th></tr></thead><tbody>' +
+      '<tr><td>A 组 · 迁回说法</td><td>' + ra.units + '</td><td>' + fmt(ra.avgLen) + '</td><td>' + ra.indirect + '</td><td><strong>' + fmt(ra.indirectIndex) + '</strong></td><td>' + fmt(ra.substDensity) + '</td><td>' + fmt(ra.repeatRate) + '%</td></tr>' +
+      '<tr><td>B 组 · 平易说法</td><td>' + rb.units + '</td><td>' + fmt(rb.avgLen) + '</td><td>' + rb.indirect + '</td><td><strong>' + fmt(rb.indirectIndex) + '</strong></td><td>' + fmt(rb.substDensity) + '</td><td>' + fmt(rb.repeatRate) + '%</td></tr>' +
+      '</tbody></table></div><h3>间接指数对照</h3>' + bars([
+        { label: 'A 组 · 迁回说法', value: ra.indirectIndex, cls: '' },
+        { label: 'B 组 · 平易说法', value: rb.indirectIndex, cls: 'orange' }]) +
+      '<div class="note green"><strong>对照结论：</strong>同一组意思（教材书页208–209迁回 vs 平易五例），迁回说法 ' + ra.units + ' 词、间接指数 ' + fmt(ra.indirectIndex) +
+      '；平易说法 ' + rb.units + ' 词、间接指数 ' + fmt(rb.indirectIndex) + '。绕不绕，一半在词（合成介词、官腔短语），一半在句长。</div>';
+    $('compareResult').innerHTML = html;
+  });
+
+  /* ================= 后端与学生动手 ================= */
+  async function checkBackend() {
+    try { await api('/api/submissions?chapter=' + CHAPTER); $('backendStatus').innerHTML = '<span class="dot ok"></span>已连接云端数据库'; return true; }
+    catch (e) { $('backendStatus').innerHTML = '<span class="dot warn"></span>未连接后端：仅本地分析可用（部署后自动连接）'; return false; }
+  }
+  var myLastResult = null, myLastLang = 'en';
+  $('btnAnalyzeMine').addEventListener('click', function () {
+    var text = $('myText').value, lang = document.querySelector('input[name="myLang"]:checked').value;
+    if (!text.trim()) { $('myResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>'; $('mySentences').innerHTML = ''; return; }
+    var r = analyze(text, lang);
+    myLastResult = r; myLastLang = lang;
+    $('myResult').innerHTML = '<h3>分析结果</h3>' + (lang === 'zh' ? zhCards(r) : enCards(r)) +
+      (lang === 'zh' ? '<p class="subtitle">中文只做本地对照，不提交到班级数据墙。</p>' : '<p class="subtitle">可以提交到班级汇总，数据墙以间接指数为汇总指标。</p>');
+    $('mySentences').innerHTML = sentenceTable(r, lang);
+    $('btnSubmitMine').disabled = lang !== 'en';
+  });
+  $('btnSubmitMine').addEventListener('click', async function () {
+    if (!myLastResult || myLastLang !== 'en') return;
+    var r = myLastResult, msg = $('submitMsg');
+    this.disabled = true; msg.textContent = '正在提交…'; msg.className = 'msg';
+    try {
+      await api('/api/submissions', { method: 'POST', body: { chapter: CHAPTER, nickname: $('myNickname').value.trim() || '匿名',
+        text_lang: 'en', word_count: r.units, connective_count: r.indirect, density: Math.round(r.indirectIndex * 100) / 100,
+        avg_sentence_length: Math.round(r.avgLen * 100) / 100 } });
+      msg.textContent = '提交成功，已同步到班级数据墙。'; msg.className = 'msg ok'; loadWall();
+    } catch (e) { msg.textContent = '提交失败：' + e.message; msg.className = 'msg err'; this.disabled = false; }
+  });
+  async function loadWall() {
+    try {
+      var data = await api('/api/submissions?chapter=' + CHAPTER);
+      $('wallSummary').innerHTML = '<p>全班已提交 <strong>' + data.count + '</strong> 条，平均间接指数 <strong>' + fmt(data.avgDensity) + '</strong>。</p>';
+      $('wallBody').innerHTML = data.items.length ? data.items.map(function (it) {
+        return '<tr><td>' + esc(it.nickname) + '</td><td>' + esc(it.text_lang) + '</td><td>' + it.word_count + '</td><td>' +
+          (it.avg_sentence_length === null || it.avg_sentence_length === undefined ? '—' : fmt(it.avg_sentence_length)) + '</td><td>' +
+          it.connective_count + '</td><td><strong>' + fmt(it.density) + '</strong></td><td>' +
+          esc(String(it.created_at || '').replace('T', ' ').slice(0, 16)) + '</td></tr>';
+      }).join('') : '<tr><td colspan="7">还没有提交，来做第一个。</td></tr>';
+    } catch (e) {
+      $('wallSummary').innerHTML = '<p class="msg err">数据墙加载失败：' + esc(e.message) + '（未部署后端时仅本地分析可用）</p>';
+      $('wallBody').innerHTML = '<tr><td colspan="7">暂无数据</td></tr>';
+    }
+  }
+  $('btnRefreshWall').addEventListener('click', loadWall);
+  $('btnClear').addEventListener('click', async function () {
+    var pin = $('clearPin').value.trim(), msg = $('clearMsg');
+    if (!pin) { msg.textContent = '请先输入教师 PIN。'; msg.className = 'msg err'; return; }
+    if (!window.confirm('确定清空第九、十章+综述合并实验室的全部班级数据？不可恢复。')) return;
+    try {
+      await api('/api/clear', { method: 'POST', body: { pin: pin, chapter: CHAPTER } });
+      msg.textContent = '已清空。'; msg.className = 'msg ok'; $('clearPin').value = '';
+      loadWall(); loadVotes(); loadStats();
+    } catch (e) { msg.textContent = '清空失败：' + e.message; msg.className = 'msg err'; }
+  });
+
+  /* ================= 假设检验 ================= */
+  function buildHyps() {
+    var a9 = analyzeExamples(byChapter(9)), a10 = analyzeExamples(byChapter(10)), az = analyzeExamples(byChapter(11));
+    return [
+      { id: 'H1', title: 'H1 · 第九章英文比第十章更间接（委婉、含蓄、迁回标记更密）',
+        dataSay: '实测：第九章 50 组英文间接指数 ' + fmt(a9.en.indirectIndex) + '（委婉命中 ' + a9.en.euphemism + '、低调/含蓄词 ' + a9.en.hedge + '、迁回短语 ' + a9.en.periphrasis +
+          '），第十章 ' + fmt(a10.en.indirectIndex) + '。例句是按章精选的，方向符合教材，但幅度被挑选放大；换成随机文本还成立吗？' },
+      { id: 'H2', title: 'H2 · 英语避重复靠替代，汉语习惯重复（第十章替代密度与中文重叠重复更高）',
+        dataSay: '实测：第十章英文替代密度 ' + fmt(a10.en.substDensity) + ' 个/百词（第九章 ' + fmt(a9.en.substDensity) + '）；第十章中文重叠 ' + a10.zh.reduplications +
+          ' 处、重复率 ' + fmt(a10.zh.repeatRate) + '%、等长分句对 ' + a10.zh.parallelPairs + ' 对（第九章中文重叠 ' + a9.zh.reduplications + ' 处、重复率 ' + fmt(a9.zh.repeatRate) + '%）。' },
+      { id: 'H3', title: 'H3 · 综述六点对照成立：英语理性形合、汉语悟性意合',
+        dataSay: '实测：综述 20 组标注里英文理性/抽象/客观/三段式共 ' + ((az.clsEn.rational || 0) + (az.clsEn.abstract || 0) + (az.clsEn.objective || 0) + (az.clsEn.triple || 0)) +
+          ' 组，中文悟性意合/具体形象/主体意向/整齐成双/模糊共 ' + ((az.clsZh.parataxis || 0) + (az.clsZh.concrete || 0) + (az.clsZh.subjective || 0) + (az.clsZh.parallel || 0) + (az.clsZh.fuzzy || 0)) +
+          ' 组。标注本身按教材框架做的，这算验证还是循环论证？要用自带文本再测。' }
+    ];
+  }
+  var HYPS = buildHyps();
+  var CHOICE_LABEL = { confirm: '证实', refute: '证伪', unsure: '存疑' };
+  function renderHyps() {
+    $('hypotheses').innerHTML = HYPS.map(function (h) {
+      return '<h3>' + esc(h.title) + '</h3><p>' + esc(h.dataSay) + '</p>' +
+        '<div class="vote-btns">' + Object.keys(CHOICE_LABEL).map(function (c) {
+          return '<button class="btn small secondary" type="button" data-hyp="' + h.id + '" data-choice="' + c + '">' + CHOICE_LABEL[c] + '</button>';
+        }).join('') + '</div><p class="subtitle" id="vote-' + h.id + '">正在加载投票…</p>';
+    }).join('');
+    document.querySelectorAll('#hypotheses [data-hyp]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var h = btn.getAttribute('data-hyp'), choice = btn.getAttribute('data-choice');
+        try {
+          await api('/api/votes', { method: 'POST', body: { hypothesis: h, choice: choice, chapter: CHAPTER } });
+          loadVotes();
+        } catch (e) { $('vote-' + h).textContent = '投票失败：' + e.message; }
+      });
+    });
+  }
+  async function loadVotes() {
+    try {
+      var data = await api('/api/votes?chapter=' + CHAPTER);
+      var dist = {};
+      HYPS.forEach(function (h) { dist[h.id] = { confirm: 0, refute: 0, unsure: 0, total: 0 }; });
+      (data.items || []).forEach(function (r) {
+        if (dist[r.hypothesis] && CHOICE_LABEL[r.choice]) { dist[r.hypothesis][r.choice]++; dist[r.hypothesis].total++; }
+      });
+      HYPS.forEach(function (h) {
+        var d = dist[h.id], el = $('vote-' + h.id);
+        if (el) el.textContent = '全班投票（共 ' + d.total + ' 票）：证实 ' + d.confirm + ' · 证伪 ' + d.refute + ' · 存疑 ' + d.unsure;
+      });
+    } catch (e) {
+      HYPS.forEach(function (h) { var el = $('vote-' + h.id); if (el) el.textContent = '投票加载失败：' + e.message; });
+    }
+  }
+
+  /* ================= 小测 ================= */
+  var QUIZ = [
+    { q: 'Q1 · economic adjustment 代替 economic crisis、underprivileged 代替 the poor，属于教材所说的哪一类？',
+      opts: ['A. 迁回', 'B. 官方委婉语', 'C. 间接肯定', 'D. 敬辞'], answer: 1,
+      explain: '答案是 B。政府官员用委婉方式粉饰社会问题，属官方委婉语（书页190）；这类委婉常被用来掩盖事实、争取民意。' },
+    { q: "Q2 · She's rather good-looking. 里的 rather 属于什么用法？",
+      opts: ['A. 低调词，低调陈述（本意是非常漂亮）', 'B. 转移否定', 'C. 合成介词', 'D. 职业委婉语'], answer: 0,
+      explain: '答案是 A。英国人宁用 rather、quite、somewhat 等低调词代替 very 等高调词，是含蓄的低调陈述（书页196）。' },
+    { q: 'Q3 · He hated failure; he had conquered it all his life… 汉译重复“失败”，说明什么？',
+      opts: ['A. 汉语多用代词替代', 'B. 英语多用替代避重复，汉语少用代词、较常重复实称', 'C. 英语习惯重复名词', 'D. 汉语讲究对偶排比'], answer: 1,
+      explain: '答案是 B。英语用 it 替代 failure，汉语还原实称、重复“失败”（书页224）。英语多用代称，汉语多用实称。' },
+    { q: 'Q4 · “寻寻觅觅，冷冷清清，凄凄惨惨戚戚”最能说明汉语的哪一特点？',
+      opts: ['A. 敬辞谦辞', 'B. 重叠形式丰富，叠字连用', 'C. 委婉否定', 'D. 上义词替代'], answer: 1,
+      explain: '答案是 B。李清照连用七对叠字，汉语重叠的格式与使用范围远超英语（书页240–241）。' },
+    { q: 'Q5 · 按综述的归纳，英语与汉语常用的表达方式分别源于什么？',
+      opts: ['A. 英语悟性、汉语理性', 'B. 英语理性（形合、抽象、客观、三段式、确定）、汉语悟性（意合、具体、意向、整齐、模糊）', 'C. 两者都源于理性', 'D. 英语直接、汉语间接'], answer: 1,
+      explain: '答案是 B。综述六点镜像对照：英语理性、汉语悟性（书页272–278）。注意教材说特点是相对而言，与文体、目的、对象有关。' }
+  ];
+  var quizAnswers = QUIZ.map(function () { return null; }), quizSeen = QUIZ.map(function () { return false; }), quizSubmitted = false;
+  function renderQuiz() {
+    $('quizBox').innerHTML = QUIZ.map(function (q, qi) {
+      return '<h3>' + esc(q.q) + '</h3>' + q.opts.map(function (opt, oi) {
+        return '<button class="quiz-opt" type="button" data-q="' + qi + '" data-o="' + oi + '">' + esc(opt) + '</button>';
+      }).join('') + '<p class="explain" id="quizExplain' + qi + '">' + esc(q.explain) + '</p>';
+    }).join('');
+    document.querySelectorAll('#quizBox .quiz-opt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = Number(btn.getAttribute('data-q')), oi = Number(btn.getAttribute('data-o'));
+        if (quizAnswers[qi] !== null) return;
+        quizAnswers[qi] = oi;
+        document.querySelectorAll('#quizBox [data-q="' + qi + '"]').forEach(function (b) {
+          b.disabled = true;
+          if (Number(b.getAttribute('data-o')) === QUIZ[qi].answer) b.classList.add('correct');
+          else if (b === btn) b.classList.add('wrong');
+        });
+        $('quizExplain' + qi).classList.add('show');
+        if (quizAnswers.every(function (a) { return a !== null; })) showQuizResult();
+      });
+    });
+  }
+  $('btnToggleAllAnswers').addEventListener('click', function () {
+    QUIZ.forEach(function (q, qi) {
+      if (quizAnswers[qi] === null) quizSeen[qi] = true;
+      $('quizExplain' + qi).classList.add('show');
+      document.querySelectorAll('#quizBox [data-q="' + qi + '"]').forEach(function (b) {
+        if (Number(b.getAttribute('data-o')) === q.answer) b.classList.add('correct');
+      });
+    });
+  });
+  function showQuizResult() {
+    var score = 0;
+    quizAnswers.forEach(function (a, i) { if (a === QUIZ[i].answer && !quizSeen[i]) score++; });
+    var cheer = score >= 4 ? '很好，间接与直接、替换与重复都抓住了。' : (score >= 3 ? '不错，回看数据实验室把错题对应的例句再标一遍。' : '别灰心，先回看理论导读和数据实验室，下节课再测一次。');
+    $('quizResult').innerHTML = '<div class="note green"><strong>得分 ' + score + ' / 5</strong> —— ' + cheer + '</div>' +
+      '<label for="quizNickname">昵称 / 学号后两位（提交得分用）</label>' +
+      '<input type="text" id="quizNickname" maxlength="20" placeholder="例如：小林 / 07">' +
+      '<div><button class="btn" id="btnSubmitQuiz" type="button">提交得分</button></div><p class="msg" id="quizSubmitMsg"></p>';
+    $('btnRetakeQuiz').style.display = '';
+    $('btnSubmitQuiz').addEventListener('click', async function () {
+      if (quizSubmitted) return;
+      quizSubmitted = true;
+      try {
+        await api('/api/quiz', { method: 'POST', body: { chapter: CHAPTER, nickname: $('quizNickname').value.trim() || '匿名', score: score, answers: quizAnswers.slice() } });
+        $('quizSubmitMsg').textContent = '得分已提交到班级统计。'; $('quizSubmitMsg').className = 'msg ok';
+      } catch (e) { quizSubmitted = false; $('quizSubmitMsg').textContent = '提交失败：' + e.message; $('quizSubmitMsg').className = 'msg err'; }
+    });
+  }
+  $('btnRetakeQuiz').addEventListener('click', function () {
+    quizAnswers = QUIZ.map(function () { return null; }); quizSeen = QUIZ.map(function () { return false; }); quizSubmitted = false;
+    $('quizResult').innerHTML = ''; this.style.display = 'none'; renderQuiz();
+  });
+
+  /* ================= 教师统计 ================= */
+  function statCard(label, value) { return '<div class="metric"><div class="num">' + value + '</div><div class="lbl">' + label + '</div></div>'; }
+  async function loadStats() {
+    try {
+      var d = await api('/api/stats?chapter=' + CHAPTER);
+      var html = '<div class="stat-cards">' + statCard('提交条数', d.submissionCount) + statCard('平均间接指数', fmt(d.avgDensity)) +
+        statCard('小测人数', d.quizCount) + statCard('小测平均分', fmt(d.avgScore)) + '</div>';
+      html += '<h3>投票分布</h3>' + ['H1', 'H2', 'H3'].map(function (h) {
+        var v = d.voteDist[h] || { confirm: 0, refute: 0, unsure: 0, total: 0 };
+        return '<p>' + h + '（共 ' + v.total + ' 票）：证实 ' + v.confirm + ' · 证伪 ' + v.refute + ' · 存疑 ' + v.unsure + '</p>';
+      }).join('');
+      html += '<h3>小测得分分布</h3>' + bars([0, 1, 2, 3, 4, 5].map(function (s) {
+        return { label: s + ' 分', value: (d.scoreDist && d.scoreDist[s]) || 0, cls: s >= 4 ? 'green' : '' };
+      }));
+      $('statsBox').innerHTML = html;
+    } catch (e) { $('statsBox').innerHTML = '<p class="msg err">统计加载失败：' + esc(e.message) + '</p>'; }
+  }
+  $('btnRefreshStats').addEventListener('click', loadStats);
+
+  /* ================= 间接指数模型 ================= */
+  $('btnModelSingle').addEventListener('click', function () {
+    var text = $('modelText').value, lang = document.querySelector('input[name="modelLang"]:checked').value;
+    if (!text.trim()) { $('modelSingleResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>'; return; }
+    var r = analyze(text, lang);
+    $('modelSingleResult').innerHTML = (lang === 'zh' ? zhCards(r) : enCards(r)) +
+      '<div class="note">' + (lang === 'zh'
+        ? '中文敬谦婉密度 ' + fmt(r.politeDensity) + ' 个/百字，重叠 ' + r.reduplications + ' 处，重复率 ' + fmt(r.repeatRate) + '%。'
+        : '间接指数 <strong>' + fmt(r.indirectIndex) + '</strong>（' + indirectLevel(r.indirectIndex) + '），替代密度 ' + fmt(r.substDensity) + '，重复率 ' + fmt(r.repeatRate) + '%。') + '</div>';
+  });
+  $('btnModelPair').addEventListener('click', function () {
+    var en = $('modelPairEn').value, zh = $('modelPairZh').value;
+    if (!en.trim() || !zh.trim()) { $('modelPairResult').innerHTML = '<p class="msg err">请把英文和中文都贴上。</p>'; return; }
+    var re = analyzeEn(en), rz = analyzeZh(zh);
+    var dir = document.querySelector('input[name="modelDir"]:checked').value;
+    var verdict = '英文间接指数 ' + fmt(re.indirectIndex) + '（' + indirectLevel(re.indirectIndex) + '）、替代密度 ' + fmt(re.substDensity) +
+      '；中文敬谦婉 ' + rz.polite + ' 个、重叠 ' + rz.reduplications + ' 处、重复率 ' + fmt(rz.repeatRate) + '%、等长分句对 ' + rz.parallelPairs + ' 对。' +
+      (dir === 'en2zh' ? '英译汉时看：委婉含蓄有没有变成直言或敬谦婉，替代有没有还原成重复实称。'
+                       : '汉译英时看：敬谦婉有没有变成直接或婉转说法，重复对偶有没有被替代、省略、融合掉。');
+    $('modelPairResult').innerHTML = '<h3>英文</h3>' + enCards(re) + '<h3>中文</h3>' + zhCards(rz) +
+      '<div class="note green"><strong>对照结论：</strong>' + esc(verdict) + '</div>';
+  });
+  function renderModelRef() {
+    var rows = [
+      { label: '第九章 50 组', a: analyzeExamples(byChapter(9)) },
+      { label: '第十章 50 组', a: analyzeExamples(byChapter(10)) },
+      { label: '综述 20 组', a: analyzeExamples(byChapter(11)) },
+      { label: '120 组全部', a: analyzeExamples(EXAMPLES) }
+    ].map(function (g) {
+      return '<tr><td>' + g.label + '</td><td>' + g.a.en.units + '</td><td><strong>' + fmt(g.a.en.indirectIndex) + '</strong>（' + indirectLevel(g.a.en.indirectIndex) + '）</td><td>' +
+        fmt(g.a.en.substDensity) + '</td><td>' + fmt(g.a.en.repeatRate) + '%</td><td>' + g.a.zh.polite + '</td><td>' + g.a.zh.reduplications +
+        '</td><td>' + fmt(g.a.zh.repeatRate) + '%</td><td>' + g.a.zh.parallelPairs + '</td></tr>';
+    }).join('');
+    $('modelRefTable').innerHTML = '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>组别</th><th>英文词数</th><th>间接指数</th><th>替代密度</th><th>英文重复率</th><th>中文敬谦婉</th><th>中文重叠</th><th>中文重复率</th><th>等长分句对</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  $('btnModelRef').addEventListener('click', renderModelRef);
+
+  /* ================= 启动 ================= */
+  renderTheoryMetrics();
+  renderClsGroups();
+  renderConv();
+  renderHyps();
+  renderQuiz();
+  renderModelRef();
+  initGate();
+})();
+
+</script>
+</body>
+</html>
