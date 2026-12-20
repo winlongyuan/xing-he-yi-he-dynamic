@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>绪论 · 第一章 · 第二章 · 课堂数据互动实验室（动态版）| 英汉语言对比数据工程 绪论+第一、二章</title>
+<style>
+  :root {
+    --ink: #1c2b3a;
+    --brand: #14557e;
+    --brand-dark: #0e3d5c;
+    --accent: #c96a1b;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --line: #d7e0e8;
+    --muted: #5a6b7a;
+    --good: #1e7d4f;
+    --bad: #b3261e;
+    --bar-bg: #e8eef3;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header.topbar {
+    background: var(--brand-dark);
+    color: #fff;
+    padding: 28px 20px 22px;
+    text-align: center;
+  }
+  header.topbar h1 { margin: 0 0 8px; font-size: 1.7rem; line-height: 1.4; }
+  header.topbar p { margin: 4px 0; opacity: 0.92; font-size: 1rem; }
+  header.topbar a.back-link { color: #fff; }
+  .topbar-row {
+    display: flex; justify-content: center; align-items: center;
+    gap: 14px; flex-wrap: wrap; margin-top: 12px;
+  }
+  .lang-toggle {
+    background: #fff; color: var(--brand-dark); border: none;
+    font-size: 1rem; font-weight: 700; padding: 8px 18px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .backend-status {
+    font-size: 0.95rem; background: rgba(255,255,255,0.14);
+    padding: 6px 14px; border-radius: 999px;
+  }
+  .backend-status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .dot.ok { background: #58d68d; }
+  .dot.warn { background: #f5b041; }
+  nav.mainnav {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--brand); color: #fff;
+    display: flex; flex-wrap: wrap; justify-content: center;
+    padding: 0 8px;
+  }
+  nav.mainnav a {
+    color: #fff; text-decoration: none; font-size: 1rem;
+    padding: 12px 14px; display: block;
+  }
+  nav.mainnav a:hover { background: var(--brand-dark); }
+  nav.coursenav {
+    background: #fdf6ec; color: var(--ink);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 8px; padding: 12px 8px; border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+  }
+  nav.coursenav span { font-weight: 700; color: var(--accent); }
+  nav.coursenav a {
+    color: var(--brand-dark); text-decoration: none; font-weight: 700;
+    padding: 6px 16px; border: 1.5px solid var(--brand); border-radius: 999px;
+    background: #fff;
+  }
+  nav.coursenav a:hover { background: var(--brand); color: #fff; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+  section.card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 24px 22px; margin-bottom: 26px;
+  }
+  section.card h2 {
+    margin: 0 0 6px; font-size: 1.45rem; color: var(--brand-dark);
+    border-bottom: 3px solid var(--accent); padding-bottom: 8px;
+  }
+  section.card h3 { margin: 22px 0 8px; font-size: 1.15rem; color: var(--brand); }
+  .subtitle { color: var(--muted); font-size: 0.98rem; margin: 0 0 14px; }
+  .note {
+    background: #fdf6ec; border-left: 5px solid var(--accent);
+    padding: 12px 16px; border-radius: 6px; margin: 14px 0; font-size: 0.98rem;
+  }
+  .note.blue { background: #eef5fb; border-left-color: var(--brand); }
+  .note.green { background: #edf7f1; border-left-color: var(--good); }
+  .btn {
+    background: var(--brand); color: #fff; border: none; cursor: pointer;
+    font-size: 1.05rem; font-weight: 700; padding: 12px 24px;
+    border-radius: 8px; margin: 6px 6px 6px 0;
+  }
+  .btn:hover { background: var(--brand-dark); }
+  .btn.secondary { background: #e8eef3; color: var(--brand-dark); }
+  .btn.warn { background: var(--bad); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.small { font-size: 0.95rem; padding: 8px 16px; }
+  input[type="text"], input[type="number"], textarea, select {
+    font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line);
+    border-radius: 8px; width: 100%; font-family: inherit;
+  }
+  textarea { min-height: 45px; resize: vertical; }
+  label { font-weight: 700; display: block; margin: 12px 0 6px; }
+  .radio-row { display: flex; gap: 20px; align-items: center; margin: 6px 0; }
+  .radio-row label { display: inline; font-weight: 400; margin: 0; }
+  .text-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 12px 0; }
+  .text-cols.two { grid-template-columns: repeat(2, 1fr); }
+  .text-card {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 14px;
+    background: #fbfcfe;
+  }
+  .text-card .tag {
+    display: inline-block; font-size: 0.85rem; font-weight: 700;
+    background: var(--brand); color: #fff; border-radius: 999px; padding: 2px 10px;
+    margin-bottom: 8px;
+  }
+  .text-card .tag.zh { background: var(--accent); }
+  .text-card p { margin: 6px 0; }
+  .text-card .en-text { font-size: 1.02rem; }
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0;
+  }
+  .metric {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 10px;
+    text-align: center; background: #fff;
+  }
+  .metric .num { font-size: 1.6rem; font-weight: 800; color: var(--brand-dark); line-height: 1.2; }
+  .metric .lbl { font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+  .metric.hl { border-color: var(--accent); background: #fdf6ec; }
+  .metric.hl .num { color: var(--accent); }
+  .bar-row { display: grid; grid-template-columns: 190px 1fr 64px; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.98rem; }
+  .bar { height: 22px; background: var(--bar-bg); border-radius: 5px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--brand); border-radius: 5px; min-width: 2px; }
+  .bar > i.orange { background: var(--accent); }
+  .bar > i.green { background: var(--good); }
+  .bar-val { text-align: right; font-weight: 700; }
+  details { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+  summary { cursor: pointer; font-weight: 700; color: var(--brand); font-size: 1.05rem; }
+  table.wall { width: 100%; border-collapse: collapse; font-size: 0.98rem; margin-top: 10px; }
+  table.wall th, table.wall td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  table.wall th { background: #eef5fb; }
+  .vote-btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; margin: 8px 0;
+    background: #fbfcfe; border: 1.5px solid var(--line); color: var(--ink);
+    font-size: 1.02rem; padding: 12px 16px; border-radius: 8px; cursor: pointer;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--brand); }
+  .quiz-opt:disabled { cursor: default; opacity: 0.75; }
+  .quiz-opt.correct { border-color: var(--good); background: #edf7f1; }
+  .quiz-opt.wrong { border-color: var(--bad); background: #fdecea; }
+  .explain { font-size: 0.98rem; margin: 6px 0 14px; display: none; }
+  .explain.show { display: block; }
+  .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 0.92rem; padding: 10px 16px 40px; }
+  .msg { margin: 10px 0; font-weight: 700; }
+  .msg.ok { color: var(--good); }
+  .msg.err { color: var(--bad); }
+  .cls-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .cls-btns .btn { margin: 0; }
+  .cls-btns .btn:disabled { opacity: 0.55; }
+  .cls-btns .btn.picked-correct { background: var(--good); color: #fff; }
+  .cls-btns .btn.picked-wrong { background: var(--bad); color: #fff; }
+  .sent-row { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .sent-row:last-child { border-bottom: none; }
+  .sent-row .en-text { font-size: 1.05rem; }
+  .sent-row .zh-text { color: var(--muted); font-size: 0.98rem; margin: 4px 0; }
+  .sent-row .fb { font-size: 0.98rem; margin: 6px 0 0; display: none; }
+  .sent-row .fb.show { display: block; }
+  .sent-row .fb.ok { color: var(--good); font-weight: 700; }
+  .sent-row .fb.no { color: var(--bad); font-weight: 700; }
+  .module-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+  .module-tabs .btn { margin: 0; }
+  .module-tabs .btn.active { background: var(--accent); color: #fff; }
+  .shard-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 10px 0; }
+  .shard-row .field { flex: 1 1 200px; }
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    .text-cols, .text-cols.two { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    .bar-row { grid-template-columns: 130px 1fr 56px; }
+    section.card { padding: 18px 14px; }
+    nav.mainnav a { padding: 10px 8px; font-size: 0.95rem; }
+  }
+  /* 课堂口令门：未解锁时隐藏全部课件内容，只显示口令卡 */
+  body.locked header, body.locked nav, body.locked main { display: none; }
+  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .gate-card { max-width: 480px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08); }
+  .gate-card h1 { font-size: 1.35rem; margin: 0 0 8px; }
+  .gate-card p { color: var(--muted); }
+  .gate-card label { display: block; font-weight: 700; margin: 14px 0 6px; }
+  .gate-card input { width: 100%; box-sizing: border-box; font-size: 1.05rem; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; }
+  .gate-card .btn { margin-top: 14px; }
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h1>绪论 · 第一章 · 第二章 · 课堂数据互动实验室</h1>
+    <p>《英汉语言对比数据工程》绪论+第一、二章合并实验室 · 动态版</p>
+    <p>请输入课堂口令进入实验室（口令由老师在课上公布）。</p>
+    <form id="gateForm">
+      <label for="gatePin">课堂口令</label>
+      <input type="password" id="gatePin" autocomplete="off" placeholder="请输入课堂口令">
+      <button class="btn" id="gateBtn" type="submit">进入实验室</button>
+      <p class="msg" id="gateMsg"></p>
+    </form>
+  </div>
+</div>
+
+<header class="topbar">
+  <h1>绪论 · 第一章 · 第二章 · 课堂数据互动实验室</h1>
+  <p>Language and Culture / Synthetic vs. Analytic / Rigid vs. Supple — 《英汉语言对比数据工程》绪论+第一、二章合并实验室</p>
+  <p>教材：连淑能《英汉对比研究》绪论（第 3–24 页）、第一章（第 25–50 页）、第二章（第 51–72 页） · 适用：翻译专业 / 智能翻译工程</p>
+  <p><a class="back-link" href="index.html">第三章：形合与意合 →</a></p>
+  <div class="topbar-row">
+    <button class="lang-toggle" id="langToggle" type="button">EN</button>
+    <span class="backend-status" id="backendStatus"><span class="dot warn"></span>正在连接云端数据库…</span>
+  </div>
+</header>
+
+<nav class="mainnav">
+  <a href="#theory" data-i18n="nav_theory">理论导读</a>
+  <a href="#lab" data-i18n="nav_lab">数据实验室</a>
+  <a href="#mine" data-i18n="nav_mine">学生动手</a>
+  <a href="#verify" data-i18n="nav_verify">验证环节</a>
+  <a href="#discuss" data-i18n="nav_discuss">课堂讨论</a>
+  <a href="#quiz" data-i18n="nav_quiz">课堂小测</a>
+  <a href="#guide" data-i18n="nav_guide">教师指南</a>
+  <a href="#stats" data-i18n="nav_stats">教师统计</a>
+  <a href="#model" data-i18n="nav_model">形式标记模型</a>
+</nav>
+
+<nav class="coursenav">
+  <span>章节导航：</span>
+  <a href="index.html">第三章 形合与意合</a><span>|</span>
+  <a href="fanfu-yujian.html">第四章 繁复与简短</a><span>|</span>
+  <a href="wucheng-yujian.html">第五章 物称与人称</a><span>|</span>
+  <a href="beidong-zhudong.html">第六章 被动与主动</a><span>|</span>
+  <a href="jingtai-chouxiang.html">第七、八章 静态与动态 · 抽象与具体</a><span>|</span>
+  <span>绪论 · 第一章 · 第二章（本页）</span><span>|</span>
+  <a href="jianjie-tihuan.html">第九、十章+综述 间接与直接 · 替换与重复</a>
+</nav>
+
+<main>
+<section class="card" id="theory">
+  <h2 data-i18n="sec_theory">1 · 理论导读</h2>
+  <p class="subtitle">三模块同页：绪论立数据工程总纲，第一章看形态与语序，第二章看刚性与柔性。面向对象、框架先行、数据采集标注计量，人的智力主宰工程化。Theory first, then verify with data.</p>
+  <div class="module-tabs" role="tablist" aria-label="模块切换">
+    <button class="btn active" type="button" data-module-tab="ch9">模块一 · 绪论《语言与文化》</button>
+    <button class="btn secondary" type="button" data-module-tab="ch10">模块二 · 第一章《综合语与分析语》</button>
+    <button class="btn secondary" type="button" data-module-tab="zs">模块三 · 第二章《刚性与柔性》</button>
+  </div>
+
+  <div data-module-panel="ch9"><h3>核心论点 · 对比是认识语言与文化差异的方法，数据工程是其智能时代形态（绪论）</h3><p>连淑能绪论指出，学外语须与母语科学对比，翻译技巧建立在语言文化对比分析之上，机器翻译也离不开对比转换。本实验室把这一思想工程化：以英汉对比对象为单位，框架先行，先定标注框架与计量口径，再采集例句、标注手段、计量差异、验证假设。面向对象的智能翻译工程中，对象选择本身极具智慧；人的智力主宰工程化并与之共进化，机器负责计数与呈现，人负责框架、判断与责任。</p><h3>数据工程模式</h3><p>采集（教材例句与学生自带文本）→ 标注（手段分类）→ 计量（指数与密度）→ 验证（假设检验）→ 反馈（教师统计与课堂讨论）。目的不是把教材搬上网，而是让学生亲手生产数据、检验论点，培养智能翻译工程师的框架设计与评价设计能力。</p></div>
+<div data-module-panel="ch10" style="display:none;"><h3>核心论点 · 英语是综合语向分析语发展的语言，汉语是分析语（第一章）</h3><p>综合语以形态变化表达语法关系，分析语以语序与虚词表达语法关系。英语保留屈折形态（时态、语态、数、格），同时语序与功能词日益重要；汉语无形态变化，靠语序、虚词、声调与语境。数据工程处理：把形态变化计数、语序位置、虚词密度做成可计量指标，框架先行、标注计量。</p></div>
+<div data-module-panel="zs" style="display:none;"><h3>核心论点 · 英语语法刚性，汉语语法柔性（第二章）</h3><p>英语主谓协调、成分齐全、规则严格，是刚性语言；汉语话题突出、成分可省略、词类活用、歧义与弹性并存，是柔性语言。柔性不是缺陷，而是意合与悟性的组织方式；计量时须同时看省略率、话题结构与歧义类型。</p></div>
+<h3>本实验室实测（45 组精选例句，实时计算）</h3>
+  <div class="metric-grid" id="theoryMetrics"><div class="metric"><div class="num">…</div><div class="lbl">正在计算</div></div></div>
+  <div class="note">
+    <strong>教学提示 · 45 组是精选例句，不是随机抽样：</strong>绪论含 5 组教材例句与 10 组数据工程框架样本，第一章含 10 组教材例句与 5 组形态计量样本，第二章 15 组均为教材例句。它们用来讲清概念、对照方向，不能直接当作“英语/汉语的平均水平”；框架与计量样本已在页面注明，不冒充教材例句。真实水平要靠学生自带文本实测。
+  </div>
+</section>
+
+<section class="card" id="lab">
+  <h2 data-i18n="sec_lab">2 · 数据实验室</h2>
+  <p class="subtitle">先给 45 组例句逐句标注，再算指标对照三模块，最后练综合↔分析、刚性↔柔性转换。Click to run the numbers.</p>
+  <div class="note blue">
+    <strong>统计口径（本页统一）：</strong>① 英文形式标记密度 = 功能词（冠词、介词、助动词、连词等）÷ 英文总词数 × 100，测英语靠形式与功能词组织句子的程度；② 英文代词密度 = 代词与替代形式（it/they/this/that、one/ones、do so 等）÷ 英文总词数 × 100；③ 英文词尾变化代理 = 以 -ed/-ing/-es/-s 等结尾的词次（正则近似，含误判，课堂人工复核）；④ 英文重复率 = 重复出现的实词词次 ÷ 英文总词数 × 100；⑤ 中文重叠处数 = AA/AABB/ABAB 等重叠式正则命中（近似口径）；⑥ 中文重复率 = 重复二字组词次 ÷ 中文字数 × 100；⑦ 中文等长分句对 = 相邻等长分句对数。词表与正则都是“近似口径”，拿不准处由学生人工复核。</div>
+
+  <h3>任务一 · 45 组例句逐句标注（分组完成）</h3>
+  <p class="subtitle">每组例句标两次：英文手段一次、中文手段一次。首次答对才计分，答错可以再试。80 人班级每人约 1–2 组：输入你的编号（1–80），点“只看我的分片”，只做分给你的那几组；做完再切回全部对照。</p>
+  <div class="module-tabs" role="tablist" aria-label="标注模块切换">
+    <button class="btn active" type="button" data-module-tab="ch9">模块一 · 绪论《语言与文化》（15 组）</button>
+    <button class="btn secondary" type="button" data-module-tab="ch10">模块二 · 第一章《综合语与分析语》（15 组）</button>
+    <button class="btn secondary" type="button" data-module-tab="zs">模块三 · 第二章《刚性与柔性》（15 组）</button>
+  </div>
+  <div class="shard-row">
+    <div class="field">
+      <label for="shardNo">我的编号（1–80）</label>
+      <input type="number" id="shardNo" min="1" max="80" placeholder="例如：7">
+    </div>
+    <button class="btn small" id="btnShard" type="button">只看我的分片</button>
+    <button class="btn small secondary" id="btnShardAll" type="button">显示全部</button>
+  </div>
+  <p class="msg" id="shardMsg"></p>
+  <p><strong>英文手段首次答对 <span id="clsScoreEn">0</span> / 45 · 中文手段首次答对 <span id="clsScoreZh">0</span> / 45</strong>
+  <button class="btn small secondary" id="btnClsAll" type="button">显示全部答案</button>
+  <button class="btn small secondary" id="btnClsReset" type="button">重新开始</button></p>
+  <div data-module-panel="ch9"><div id="clsGroupsCh9"></div></div>
+  <div data-module-panel="ch10" style="display:none;"><div id="clsGroupsCh10"></div></div>
+  <div data-module-panel="zs" style="display:none;"><div id="clsGroupsZs"></div></div>
+
+  <h3>任务二 · 算指数（三模块对照）</h3>
+  <p class="subtitle">系统按上面的口径实时计算 45 组语料的形式标记、代词、重复等指标，分绪论、第一章、第二章对照。</p>
+  <p><button class="btn" id="btnClsStats" type="button">一键算指数</button></p>
+  <div id="clsStatsResult"></div>
+
+  <h3>任务三 · 转换练习（综合↔分析 / 刚性↔柔性 / 文化词概括）</h3>
+  <p class="subtitle">先自己改写，再点“显示参考说法”对照。不判对错，课堂讨论。</p>
+  <div id="convList"></div>
+
+  <h3>实验对照 · 成分齐全的刚性说法 vs 省略弹性的说法</h3>
+  <p class="subtitle">同一意思的两种说法，形式标记密度、句长差多少？A 组是成分齐全、主谓协调的刚性说法，B 组是省略成分的弹性说法（实验室对照，非教材原句）。</p>
+  <div class="text-cols two">
+    <div class="text-card"><span class="tag">A 组 · 刚性说法（成分齐全）</span><p class="en-text" id="cmpTextA"></p></div>
+    <div class="text-card"><span class="tag zh">B 组 · 弹性说法（省略成分）</span><p class="en-text" id="cmpTextB"></p></div>
+  </div>
+  <button class="btn" id="btnCompare" type="button">对照两组</button>
+  <div id="compareResult"></div>
+</section>
+
+<section class="card" id="mine">
+  <h2 data-i18n="sec_mine">3 · 学生动手 · 我的数据</h2>
+  <p class="subtitle">粘贴一段文本，先点分析；英文算完可以提交到班级汇总。Your text, your data.</p>
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="myLang" value="en" checked> 英文 English（形式标记密度、代词密度、重复率）</label>
+    <label><input type="radio" name="myLang" value="zh"> 中文 Chinese（重叠、重复对照，仅本地计算）</label>
+  </div>
+  <label for="myText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="myText" placeholder="例如：粘贴一段英语新闻、官方声明或课文，再点下面的“分析我的文本”。"></textarea>
+  <div><button class="btn" id="btnAnalyzeMine" type="button" data-i18n="btn_analyze">分析我的文本</button></div>
+  <div id="myResult"></div>
+  <div id="mySentences"></div>
+  <h3>第三步：提交到班级汇总（仅英文）</h3>
+  <p class="subtitle">班级数据墙以形式标记密度为汇总指标；中文只做重叠与重复对照，不提交（避免两种指标混在同一个班级平均数里）。</p>
+  <label for="myNickname">昵称 / 学号后两位（用于班级数据墙，不收集真实姓名）</label>
+  <input type="text" id="myNickname" maxlength="20" placeholder="例如：小林 / 07">
+  <div><button class="btn" id="btnSubmitMine" type="button" data-i18n="btn_submit" disabled>提交到班级汇总</button></div>
+  <p class="msg" id="submitMsg"></p>
+  <h3>班级数据墙（全班提交，实时同步）</h3>
+  <p><button class="btn small secondary" id="btnRefreshWall" type="button" data-i18n="btn_refresh">刷新数据墙</button></p>
+  <div id="wallSummary"><p>正在加载班级数据…</p></div>
+  <div style="overflow-x:auto;">
+    <table class="wall">
+      <thead><tr><th>昵称</th><th>语言</th><th>词数</th><th>平均句长</th><th>功能词数</th><th>形式标记密度</th><th>提交时间</th></tr></thead>
+      <tbody id="wallBody"><tr><td colspan="7">正在加载…</td></tr></tbody>
+    </table>
+  </div>
+  <h3>教师清空（需 PIN）</h3>
+  <p class="subtitle">下课或新一轮实验前清空全班数据。清空后提交、投票、小测记录全部删除，不可恢复。只清绪论+第一、二章合并实验室的数据，不动第三至十章。</p>
+  <label for="clearPin">教师 PIN</label>
+  <input type="text" id="clearPin" maxlength="20" placeholder="输入教师 PIN" autocomplete="off">
+  <div><button class="btn warn" id="btnClear" type="button" data-i18n="btn_clear">清空班级数据</button></div>
+  <p class="msg" id="clearMsg"></p>
+</section>
+
+<section class="card" id="verify">
+  <h2 data-i18n="sec_verify">4 · 验证环节 · 假设检验</h2>
+  <p class="subtitle">先看“数据怎么说”，再投票：证实 / 证伪 / 存疑。Vote after reading the data.</p>
+  <div id="hypotheses"></div>
+  <div class="note green" id="verifySummary"><strong>引导总结：</strong>正在按 45 组例句实时计算……</div>
+</section>
+
+<section class="card" id="discuss">
+  <h2 data-i18n="sec_discuss">5 · 课堂讨论</h2>
+  <p class="subtitle">结合刚才的数据，小组讨论 3–5 分钟，派代表发言。Discuss in groups, then share.</p>
+  <ol>
+    <li><strong>对比为什么是翻译的基础？</strong>
+      <details><summary>讨论提示</summary>
+      <p>绪论引 Lado 说最有效的教材立足于所学语言与母语的平行描写。翻译技巧（选词、转换、增补、省略等）为什么都建立在对比之上？机器翻译离不开对比转换，今天的大模型翻译还成立吗？用本页框架样本举例：选一个文化词，先描写、再比较、后标注计量，翻译决策在哪一步发生？</p></details></li>
+    <li><strong>英语是综合语还是分析语？</strong>
+      <details><summary>讨论提示</summary>
+      <p>英语保留屈折形态（时态、语态、数、格），同时语序与功能词日益重要；汉语无形态变化，靠语序、虚词、声调与语境。看本页实测的形式标记密度与词尾变化代理：英语的“综合”成分还剩多少？把 gives/gave/given 译成汉语时，形态信息靠什么补回来？</p></details></li>
+    <li><strong>刚性与柔性，是规律还是倾向？</strong>
+      <details><summary>讨论提示</summary>
+      <p>英语主谓协调、成分齐全，汉语话题突出、成分可省略、词类活用。教材的特点是相对而言，与身份、文体、目的有关。用自带文本实测平均句长与代词密度：哪类英文文本最“刚”，哪类中文文本最“柔”？歧义（如“鸡不吃了”）是柔性的代价还是资源？</p></details></li>
+  </ol>
+</section>
+
+<section class="card" id="quiz">
+  <h2 data-i18n="sec_quiz">6 · 评价 · 课堂小测</h2>
+  <p class="subtitle">五道题，点选项即时判对错；答完显示得分，可以提交到班级统计。5 questions, instant feedback.</p>
+  <div>
+    <button class="btn small secondary" id="btnToggleAllAnswers" type="button">查看全部答案</button>
+    <button class="btn small secondary" id="btnRetakeQuiz" type="button" style="display:none;">重答</button>
+  </div>
+  <p class="subtitle">提示：查看过答案的题，在判分时计为未答对；重答会清掉已展开的答案。</p>
+  <div id="quizBox"></div>
+  <div id="quizResult"></div>
+</section>
+
+<section class="card" id="guide">
+  <h2 data-i18n="sec_guide">7 · 教师指南</h2>
+  <p class="subtitle">点击展开查看课堂流程、教学提示与课后作业。For the teacher.</p>
+  <details>
+    <summary>课堂流程（两课时 90 分钟；也可压缩为一课时只做模块一+第二章对照表，点击展开）</summary>
+    <table class="wall">
+      <thead><tr><th>环节</th><th>时间</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>导入</td><td>5 分钟</td><td>用 shrimp / prawn / lobster 开场：汉语一个“虾”字概括英语三个词——引出语言与文化对比；再用 gives / gave / given 引出综合语与分析语。</td></tr>
+        <tr><td>理论导读</td><td>20 分钟</td><td>模块一讲清对比的意义、语言与文化、数据工程总纲；模块二讲清综合语与分析语、语序与虚词、形态计量；模块三讲清刚性与柔性、主谓与话题、省略与弹性。</td></tr>
+        <tr><td>数据实验</td><td>35 分钟</td><td>学生按编号分片做 45 组逐句标注（每人 1–2 组），再一键算指数对照三模块；练转换练习与刚性弹性对照；每人粘贴一段自带英文文本实测并提交形式标记密度。</td></tr>
+        <tr><td>验证讨论</td><td>15 分钟</td><td>三条假设先看数据再投票；小组讨论对比基础、综合与分析、刚性与柔性。</td></tr>
+        <tr><td>小测收束</td><td>15 分钟</td><td>五题小测提交得分；教师统计看平均形式标记密度、投票与得分分布；布置课后作业。</td></tr>
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary>教学提示与课后作业（点击展开）</summary>
+    <p>指标是词表＋正则的近似口径：词尾变化代理会误判（如 this、yes），中文重叠正则会误伤“妈妈”“谢谢”类词，课堂上正好讨论口径边界。45 组含框架与计量样本（已注明），指标是精选与样本的结果，务必点明不能当平均水平。</p>
+    <p>课后作业：① 选一个文化负载词，按描写→比较→标注→计量四步做一页对比卡；② 找一段英文文本算形式标记密度与代词密度，说明其综合/分析成分；③ 找一组刚性与柔性的新例句，验证或反驳第二章论点。</p>
+  </details>
+</section>
+
+<section class="card" id="stats">
+  <h2 data-i18n="sec_stats">8 · 教师统计视图</h2>
+  <p class="subtitle">全班数据汇总：平均形式标记密度、提交分布、投票分布、小测得分分布。Live class statistics.</p>
+  <p><button class="btn" id="btnRefreshStats" type="button" data-i18n="btn_stats">刷新统计</button></p>
+  <div id="statsBox"><p>点“刷新统计”查看全班数据。</p></div>
+</section>
+
+<section class="card" id="model">
+  <h2 data-i18n="sec_model">9 · 形式标记模型</h2>
+  <p class="subtitle">把英文功能词密度当作“形式标记密度”，测一段英文靠形式与功能词组织句子的程度；再拿一对译文对照，看形态、语序与虚词在翻译中如何转换。</p>
+  <div class="note blue">
+    <strong>模型公式：</strong>形式标记密度 = 功能词数（冠词、介词、助动词、连词等）÷ 英文总词数 × 100。另报代词密度、词尾变化代理与重复率。中文对照看重叠处数、重复率与等长分句对。
+    <br><strong>判定口径：</strong>分析器按词表＋正则判定，是“近似口径”；词尾变化代理含误判，拿不准处课堂人工复核。
+    <br><strong>注意：</strong>模型区只在本地计算；数据墙收词数、平均句长、功能词数与形式标记密度。
+  </div>
+  <h3>用法一 · 单文本检测</h3>
+  <label>第一步：选择语言 / Language</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelLang" value="en" checked> 英文 English</label>
+    <label><input type="radio" name="modelLang" value="zh"> 中文 Chinese（只看重叠与重复）</label>
+  </div>
+  <label for="modelText">第二步：粘贴文本 / Paste your text</label>
+  <textarea id="modelText" placeholder="例如：粘贴一段英文文本，再点下面的“测一测形式标记密度”。"></textarea>
+  <div><button class="btn" id="btnModelSingle" type="button">测一测形式标记密度</button></div>
+  <div id="modelSingleResult"></div>
+  <h3>用法二 · 翻译对照</h3>
+  <p class="subtitle">贴一对译文，看英文形式标记/代词与中文重叠/重复怎么变。先选翻译方向，再贴文本。</p>
+  <label>翻译方向 / Direction</label>
+  <div class="radio-row">
+    <label><input type="radio" name="modelDir" value="en2zh" checked> 英译汉（英文是原文）</label>
+    <label><input type="radio" name="modelDir" value="zh2en"> 汉译英（中文是原文）</label>
+  </div>
+  <label for="modelPairEn">英文 / English</label>
+  <textarea id="modelPairEn" placeholder="英文原文或英文译文"></textarea>
+  <label for="modelPairZh">中文 / Chinese</label>
+  <textarea id="modelPairZh" placeholder="中文译文或中文原文"></textarea>
+  <div><button class="btn" id="btnModelPair" type="button">对照两边指数</button></div>
+  <div id="modelPairResult"></div>
+  <h3>教材参照组（实时算出）</h3>
+  <p class="subtitle">下面这张表是拿教材例句实时算出来的，不是写死的数字；点“刷新参照”可重算。</p>
+  <p><button class="btn small" id="btnModelRef" type="button">刷新参照</button></p>
+  <div id="modelRefTable"><p>点“刷新参照”查看教材各组指数。</p></div>
+</section>
+</main>
+
+<footer>
+  <p>《英汉语言对比数据工程》绪论《语言与文化》· 第一章《综合语与分析语》· 第二章《刚性与柔性》合并实验室 · 课堂数据互动实验室（动态版）</p>
+  <p>例句来源：连淑能《英汉对比研究》绪论（第 3–24 页）、第一章（第 25–50 页）与第二章（第 51–72 页）。45 组中教材例句 30 组标注书页与小节，框架与计量样本 15 组已注明为实验室样本；个别教材未给汉译处已注明为实验室直译。</p>
+  <p>隐私说明：仅收集昵称 / 学号后两位与分析结果，不收集真实姓名、学号全号等个人信息；教师清空后数据不可恢复。</p>
+</footer>
+
+<script>
+var EXAMPLES = [{"id": "9-1", "chapter": 9, "section": "一、对比的意义", "en": "the most effective materials are those that are based upon a scientific description of the language to be learned, carefully compared with a parallel description of the native language of the learner", "zh": "最有效的教材立足于对所学语言的科学描写，并与学习者母语的平行描写仔细比较（实验室直译）", "clsEn": "contrast", "clsZh": "contrast", "note": "书页3 绪论引Lado"}, {"id": "9-2", "chapter": 9, "section": "一、对比的意义", "en": "diction / conversion / addition / omission / repetition / substitution / variation / inversion / negation / division / combination / annotation / condensation / reconstruction", "zh": "选词、转换、增补、省略、重复、替代、变换、倒置、反说、拆离、缀合、阐释、浓缩、重组", "clsEn": "contrast", "clsZh": "contrast", "note": "书页3-4 翻译技巧体现异同"}, {"id": "9-3", "chapter": 9, "section": "二、语言与文化", "en": "shrimp / prawn / lobster", "zh": "虾（汉语一词概括英语三词）", "clsEn": "culture", "clsZh": "culture", "note": "书页22 词汇概括"}, {"id": "9-4", "chapter": 9, "section": "二、语言与文化", "en": "meeting / conference / council / congress / convention / convocation", "zh": "会议（汉语一词概括）", "clsEn": "culture", "clsZh": "culture", "note": "书页22"}, {"id": "9-5", "chapter": 9, "section": "二、语言与文化", "en": "In the old handwritten manuscripts a small i was likely to be lost or to get attached to a neighboring word, and a capital helped keep it a distinct word", "zh": "旧手稿中小写i易丢失或粘连邻词，大写有助于保持其为独立词（实验室直译）", "clsEn": "culture", "clsZh": "other", "note": "书页20 I大写"}, {"id": "9-6", "chapter": 9, "section": "三、数据工程总纲", "en": "object: a culture-loaded word — describe, compare, annotate, measure", "zh": "对象：一个文化负载词——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "9-7", "chapter": 9, "section": "三、数据工程总纲", "en": "object: a kinship term — describe, compare, annotate, measure", "zh": "对象：一个亲属称谓——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "9-8", "chapter": 9, "section": "三、数据工程总纲", "en": "object: a greeting formula — describe, compare, annotate, measure", "zh": "对象：一组问候套语——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "9-9", "chapter": 9, "section": "三、数据工程总纲", "en": "object: a colour term — describe, compare, annotate, measure", "zh": "对象：一个颜色词——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "9-10", "chapter": 9, "section": "三、数据工程总纲", "en": "object: an animal metaphor — describe, compare, annotate, measure", "zh": "对象：一个动物隐喻——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "9-11", "chapter": 9, "section": "三、数据工程总纲", "en": "object: a number expression — describe, compare, annotate, measure", "zh": "对象：一个数量表达——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "9-12", "chapter": 9, "section": "三、数据工程总纲", "en": "object: a time expression — describe, compare, annotate, measure", "zh": "对象：一个时间表达——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "9-13", "chapter": 9, "section": "三、数据工程总纲", "en": "object: a politeness formula — describe, compare, annotate, measure", "zh": "对象：一组礼貌套语——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "9-14", "chapter": 9, "section": "三、数据工程总纲", "en": "object: a food term — describe, compare, annotate, measure", "zh": "对象：一个饮食词——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "9-15", "chapter": 9, "section": "三、数据工程总纲", "en": "object: a place name — describe, compare, annotate, measure", "zh": "对象：一个地名——描写、比较、标注、计量（实验室数据工程框架样本）", "clsEn": "data", "clsZh": "data", "note": "绪论数据工程模式"}, {"id": "10-1", "chapter": 10, "section": "一、综合语与分析语", "en": "A synthetic language is characterized by frequent and systematic use of inflected forms to express grammatical relationships", "zh": "综合语以频繁、系统地运用屈折形式表达语法关系为特征（实验室直译）", "clsEn": "synthetic", "clsZh": "analytic", "note": "书页25 定义"}, {"id": "10-2", "chapter": 10, "section": "一、综合语与分析语", "en": "He moved with astonishing rapidity. / His rapid movements astonished us.", "zh": "他以惊人的速度移动。/ 他迅速的动作使我们惊讶。（实验室直译）", "clsEn": "synthetic", "clsZh": "analytic", "note": "书页26 词形变化"}, {"id": "10-3", "chapter": 10, "section": "一、综合语与分析语", "en": "me, he, him, his, book, books, gives, gave, has given", "zh": "我、他、他的、书、给（汉语无形式变化）", "clsEn": "synthetic", "clsZh": "analytic", "note": "书页27"}, {"id": "10-4", "chapter": 10, "section": "一、综合语与分析语", "en": "They told me that by the end of the year they would have been working.", "zh": "他们告诉我，到年底他们将一直在工作。（实验室直译）", "clsEn": "synthetic", "clsZh": "analytic", "note": "书页27 时态形态"}, {"id": "10-5", "chapter": 10, "section": "一、综合语与分析语", "en": "New factories are being built all over the country.", "zh": "全国各地正在建新工厂。（实验室直译）", "clsEn": "synthetic", "clsZh": "analytic", "note": "书页27 语态形态"}, {"id": "10-6", "chapter": 10, "section": "二、语序与虚词", "en": "What in the world do you mean? (C. Dickens)", "zh": "你到底是什么意思？", "clsEn": "wordorder", "clsZh": "wordorder", "note": "书页31"}, {"id": "10-7", "chapter": 10, "section": "二、语序与虚词", "en": "What a beautiful voice you have! (B. Shaw)", "zh": "你的嗓音多美啊！", "clsEn": "wordorder", "clsZh": "wordorder", "note": "书页31"}, {"id": "10-8", "chapter": 10, "section": "二、语序与虚词", "en": "There is no inconsistency in what he said.", "zh": "他的话并无不一致之处。（实验室直译）", "clsEn": "function", "clsZh": "analytic", "note": "书页33"}, {"id": "10-9", "chapter": 10, "section": "二、语序与虚词", "en": "She was with child.", "zh": "她怀着孕。", "clsEn": "function", "clsZh": "analytic", "note": "书页40"}, {"id": "10-10", "chapter": 10, "section": "二、语序与虚词", "en": "They are the students of our school.", "zh": "他们是我校的全体学生。", "clsEn": "function", "clsZh": "analytic", "note": "书页40"}, {"id": "10-11", "chapter": 10, "section": "三、形态计量", "en": "inflection count sample: gives, gave, given, books", "zh": "形态变化计数样本：动词时态与名词复数（汉语靠语序虚词）", "clsEn": "synthetic", "clsZh": "analytic", "note": "第一章数据工程计量"}, {"id": "10-12", "chapter": 10, "section": "三、形态计量", "en": "inflection count sample: I, me, my, mine; he, him, his", "zh": "形态变化计数样本：人称代词格变化（汉语无格变化）", "clsEn": "synthetic", "clsZh": "analytic", "note": "第一章数据工程计量"}, {"id": "10-13", "chapter": 10, "section": "三、形态计量", "en": "inflection count sample: big, bigger, biggest; good, better, best", "zh": "形态变化计数样本：形容词比较级与最高级（汉语靠程度副词）", "clsEn": "synthetic", "clsZh": "analytic", "note": "第一章数据工程计量"}, {"id": "10-14", "chapter": 10, "section": "三、形态计量", "en": "inflection count sample: is, are, was, were, been, being", "zh": "形态变化计数样本：be 动词的时态人称变化（汉语“是”不变）", "clsEn": "synthetic", "clsZh": "analytic", "note": "第一章数据工程计量"}, {"id": "10-15", "chapter": 10, "section": "三、形态计量", "en": "inflection count sample: writes, wrote, written, writing, writer", "zh": "形态变化计数样本：同一词根的派生与屈折（汉语靠构词与语序）", "clsEn": "synthetic", "clsZh": "analytic", "note": "第一章数据工程计量"}, {"id": "11-1", "chapter": 11, "section": "一、刚性与柔性", "en": "The meeting has begun.", "zh": "会议开始了。", "clsEn": "rigid", "clsZh": "supple", "note": "书页51"}, {"id": "11-2", "chapter": 11, "section": "一、刚性与柔性", "en": "The telephone did not ring.", "zh": "电话铃没有响。", "clsEn": "rigid", "clsZh": "supple", "note": "书页52"}, {"id": "11-3", "chapter": 11, "section": "一、刚性与柔性", "en": "The door was painted green.", "zh": "门已漆成绿色。", "clsEn": "rigid", "clsZh": "supple", "note": "书页52"}, {"id": "11-4", "chapter": 11, "section": "二、主谓与话题", "en": "The sky is high and the clouds are pale.", "zh": "天高云淡（实验室对应）", "clsEn": "rigid", "clsZh": "supple", "note": "书页59"}, {"id": "11-5", "chapter": 11, "section": "二、主谓与话题", "en": "He has gone abroad for further studies.", "zh": "他出国深造了。（实验室直译）", "clsEn": "rigid", "clsZh": "supple", "note": "书页59"}, {"id": "11-6", "chapter": 11, "section": "二、主谓与话题", "en": "As for my marriage, I'll make my own decision.", "zh": "婚姻的事我自己做主。", "clsEn": "rigid", "clsZh": "topic", "note": "书页61 话题"}, {"id": "11-7", "chapter": 11, "section": "二、主谓与话题", "en": "She nodded her agreement.", "zh": "她点头表示同意。", "clsEn": "rigid", "clsZh": "supple", "note": "书页61"}, {"id": "11-8", "chapter": 11, "section": "二、主谓与话题", "en": "The rain caused the weeds to grow.", "zh": "雨水促使杂草生长。", "clsEn": "rigid", "clsZh": "supple", "note": "书页61"}, {"id": "11-9", "chapter": 11, "section": "三、省略与弹性", "en": "to have one's meals in the mess", "zh": "吃食堂", "clsEn": "rigid", "clsZh": "ellipsis", "note": "书页63"}, {"id": "11-10", "chapter": 11, "section": "三、省略与弹性", "en": "to sit in repose with one's eyes closed", "zh": "闭目养神", "clsEn": "rigid", "clsZh": "ellipsis", "note": "书页63"}, {"id": "11-11", "chapter": 11, "section": "三、省略与弹性", "en": "fill out / fill in the form", "zh": "填写表格（英式/美式）", "clsEn": "rigid", "clsZh": "supple", "note": "书页64"}, {"id": "11-12", "chapter": 11, "section": "三、省略与弹性", "en": "roast mutton / to roast mutton", "zh": "烤羊肉（名词/动词歧义）", "clsEn": "rigid", "clsZh": "fuzzy", "note": "书页65"}, {"id": "11-13", "chapter": 11, "section": "三、省略与弹性", "en": "two village cadres / cadres from two villages", "zh": "两个乡干部（歧义）", "clsEn": "rigid", "clsZh": "fuzzy", "note": "书页65"}, {"id": "11-14", "chapter": 11, "section": "三、省略与弹性", "en": "The chicken has stopped eating. / I won't eat any more chicken.", "zh": "鸡不吃了（歧义）", "clsEn": "rigid", "clsZh": "fuzzy", "note": "书页65"}, {"id": "11-15", "chapter": 11, "section": "三、省略与弹性", "en": "The problem will not be difficult to solve, if handled properly.", "zh": "如处理得当，问题不难解决。", "clsEn": "rigid", "clsZh": "supple", "note": "书页62"}];
+(function () {
+  'use strict';
+  var CHAPTER = 'ch0';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+
+  /* ================= 分类选项（按章设） ================= */
+  var CLS = {
+    9: { en: { contrast:'对比分析', culture:'语言文化', data:'数据工程', other:'其他' }, zh: { contrast:'对比分析', culture:'语言文化', data:'数据工程', other:'其他' } },
+    10: { en: { synthetic:'综合语·形态', wordorder:'语序', function:'虚词/功能词', other:'其他' }, zh: { analytic:'分析语·语序虚词', wordorder:'语序', other:'其他' } },
+    11: { en: { rigid:'刚性·主谓协调', other:'其他' }, zh: { supple:'柔性', topic:'话题突出', ellipsis:'省略弹性', fuzzy:'模糊歧义', other:'其他' } }
+  };
+  function clsLabel(ex, dim) { var m = CLS[ex.chapter][dim]; return m[dim === 'en' ? ex.clsEn : ex.clsZh] || (dim === 'en' ? ex.clsEn : ex.clsZh); }
+
+  /* ================= 分析器（词表+正则近似口径） ================= */
+  var EUPH = ['pass away','passed away','breathe one','join the great majority','pay the debt of nature','go to a better world','restroom','washroom','relieve oneself','answer a call of nature','powder one','be expecting','in a family way','powder room','soiled linen','unpleasant odour','unpleasant odor','unmentionables','economic adjustment','underutilization','underdevelopment','disadvantaged','underprivileged','negative saver','inner city','central city','substandard housing','house of correction','correctional facility','less than truthful','intelligence gathering','liquidation','pacification','transfer of population','rectification of frontiers','international armed conflict','air support','neutralize the adversary','strategic withdrawal','businesslike meeting','candid discussion','deflation','rolling readjustment','meat technologist','rodent operator','landscape architect','clairvoyant reader','funeral director','aisle manager','beautician','tonsorial artist','household executive','law enforcement officer','prevaricator','credibility gap','predriven classic','industrial action','memory garden','golden years','in the altogether','king-sized','terminate with extreme prejudice','antipersonnel','protective reaction strikes','spinal column becomes','euphemism'];
+  var HEDGE = ['rather','quite','somewhat','a bit','a little','all right','not bad','nice','perhaps','maybe','seem','seems','seemed','wonder if','would you mind','might','could have','i wish','far from','falls short','not uncommon','no small','not infrequently','cannot be overestimated',"couldn't agree",'not half'];
+  var PERIPH = ['as a consequence of','for the reason that','by virtue of','in accordance with','on the grounds of','in association with','with the exception of','in the neighborhood of','in a manner similar to','despite the fact that','absence of intelligence','in the negative','with a view to','cause an investigation to be made','would be so kind as to','in receipt of','with regard to','endeavored to obtain','perusal of','upwards of','terribly sorry to interrupt','request the honour of your presence','pleasure of perusing','kind enough to enlighten'];
+  var PROFORM = ['it','its','they','them','their','he','she','his','her','this','that','these','those','one','ones','do so','do it','do that','do this','the same','the former','the latter','vice versa','so have','so does','neither does','thinks so','believe not','if so','if not','which','who','whom','whose'];
+  var STOP = { the:1, a:1, an:1, and:1, or:1, of:1, to:1, in:1, is:1, are:1, was:1, were:1, be:1, been:1, for:1, on:1, with:1, as:1, at:1, by:1, from:1, that:1, this:1, it:1, he:1, she:1, they:1, we:1, you:1, i:1, his:1, her:1, their:1, not:1, no:1, but:1, if:1, so:1, do:1, does:1, have:1, has:1, had:1, will:1, would:1, can:1, could:1 };
+  function countPhrases(low, list) {
+    var n = 0;
+    list.forEach(function (p) {
+      var idx = 0;
+      while (true) { var j = low.indexOf(p, idx); if (j === -1) break; n++; idx = j + p.length; }
+    });
+    return n;
+  }
+  function analyzeEn(text) {
+    text = String(text || '');
+    var words = text.toLowerCase().match(/[a-z]+(?:['-][a-z]+)*/g) || [];
+    var sents = text.split(/[.!?。！？]+/).filter(function (s) { return /[A-Za-z]/.test(s); });
+    var low = ' ' + text.toLowerCase() + ' ';
+    var euph = countPhrases(low, EUPH), hedge = countPhrases(low, HEDGE), periph = countPhrases(low, PERIPH);
+    var pro = 0;
+    PROFORM.forEach(function (p) {
+      if (p.indexOf(' ') > -1) { pro += countPhrases(low, [p]); }
+      else { words.forEach(function (w) { if (w === p) pro++; }); }
+    });
+    var freq = {}, rep = 0;
+    words.forEach(function (w) { if (!STOP[w] && w.length > 2) { freq[w] = (freq[w] || 0) + 1; if (freq[w] > 1) rep++; } });
+    var types = Object.keys(freq).length;
+    var units = words.length, ns = Math.max(1, sents.length);
+    var FUNC = {the:1,a:1,an:1,of:1,to:1,in:1,on:1,at:1,by:1,for:1,with:1,as:1,from:1,and:1,or:1,but:1,if:1,that:1,this:1,is:1,are:1,was:1,were:1,be:1,been:1,being:1,has:1,have:1,had:1,will:1,would:1,can:1,could:1,shall:1,should:1,may:1,might:1,do:1,does:1,did:1};
+    var funcWords = words.filter(function(w){return FUNC[w];}).length;
+    var inflection = words.filter(function(w){return /(ed|ing|es)$/.test(w) || (/s$/.test(w) && w.length>3 && !/(ss|us|is)$/.test(w));}).length;
+    var indirect = funcWords;
+    return { lang: 'en', units: units, sentences: sents.length, avgLen: units / ns,
+      euphemism: euph, hedge: hedge, periphrasis: periph, funcWords: funcWords, inflection: inflection, indirect: indirect,
+      indirectIndex: units ? indirect / units * 100 : 0,
+      proform: pro, substDensity: units ? pro / units * 100 : 0,
+      repeatWords: rep, repeatRate: units ? rep / units * 100 : 0,
+      ttr: units ? types / units : 0,
+      items: sents.map(function (s) { var r = analyzeEnShallow(s); return { text: s.trim(), words: r.units, indirect: r.indirect, proform: r.proform, repeatWords: r.repeatWords }; }) };
+  }
+  function analyzeEnShallow(text) {
+    var words = String(text || '').toLowerCase().match(/[a-z]+(?:['-][a-z]+)*/g) || [];
+    var low = ' ' + String(text || '').toLowerCase() + ' ';
+    var pro = 0;
+    PROFORM.forEach(function (p) { if (p.indexOf(' ') > -1) pro += countPhrases(low, [p]); else words.forEach(function (w) { if (w === p) pro++; }); });
+    var FW={the:1,a:1,an:1,of:1,to:1,in:1,on:1,at:1,by:1,for:1,with:1,as:1,from:1,and:1,or:1,but:1,if:1,that:1,this:1,is:1,are:1,was:1,were:1,be:1,been:1,being:1,has:1,have:1,had:1,will:1,would:1,can:1,could:1,do:1,does:1,did:1}; return { units: words.length, indirect: words.filter(function(w){return FW[w];}).length, proform: pro, repeatWords: 0 };
+  }
+  var HONOR = ['贵姓','尊夫人','光临','贵国','大作','拜访','府上','高见','令尊','惠顾','请教','阁下','敬贺','尊客','高寿','拜读','敬请','光顾','奉告','拜托','您'];
+  var HUMBLE = ['鄙人','拙著','舍亲','小女','愚见','过奖','寒舍','贱姓','久仰','不敢当','哪里哪里','才疏学浅','班门弄斧','请多多指教','望多包涵','不成熟的意见','仅供参考'];
+  var WANYAN = ['待业','下岗','个人问题','方便','富态','例假','后事','白喜','炒鱿鱼','花街柳巷','经济滑坡','市场疲软','失足青年','白衣天使','吃豆腐','穿小鞋','去世','逝世','谢世','归寂','作古','身怀六甲','有喜','解手','如厕','机遇不佳','境况不利','拮据'];
+  function countZhList(text, list) { var n = 0; list.forEach(function (p) { var i = 0; while (true) { var j = text.indexOf(p, i); if (j === -1) break; n++; i = j + p.length; } }); return n; }
+  function analyzeZh(text) {
+    text = String(text || '');
+    var chars = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+    var sents = text.split(/[。！？!?；;]+/).filter(function (s) { return /[\u4e00-\u9fff]/.test(s); });
+    var honor = countZhList(text, HONOR), humble = countZhList(text, HUMBLE), wanyan = countZhList(text, WANYAN);
+    var redup = 0;
+    var m;
+    var re1 = /([\u4e00-\u9fff])\1/g; while ((m = re1.exec(text)) !== null) redup++;
+    var re2 = /([\u4e00-\u9fff]{2})\1/g; while ((m = re2.exec(text)) !== null) redup++;
+    var re3 = /([\u4e00-\u9fff])\1([\u4e00-\u9fff])\2/g; while ((m = re3.exec(text)) !== null) redup++;
+    var bigrams = {}, rep = 0, han = (text.match(/[\u4e00-\u9fff]/g) || []).join('');
+    for (var i = 0; i + 1 < han.length; i++) { var b = han.substr(i, 2); bigrams[b] = (bigrams[b] || 0) + 1; if (bigrams[b] > 1) rep++; }
+    var clauses = text.split(/[，。；、,;]+/).map(function (s) { return (s.match(/[\u4e00-\u9fff]/g) || []).length; }).filter(function (n) { return n >= 3; });
+    var pairs = 0;
+    for (var k = 1; k < clauses.length; k++) if (clauses[k] === clauses[k - 1]) pairs++;
+    var ns = Math.max(1, sents.length);
+    return { lang: 'zh', units: chars, sentences: sents.length, avgLen: chars / ns,
+      honorific: honor, humble: humble, wanyan: wanyan, polite: honor + humble + wanyan,
+      politeDensity: chars ? (honor + humble + wanyan) / chars * 100 : 0,
+      reduplications: redup, repeatBigrams: rep, repeatRate: chars ? rep / chars * 100 : 0,
+      parallelPairs: pairs,
+      items: sents.map(function (s) { var r = analyzeZhShallow(s); return { text: s.trim(), chars: r.units, polite: r.polite, reduplications: r.reduplications, parallelPairs: r.parallelPairs }; }) };
+  }
+  function analyzeZhShallow(text) {
+    var chars = (String(text).match(/[\u4e00-\u9fff]/g) || []).length;
+    var redup = 0, m, re1 = /([\u4e00-\u9fff])\1/g;
+    while ((m = re1.exec(text)) !== null) redup++;
+    return { units: chars, polite: countZhList(text, HONOR) + countZhList(text, HUMBLE) + countZhList(text, WANYAN), reduplications: redup, parallelPairs: 0 };
+  }
+  function analyze(text, lang) { return lang === 'zh' ? analyzeZh(text) : analyzeEn(text); }
+  function analyzeExamples(list) {
+    var en = analyzeEn(list.map(function (e) { return e.en; }).join(' '));
+    var zh = analyzeZh(list.map(function (e) { return e.zh; }).join(''));
+    var clsEn = {}, clsZh = {};
+    list.forEach(function (e) { clsEn[e.clsEn] = (clsEn[e.clsEn] || 0) + 1; clsZh[e.clsZh] = (clsZh[e.clsZh] || 0) + 1; });
+    return { en: en, zh: zh, clsEn: clsEn, clsZh: clsZh, n: list.length };
+  }
+  function byChapter(ch) { return EXAMPLES.filter(function (e) { return e.chapter === ch; }); }
+
+  /* ================= i18n ================= */
+  var I18N = {
+    zh: { nav_theory: '理论导读', nav_lab: '数据实验室', nav_mine: '学生动手', nav_verify: '验证环节', nav_discuss: '课堂讨论', nav_quiz: '课堂小测', nav_guide: '教师指南', nav_stats: '教师统计', nav_model: '形式标记模型',
+      sec_theory: '1 · 理论导读', sec_lab: '2 · 数据实验室', sec_mine: '3 · 学生动手 · 我的数据', sec_verify: '4 · 验证环节 · 假设检验', sec_discuss: '5 · 课堂讨论', sec_quiz: '6 · 评价 · 课堂小测', sec_guide: '7 · 教师指南', sec_stats: '8 · 教师统计视图', sec_model: '9 · 形式标记模型',
+      btn_analyze: '分析我的文本', btn_submit: '提交到班级汇总', btn_refresh: '刷新数据墙', btn_clear: '清空班级数据', btn_stats: '刷新统计', toggle: 'EN' },
+    en: { nav_theory: 'Theory', nav_lab: 'Data Lab', nav_mine: 'My Data', nav_verify: 'Verify', nav_discuss: 'Discuss', nav_quiz: 'Quiz', nav_guide: 'Teacher Guide', nav_stats: 'Statistics', nav_model: 'Indirect Index',
+      sec_theory: '1 · Theory', sec_lab: '2 · Data Lab', sec_mine: '3 · Hands-on · My Data', sec_verify: '4 · Verify · Hypotheses', sec_discuss: '5 · Discussion', sec_quiz: '6 · Quiz', sec_guide: '7 · Teacher Guide', sec_stats: '8 · Class Statistics', sec_model: '9 · Indirect Index',
+      btn_analyze: 'Analyze my text', btn_submit: 'Submit to class wall', btn_refresh: 'Refresh wall', btn_clear: 'Clear class data', btn_stats: 'Refresh statistics', toggle: '中文' }
+  };
+  var uiLang = 'zh';
+  $('langToggle').addEventListener('click', function () {
+    uiLang = uiLang === 'zh' ? 'en' : 'zh';
+    var dict = I18N[uiLang];
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (dict[k]) el.textContent = dict[k]; });
+    $('langToggle').textContent = dict.toggle;
+  });
+
+  /* ================= API 与口令门 ================= */
+  async function api(path, opts) {
+    opts = opts || {};
+    var res = await fetch(path, { method: opts.method || 'GET', headers: { 'Content-Type': 'application/json' },
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || ('HTTP ' + res.status));
+    return data;
+  }
+  var GATE_KEY = 'lab_gate_ok';
+  function bootAfterUnlock() { checkBackend().then(function () { loadWall(); loadVotes(); }); }
+  function unlockGate() {
+    document.body.classList.remove('locked');
+    var g = $('gate'); if (g) g.remove();
+    try { sessionStorage.setItem(GATE_KEY, '1'); } catch (e) {}
+    bootAfterUnlock();
+  }
+  function initGate() {
+    var ok = false;
+    try { ok = sessionStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
+    if (ok) { document.body.classList.remove('locked'); var g0 = $('gate'); if (g0) g0.remove(); bootAfterUnlock(); return; }
+    $('gateForm').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var pin = $('gatePin').value.trim(), msg = $('gateMsg'), btn = $('gateBtn');
+      if (!pin) { msg.textContent = '请先输入课堂口令。'; msg.className = 'msg err'; return; }
+      btn.disabled = true; msg.textContent = '正在验证…'; msg.className = 'msg';
+      try { await api('/api/gate', { method: 'POST', body: { pin: pin } }); unlockGate(); }
+      catch (e) { msg.textContent = e.message || '口令不对，请重新输入'; msg.className = 'msg err'; $('gatePin').value = ''; $('gatePin').focus(); btn.disabled = false; }
+    });
+    $('gatePin').focus();
+  }
+
+  /* ================= 三模块页签 ================= */
+  function setModule(mod) {
+    document.querySelectorAll('[data-module-tab]').forEach(function (btn) {
+      var active = btn.getAttribute('data-module-tab') === mod;
+      btn.classList.toggle('active', active); btn.classList.toggle('secondary', !active);
+    });
+    document.querySelectorAll('[data-module-panel]').forEach(function (panel) {
+      panel.style.display = panel.getAttribute('data-module-panel') === mod ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-module-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setModule(btn.getAttribute('data-module-tab')); });
+  });
+
+  /* ================= 指标卡片与条形图 ================= */
+  function indirectLevel(idx) { return idx < 25 ? '形式标记偏少' : (idx <= 40 ? '居中' : '形式标记偏多'); }
+  function enCards(r) {
+    var items = [
+      { n: r.sentences, l: '句子数' }, { n: r.units, l: '词数' }, { n: fmt(r.avgLen), l: '平均句长（词）' },
+      { n: r.funcWords, l: '功能词数', hl: true }, { n: r.inflection, l: '词尾变化代理（近似）', hl: true },
+      { n: fmt(r.indirectIndex), l: '形式标记密度（功能词/百词）', hl: true }, { n: indirectLevel(r.indirectIndex), l: '分档（课堂经验值）' },
+      { n: r.proform, l: '代词/替代形式数' }, { n: fmt(r.substDensity), l: '代词密度（个/百词）', hl: true },
+      { n: r.repeatWords, l: '重复实词词次' }, { n: fmt(r.repeatRate) + '%', l: '英文重复率', hl: true }, { n: fmt(r.ttr), l: '类符/形符比（实词）' }
+    ];
+    return '<div class="metric-grid">' + items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function zhCards(r) {
+    var items = [
+      { n: r.sentences, l: '句子数' }, { n: r.units, l: '字数' }, { n: fmt(r.avgLen), l: '平均句长（字）' },
+      
+      { n: r.reduplications, l: '重叠式（处，近似）', hl: true }, { n: r.repeatBigrams, l: '重复二字组词次' },
+      { n: fmt(r.repeatRate) + '%', l: '中文重复率', hl: true }, { n: r.parallelPairs, l: '等长分句对（对偶排比代理）', hl: true }
+    ];
+    return '<div class="metric-grid">' + items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function bars(rows) {
+    var max = 0;
+    rows.forEach(function (r) { if (r.value > max) max = r.value; });
+    if (max === 0) max = 1;
+    return rows.map(function (r) {
+      var w = Math.max(1, Math.round(r.value / max * 100));
+      return '<div class="bar-row"><span>' + esc(r.label) + '</span><div class="bar"><i class="' + (r.cls || '') + '" style="width:' + w + '%"></i></div><span class="bar-val">' + fmt(r.value) + '</span></div>';
+    }).join('');
+  }
+  function sentenceTable(r, lang) {
+    var rows = r.items.map(function (it, i) {
+      if (lang === 'zh') return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + it.chars + '</td><td>' + it.polite + '</td><td>' + it.reduplications + '</td></tr>';
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.text) + '</td><td>' + it.words + '</td><td>' + it.indirect + '</td><td>' + it.proform + '</td></tr>';
+    }).join('');
+    var head = lang === 'zh' ? '<th>#</th><th>句子</th><th>字数</th><th>—</th><th>重叠</th>' : '<th>#</th><th>句子</th><th>词数</th><th>功能词</th><th>代词</th>';
+    return '<div style="overflow-x:auto;"><table class="wall"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="subtitle">逐句计数是词表+正则的近似口径，拿不准处课堂上由学生人工复核。</p>';
+  }
+
+  /* ================= 理论区实测卡 ================= */
+  function renderTheoryMetrics() {
+    var a9 = analyzeExamples(byChapter(9)), a10 = analyzeExamples(byChapter(10)), az = analyzeExamples(byChapter(11));
+    var items = [
+      { n: fmt(a9.en.indirectIndex), l: '绪论英文形式标记密度（功能词/百词）', hl: true },
+      { n: fmt(a10.en.indirectIndex), l: '第一章英文形式标记密度' },
+      { n: fmt(a10.en.substDensity), l: '第一章英文代词密度（个/百词）', hl: true },
+      { n: fmt(a9.en.substDensity), l: '绪论英文代词密度' },
+      { n: a10.en.inflection, l: '第一章英文词尾变化代理（处）', hl: true },
+      { n: fmt(a10.zh.repeatRate) + '%', l: '第一章中文重复率' },
+      { n: fmt(az.en.avgLen), l: '第二章英文平均句长（词）', hl: true },
+      { n: az.n + ' 组', l: '第二章教材例句' }
+    ];
+    $('theoryMetrics').innerHTML = items.map(function (m) {
+      return '<div class="metric' + (m.hl ? ' hl' : '') + '"><div class="num">' + m.n + '</div><div class="lbl">' + m.l + '</div></div>';
+    }).join('');
+    $('verifySummary').innerHTML = '<strong>引导总结：</strong>绪论英文形式标记密度 ' + fmt(a9.en.indirectIndex) + '、第一章 ' + fmt(a10.en.indirectIndex) + '；第一章词尾变化代理 ' + a10.en.inflection + ' 处、代词密度 ' + fmt(a10.en.substDensity) + '；第二章英文平均句长 ' + fmt(az.en.avgLen) + ' 词。<strong>英语靠形态与功能词组织句子、主谓协调成分齐全，汉语靠语序与虚词、话题突出且可省略</strong>——方向与教材一致，幅度取决于文本类型，这正是要学生自带文本再测一遍的原因。';
+  }
+
+  /* ================= 任务一 逐句标注 ================= */
+  var clsScore = { en: 0, zh: 0 }, clsDone = { en: {}, zh: {} }, clsTried = { en: {}, zh: {} }, shardNo = null;
+  function shardAssigned(idx) { return shardNo === null || (idx % 80) + 1 === shardNo; }
+  function renderClsGroups() {
+    [[9, 'clsGroupsCh9'], [10, 'clsGroupsCh10'], [11, 'clsGroupsZs']].forEach(function (pair) {
+      var ch = pair[0], html = '', sections = [];
+      EXAMPLES.forEach(function (ex) { if (ex.chapter === ch && sections.indexOf(ex.section) === -1) sections.push(ex.section); });
+      sections.forEach(function (sec) {
+        var list = EXAMPLES.filter(function (ex) { return ex.chapter === ch && ex.section === sec; });
+        html += '<h3>' + esc(sec) + '（' + list.length + ' 组）</h3>';
+        list.forEach(function (ex) {
+          var idx = EXAMPLES.indexOf(ex);
+          html += '<div class="sent-row" id="sent-' + ex.id + '" data-idx="' + idx + '"' + (shardAssigned(idx) ? '' : ' style="display:none;"') + '>' +
+            '<p class="en-text"><strong>' + esc(ex.id) + '.</strong> ' + esc(ex.en) + '</p>' +
+            '<p class="zh-text">' + esc(ex.zh) + (ex.note ? '（' + esc(ex.note) + '）' : '') + '</p>' +
+            '<p class="subtitle">英文手段：</p><div class="cls-btns">' +
+            Object.keys(CLS[ch].en).map(function (k) { return '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-dim="en" data-cls="' + k + '">' + esc(CLS[ch].en[k]) + '</button>'; }).join('') + '</div>' +
+            '<p class="subtitle">中文手段：</p><div class="cls-btns">' +
+            Object.keys(CLS[ch].zh).map(function (k) { return '<button class="btn small secondary" type="button" data-sent="' + idx + '" data-dim="zh" data-cls="' + k + '">' + esc(CLS[ch].zh[k]) + '</button>'; }).join('') + '</div>' +
+            '<p class="fb" id="fb-en-' + ex.id + '"></p><p class="fb" id="fb-zh-' + ex.id + '"></p>' +
+            '<p class="subtitle" style="display:none;" id="ans-' + ex.id + '">答案：英文属于<strong>' + esc(clsLabel(ex, 'en')) + '</strong>，中文属于<strong>' + esc(clsLabel(ex, 'zh')) + '</strong>。</p></div>';
+        });
+      });
+      $(pair[1]).innerHTML = html;
+    });
+    document.querySelectorAll('#lab [data-sent]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = Number(btn.getAttribute('data-sent')), dim = btn.getAttribute('data-dim'), picked = btn.getAttribute('data-cls');
+        var ex = EXAMPLES[idx];
+        if (clsDone[dim][ex.id]) return;
+        var answer = dim === 'en' ? ex.clsEn : ex.clsZh, fb = $('fb-' + dim + '-' + ex.id);
+        if (picked === answer) {
+          clsDone[dim][ex.id] = true;
+          if (!clsTried[dim][ex.id]) clsScore[dim]++;
+          clsTried[dim][ex.id] = true;
+          btn.classList.add('picked-correct');
+          document.querySelectorAll('#sent-' + ex.id + ' [data-dim="' + dim + '"]').forEach(function (b) { b.disabled = true; });
+          fb.textContent = '✓ ' + (dim === 'en' ? '英文手段' : '中文手段') + '答对了！'; fb.className = 'fb show ok';
+          if (clsDone.en[ex.id] && clsDone.zh[ex.id]) $('ans-' + ex.id).style.display = '';
+          $('clsScoreEn').textContent = String(clsScore.en); $('clsScoreZh').textContent = String(clsScore.zh);
+        } else {
+          clsTried[dim][ex.id] = true; btn.classList.add('picked-wrong'); btn.disabled = true;
+          fb.textContent = '✗ 不是这一类，再想想这组例句的形式。'; fb.className = 'fb show no';
+        }
+      });
+    });
+  }
+  $('btnShard').addEventListener('click', function () {
+    var n = Number($('shardNo').value);
+    if (!Number.isInteger(n) || n < 1 || n > 80) { $('shardMsg').textContent = '请先输入 1–80 的编号。'; $('shardMsg').className = 'msg err'; return; }
+    shardNo = n;
+    var mine = EXAMPLES.filter(function (ex, idx) { return shardAssigned(idx); });
+    $('shardMsg').textContent = '编号 ' + n + ' 的分片共 ' + mine.length + ' 组：' + mine.map(function (ex) { return ex.id; }).join('、') + '。';
+    $('shardMsg').className = 'msg ok'; renderClsGroups();
+  });
+  $('btnShardAll').addEventListener('click', function () { shardNo = null; $('shardMsg').textContent = '已显示全部 45 组。'; $('shardMsg').className = 'msg'; renderClsGroups(); });
+  $('btnClsAll').addEventListener('click', function () {
+    EXAMPLES.forEach(function (ex) {
+      var ans = $('ans-' + ex.id); if (ans) ans.style.display = '';
+      document.querySelectorAll('#sent-' + ex.id + ' [data-sent]').forEach(function (b) {
+        var dim = b.getAttribute('data-dim'), answer = dim === 'en' ? ex.clsEn : ex.clsZh;
+        if (b.getAttribute('data-cls') === answer) b.classList.add('picked-correct');
+        b.disabled = true;
+      });
+      clsDone.en[ex.id] = true; clsDone.zh[ex.id] = true;
+    });
+  });
+  $('btnClsReset').addEventListener('click', function () {
+    clsScore = { en: 0, zh: 0 }; clsDone = { en: {}, zh: {} }; clsTried = { en: {}, zh: {} };
+    $('clsScoreEn').textContent = '0'; $('clsScoreZh').textContent = '0'; $('clsStatsResult').innerHTML = ''; renderClsGroups();
+  });
+
+  /* ================= 任务二 算指数 ================= */
+  $('btnClsStats').addEventListener('click', function () {
+    var a9 = analyzeExamples(byChapter(9)), a10 = analyzeExamples(byChapter(10)), az = analyzeExamples(byChapter(11)), all = analyzeExamples(EXAMPLES);
+    var html = '<h3>英文形式标记密度三模块对照（功能词/百词）</h3>' + bars([
+      { label: '绪论 语言与文化', value: a9.en.indirectIndex, cls: 'green' },
+      { label: '第一章 综合语与分析语', value: a10.en.indirectIndex, cls: '' },
+      { label: '第二章', value: az.en.indirectIndex, cls: 'orange' },
+      { label: '45 组全部', value: all.en.indirectIndex, cls: '' }]);
+    html += '<h3>英文代词密度三模块对照（个/百词）</h3>' + bars([
+      { label: '绪论', value: a9.en.substDensity, cls: '' },
+      { label: '第一章', value: a10.en.substDensity, cls: 'green' },
+      { label: '第二章', value: az.en.substDensity, cls: 'orange' }]);
+    html += '<h3>英文重复率三模块对照（%）</h3>' + bars([
+      { label: '绪论', value: a9.en.repeatRate, cls: '' },
+      { label: '第一章', value: a10.en.repeatRate, cls: 'green' },
+      { label: '第二章', value: az.en.repeatRate, cls: 'orange' }]);
+    html += '<h3>绪论英文指标（15 组）</h3>' + enCards(a9.en);
+    html += '<h3>第一章英文指标（15 组）</h3>' + enCards(a10.en);
+    html += '<h3>绪论中文指标（15 组）</h3>' + zhCards(a9.zh);
+    html += '<h3>第一章中文指标（15 组）</h3>' + zhCards(a10.zh);
+    html += '<h3>第二章指标（15 组）</h3>' + enCards(az.en) + zhCards(az.zh);
+    function dist(a, ch, dim) {
+      var m = dim === 'en' ? a.clsEn : a.clsZh;
+      return Object.keys(CLS[ch][dim]).map(function (k) { return CLS[ch][dim][k] + ' ' + (m[k] || 0) + ' 组'; }).join('、');
+    }
+    html += '<p class="subtitle">标注分布——绪论英文：' + dist(a9, 9, 'en') + '；绪论中文：' + dist(a9, 9, 'zh') +
+      '。第一章英文：' + dist(a10, 10, 'en') + '；第一章中文：' + dist(a10, 10, 'zh') +
+      '。第二章英文：' + dist(az, 11, 'en') + '；第二章中文：' + dist(az, 11, 'zh') + '。</p>';
+    html += '<div class="note"><strong>读数提醒：</strong>45 组含教材例句 30 组与框架/计量样本 15 组（已注明），指标是精选与样本的结果；对照看方向（哪章形式标记更密、代词更多、句长更长），不要把数值当英汉语平均水平。</div>';
+    $('clsStatsResult').innerHTML = html;
+  });
+
+  /* ================= 任务三 转换练习 ================= */
+  var CONV = [
+    { title: '综合语 → 分析语（形态转语序虚词）', prompt: 'He gives / gave / has given; book / books.', answer: '他给 / 他给了 / 他已经给了；书 / 几本书（靠语序、虚词与数量词补形态信息）', type: '屈折形态 → 语序与虚词', note: '第一章形态例（书页27）。英语词形随时间与数变化，汉语词形不变，靠“了、已经、几本”补足。' },
+    { title: '文化词概括 → 英语分化', prompt: '虾；会议', answer: 'shrimp / prawn / lobster; meeting / conference / council / congress / convention / convocation', type: '一词概括 → 多词分化', note: '绪论词汇概括例（书页22）。同一概念两种语言切分不同，翻译先对比、再选词。' },
+    { title: '刚性主谓 → 柔性话题', prompt: 'As for my marriage, I will make my own decision.', answer: '婚姻的事我自己做主。', type: '主谓协调 → 话题突出', note: '第二章话题例（书页61）。英语须有主谓骨架，汉语先立话题、再述评。' },
+    { title: '成分齐全 → 省略弹性', prompt: 'to have one\'s meals in the mess; to sit in repose with one\'s eyes closed', answer: '吃食堂；闭目养神', type: '成分齐全 → 省略与凝练', note: '第二章省略例（书页63）。汉语省略成分仍达意，英语须补齐主语与介词结构。' },
+    { title: '歧义柔性 → 英语定式', prompt: '鸡不吃了。两个乡干部。', answer: 'The chicken has stopped eating. / I will not eat any more chicken. Two village cadres / cadres from two villages.', type: '模糊歧义 → 形式定式', note: '第二章歧义例（书页65）。汉语靠语境消歧，英语靠形式与词序定式，译者须先判定再落笔。' },
+    { title: '数据工程框架样本', prompt: 'object: a culture-loaded word — describe, compare, annotate, measure', answer: '对象：一个文化负载词——描写、比较、标注、计量', type: '框架先行', note: '绪论数据工程模式：面向对象、框架先行，人的智力主宰工程化。' }
+  ];
+  function wordCountEn(text) { return (String(text || '').match(/[A-Za-z]+(?:['-][A-Za-z]+)*/g) || []).length; }
+  function renderConv() {
+    $('convList').innerHTML = CONV.map(function (c, i) {
+      return '<div class="sent-row"><p><strong>' + (i + 1) + '. ' + esc(c.title) + '</strong></p>' +
+        '<p class="en-text">' + esc(c.prompt) + '</p>' +
+        (c.wordCount ? '<p class="subtitle">原句词数：<strong>' + wordCountEn(c.prompt) + '</strong> 词。先在下面改写，数一数你的词数。</p>' +
+          '<textarea id="convTry' + i + '" placeholder="在这里改写，尽量少用词"></textarea><p class="subtitle" id="convCount' + i + '">你的改写：0 词</p>' : '') +
+        '<button class="btn small" type="button" data-conv="' + i + '">显示参考说法</button>' +
+        '<div class="explain" id="convAns' + i + '"><p class="en-text">' + esc(c.answer) + '</p>' +
+        (c.wordCount ? '<p class="subtitle">参考说法词数：<strong>' + wordCountEn(c.answer) + '</strong> 词。</p>' : '') +
+        '<p class="subtitle">转换类型：<strong>' + esc(c.type) + '</strong>。' + esc(c.note) + '</p></div></div>';
+    }).join('');
+    document.querySelectorAll('#convList [data-conv]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = Number(btn.getAttribute('data-conv')), ans = $('convAns' + i);
+        var show = !ans.classList.contains('show');
+        ans.classList.toggle('show', show);
+        btn.textContent = show ? '收起参考说法' : '显示参考说法';
+      });
+    });
+    CONV.forEach(function (c, i) {
+      if (!c.wordCount) return;
+      $('convTry' + i).addEventListener('input', function () {
+        $('convCount' + i).textContent = '你的改写：' + wordCountEn(this.value) + ' 词（原句 ' + wordCountEn(c.prompt) + ' 词，参考 ' + wordCountEn(c.answer) + ' 词）';
+      });
+    });
+  }
+
+  /* ================= 实验对照 ================= */
+  var CMP_A = 'The meeting has begun. The telephone did not ring. The door was painted green. He has gone abroad for further studies.';
+  var CMP_B = 'Meeting begun. No ring. Door green. Gone abroad.';
+  $('cmpTextA').textContent = CMP_A; $('cmpTextB').textContent = CMP_B;
+  $('btnCompare').addEventListener('click', function () {
+    var ra = analyzeEn(CMP_A), rb = analyzeEn(CMP_B);
+    var html = '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>组别</th><th>词数</th><th>平均句长</th><th>功能词</th><th>形式标记密度</th><th>代词密度</th><th>重复率</th></tr></thead><tbody>' +
+      '<tr><td>A 组 · 刚性说法</td><td>' + ra.units + '</td><td>' + fmt(ra.avgLen) + '</td><td>' + ra.indirect + '</td><td><strong>' + fmt(ra.indirectIndex) + '</strong></td><td>' + fmt(ra.substDensity) + '</td><td>' + fmt(ra.repeatRate) + '%</td></tr>' +
+      '<tr><td>B 组 · 弹性说法</td><td>' + rb.units + '</td><td>' + fmt(rb.avgLen) + '</td><td>' + rb.indirect + '</td><td><strong>' + fmt(rb.indirectIndex) + '</strong></td><td>' + fmt(rb.substDensity) + '</td><td>' + fmt(rb.repeatRate) + '%</td></tr>' +
+      '</tbody></table></div><h3>形式标记密度对照</h3>' + bars([
+        { label: 'A 组 · 刚性说法', value: ra.indirectIndex, cls: '' },
+        { label: 'B 组 · 弹性说法', value: rb.indirectIndex, cls: 'orange' }]) +
+      '<div class="note green"><strong>对照结论：</strong>同一组意思，刚性说法 ' + ra.units + ' 词、形式标记密度 ' + fmt(ra.indirectIndex) + '；弹性说法 ' + rb.units + ' 词、形式标记密度 ' + fmt(rb.indirectIndex) + '。成分齐全靠功能词与形态撑起骨架，省略弹性靠语境补足——这正是刚性与柔性的计量入口。</div>';
+    $('compareResult').innerHTML = html;
+  });
+
+  /* ================= 后端与学生动手 ================= */
+  async function checkBackend() {
+    try { await api('/api/submissions?chapter=' + CHAPTER); $('backendStatus').innerHTML = '<span class="dot ok"></span>已连接云端数据库'; return true; }
+    catch (e) { $('backendStatus').innerHTML = '<span class="dot warn"></span>未连接后端：仅本地分析可用（部署后自动连接）'; return false; }
+  }
+  var myLastResult = null, myLastLang = 'en';
+  $('btnAnalyzeMine').addEventListener('click', function () {
+    var text = $('myText').value, lang = document.querySelector('input[name="myLang"]:checked').value;
+    if (!text.trim()) { $('myResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>'; $('mySentences').innerHTML = ''; return; }
+    var r = analyze(text, lang);
+    myLastResult = r; myLastLang = lang;
+    $('myResult').innerHTML = '<h3>分析结果</h3>' + (lang === 'zh' ? zhCards(r) : enCards(r)) +
+      (lang === 'zh' ? '<p class="subtitle">中文只做本地对照，不提交到班级数据墙。</p>' : '<p class="subtitle">可以提交到班级汇总，数据墙以形式标记密度为汇总指标。</p>');
+    $('mySentences').innerHTML = sentenceTable(r, lang);
+    $('btnSubmitMine').disabled = lang !== 'en';
+  });
+  $('btnSubmitMine').addEventListener('click', async function () {
+    if (!myLastResult || myLastLang !== 'en') return;
+    var r = myLastResult, msg = $('submitMsg');
+    this.disabled = true; msg.textContent = '正在提交…'; msg.className = 'msg';
+    try {
+      await api('/api/submissions', { method: 'POST', body: { chapter: CHAPTER, nickname: $('myNickname').value.trim() || '匿名',
+        text_lang: 'en', word_count: r.units, connective_count: r.indirect, density: Math.round(r.indirectIndex * 100) / 100,
+        avg_sentence_length: Math.round(r.avgLen * 100) / 100 } });
+      msg.textContent = '提交成功，已同步到班级数据墙。'; msg.className = 'msg ok'; loadWall();
+    } catch (e) { msg.textContent = '提交失败：' + e.message; msg.className = 'msg err'; this.disabled = false; }
+  });
+  async function loadWall() {
+    try {
+      var data = await api('/api/submissions?chapter=' + CHAPTER);
+      $('wallSummary').innerHTML = '<p>全班已提交 <strong>' + data.count + '</strong> 条，平均形式标记密度 <strong>' + fmt(data.avgDensity) + '</strong>。</p>';
+      $('wallBody').innerHTML = data.items.length ? data.items.map(function (it) {
+        return '<tr><td>' + esc(it.nickname) + '</td><td>' + esc(it.text_lang) + '</td><td>' + it.word_count + '</td><td>' +
+          (it.avg_sentence_length === null || it.avg_sentence_length === undefined ? '—' : fmt(it.avg_sentence_length)) + '</td><td>' +
+          it.connective_count + '</td><td><strong>' + fmt(it.density) + '</strong></td><td>' +
+          esc(String(it.created_at || '').replace('T', ' ').slice(0, 16)) + '</td></tr>';
+      }).join('') : '<tr><td colspan="7">还没有提交，来做第一个。</td></tr>';
+    } catch (e) {
+      $('wallSummary').innerHTML = '<p class="msg err">数据墙加载失败：' + esc(e.message) + '（未部署后端时仅本地分析可用）</p>';
+      $('wallBody').innerHTML = '<tr><td colspan="7">暂无数据</td></tr>';
+    }
+  }
+  $('btnRefreshWall').addEventListener('click', loadWall);
+  $('btnClear').addEventListener('click', async function () {
+    var pin = $('clearPin').value.trim(), msg = $('clearMsg');
+    if (!pin) { msg.textContent = '请先输入教师 PIN。'; msg.className = 'msg err'; return; }
+    if (!window.confirm('确定清空绪论+第一、二章合并实验室的全部班级数据？不可恢复。')) return;
+    try {
+      await api('/api/clear', { method: 'POST', body: { pin: pin, chapter: CHAPTER } });
+      msg.textContent = '已清空。'; msg.className = 'msg ok'; $('clearPin').value = '';
+      loadWall(); loadVotes(); loadStats();
+    } catch (e) { msg.textContent = '清空失败：' + e.message; msg.className = 'msg err'; }
+  });
+
+  /* ================= 假设检验 ================= */
+  function buildHyps() {
+    var a9 = analyzeExamples(byChapter(9)), a10 = analyzeExamples(byChapter(10)), az = analyzeExamples(byChapter(11));
+    return [
+      { id: 'H1', title: 'H1 · 第一章英文形式标记更密（综合语形态与功能词更突出）',
+        dataSay: '实测：第一章 15 组英文形式标记密度 ' + fmt(a10.en.indirectIndex) + '（功能词 ' + a10.en.funcWords + ' 个、词尾变化代理 ' + a10.en.inflection + ' 处），绪论 ' + fmt(a9.en.indirectIndex) + '。含计量样本，方向供讨论，换成随机文本还成立吗？' },
+      { id: 'H2', title: 'H2 · 第二章英文更刚性（平均句长与代词密度更高）',
+        dataSay: '实测：第二章英文平均句长 ' + fmt(az.en.avgLen) + ' 词、代词密度 ' + fmt(az.en.substDensity) + ' 个/百词；绪论平均句长 ' + fmt(a9.en.avgLen) + ' 词。成分齐全是否必然句长更长？' },
+      { id: 'H3', title: 'H3 · 汉语柔性标注占多数（话题、省略、模糊）',
+        dataSay: '实测：第二章 15 组标注里英文刚性 ' + (az.clsEn.rigid || 0) + ' 组，中文柔性/话题/省略/模糊共 ' + ((az.clsZh.supple || 0) + (az.clsZh.topic || 0) + (az.clsZh.ellipsis || 0) + (az.clsZh.fuzzy || 0)) + ' 组。标注按教材框架做，这算验证还是循环论证？要用自带文本再测。' }
+    ];
+  }
+  var HYPS = buildHyps();
+  var CHOICE_LABEL = { confirm: '证实', refute: '证伪', unsure: '存疑' };
+  function renderHyps() {
+    $('hypotheses').innerHTML = HYPS.map(function (h) {
+      return '<h3>' + esc(h.title) + '</h3><p>' + esc(h.dataSay) + '</p>' +
+        '<div class="vote-btns">' + Object.keys(CHOICE_LABEL).map(function (c) {
+          return '<button class="btn small secondary" type="button" data-hyp="' + h.id + '" data-choice="' + c + '">' + CHOICE_LABEL[c] + '</button>';
+        }).join('') + '</div><p class="subtitle" id="vote-' + h.id + '">正在加载投票…</p>';
+    }).join('');
+    document.querySelectorAll('#hypotheses [data-hyp]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var h = btn.getAttribute('data-hyp'), choice = btn.getAttribute('data-choice');
+        try {
+          await api('/api/votes', { method: 'POST', body: { hypothesis: h, choice: choice, chapter: CHAPTER } });
+          loadVotes();
+        } catch (e) { $('vote-' + h).textContent = '投票失败：' + e.message; }
+      });
+    });
+  }
+  async function loadVotes() {
+    try {
+      var data = await api('/api/votes?chapter=' + CHAPTER);
+      var dist = {};
+      HYPS.forEach(function (h) { dist[h.id] = { confirm: 0, refute: 0, unsure: 0, total: 0 }; });
+      (data.items || []).forEach(function (r) {
+        if (dist[r.hypothesis] && CHOICE_LABEL[r.choice]) { dist[r.hypothesis][r.choice]++; dist[r.hypothesis].total++; }
+      });
+      HYPS.forEach(function (h) {
+        var d = dist[h.id], el = $('vote-' + h.id);
+        if (el) el.textContent = '全班投票（共 ' + d.total + ' 票）：证实 ' + d.confirm + ' · 证伪 ' + d.refute + ' · 存疑 ' + d.unsure;
+      });
+    } catch (e) {
+      HYPS.forEach(function (h) { var el = $('vote-' + h.id); if (el) el.textContent = '投票加载失败：' + e.message; });
+    }
+  }
+
+  /* ================= 小测 ================= */
+  var QUIZ = [
+    { q: 'Q1 · 绪论认为翻译技巧的基础是什么？', opts: ['A. 词典记忆','B. 不同语言和文化的对比分析','C. 机器速度','D. 语感'], answer: 1, explain: '答案是 B（书页3）。' },
+    { q: 'Q2 · 综合语的特征是？', opts: ['A. 用语序虚词','B. 用形态变化表达语法关系','C. 无语法','D. 靠声调'], answer: 1, explain: '答案是 B（书页25）。' },
+    { q: 'Q3 · 汉语作为分析语主要靠什么表达语法关系？', opts: ['A. 屈折形态','B. 语序及虚词','C. 词尾变化','D. 格变化'], answer: 1, explain: '答案是 B（书页25）。' },
+    { q: 'Q4 · 英语刚性主要表现为？', opts: ['A. 主谓协调、成分齐全','B. 话题突出','C. 大量省略','D. 词类活用'], answer: 0, explain: '答案是 A（第二章）。' },
+    { q: 'Q5 · 本实验室数据工程模式的顺序是？', opts: ['A. 计量→采集→标注','B. 采集→标注→计量→验证→反馈','C. 验证→采集','D. 只看结论'], answer: 1, explain: '答案是 B，框架先行、人的智力主宰工程化。' }
+  ];
+  var quizAnswers = QUIZ.map(function () { return null; }), quizSeen = QUIZ.map(function () { return false; }), quizSubmitted = false;
+  function renderQuiz() {
+    $('quizBox').innerHTML = QUIZ.map(function (q, qi) {
+      return '<h3>' + esc(q.q) + '</h3>' + q.opts.map(function (opt, oi) {
+        return '<button class="quiz-opt" type="button" data-q="' + qi + '" data-o="' + oi + '">' + esc(opt) + '</button>';
+      }).join('') + '<p class="explain" id="quizExplain' + qi + '">' + esc(q.explain) + '</p>';
+    }).join('');
+    document.querySelectorAll('#quizBox .quiz-opt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = Number(btn.getAttribute('data-q')), oi = Number(btn.getAttribute('data-o'));
+        if (quizAnswers[qi] !== null) return;
+        quizAnswers[qi] = oi;
+        document.querySelectorAll('#quizBox [data-q="' + qi + '"]').forEach(function (b) {
+          b.disabled = true;
+          if (Number(b.getAttribute('data-o')) === QUIZ[qi].answer) b.classList.add('correct');
+          else if (b === btn) b.classList.add('wrong');
+        });
+        $('quizExplain' + qi).classList.add('show');
+        if (quizAnswers.every(function (a) { return a !== null; })) showQuizResult();
+      });
+    });
+  }
+  $('btnToggleAllAnswers').addEventListener('click', function () {
+    QUIZ.forEach(function (q, qi) {
+      if (quizAnswers[qi] === null) quizSeen[qi] = true;
+      $('quizExplain' + qi).classList.add('show');
+      document.querySelectorAll('#quizBox [data-q="' + qi + '"]').forEach(function (b) {
+        if (Number(b.getAttribute('data-o')) === q.answer) b.classList.add('correct');
+      });
+    });
+  });
+  function showQuizResult() {
+    var score = 0;
+    quizAnswers.forEach(function (a, i) { if (a === QUIZ[i].answer && !quizSeen[i]) score++; });
+    var cheer = score >= 4 ? '很好，绪论、综合与分析、刚性与柔性都抓住了。' : (score >= 3 ? '不错，回看数据实验室把错题对应的例句再标一遍。' : '别灰心，先回看理论导读和数据实验室，下节课再测一次。');
+    $('quizResult').innerHTML = '<div class="note green"><strong>得分 ' + score + ' / 5</strong> —— ' + cheer + '</div>' +
+      '<label for="quizNickname">昵称 / 学号后两位（提交得分用）</label>' +
+      '<input type="text" id="quizNickname" maxlength="20" placeholder="例如：小林 / 07">' +
+      '<div><button class="btn" id="btnSubmitQuiz" type="button">提交得分</button></div><p class="msg" id="quizSubmitMsg"></p>';
+    $('btnRetakeQuiz').style.display = '';
+    $('btnSubmitQuiz').addEventListener('click', async function () {
+      if (quizSubmitted) return;
+      quizSubmitted = true;
+      try {
+        await api('/api/quiz', { method: 'POST', body: { chapter: CHAPTER, nickname: $('quizNickname').value.trim() || '匿名', score: score, answers: quizAnswers.slice() } });
+        $('quizSubmitMsg').textContent = '得分已提交到班级统计。'; $('quizSubmitMsg').className = 'msg ok';
+      } catch (e) { quizSubmitted = false; $('quizSubmitMsg').textContent = '提交失败：' + e.message; $('quizSubmitMsg').className = 'msg err'; }
+    });
+  }
+  $('btnRetakeQuiz').addEventListener('click', function () {
+    quizAnswers = QUIZ.map(function () { return null; }); quizSeen = QUIZ.map(function () { return false; }); quizSubmitted = false;
+    $('quizResult').innerHTML = ''; this.style.display = 'none'; renderQuiz();
+  });
+
+  /* ================= 教师统计 ================= */
+  function statCard(label, value) { return '<div class="metric"><div class="num">' + value + '</div><div class="lbl">' + label + '</div></div>'; }
+  async function loadStats() {
+    try {
+      var d = await api('/api/stats?chapter=' + CHAPTER);
+      var html = '<div class="stat-cards">' + statCard('提交条数', d.submissionCount) + statCard('平均形式标记密度', fmt(d.avgDensity)) +
+        statCard('小测人数', d.quizCount) + statCard('小测平均分', fmt(d.avgScore)) + '</div>';
+      html += '<h3>投票分布</h3>' + ['H1', 'H2', 'H3'].map(function (h) {
+        var v = d.voteDist[h] || { confirm: 0, refute: 0, unsure: 0, total: 0 };
+        return '<p>' + h + '（共 ' + v.total + ' 票）：证实 ' + v.confirm + ' · 证伪 ' + v.refute + ' · 存疑 ' + v.unsure + '</p>';
+      }).join('');
+      html += '<h3>小测得分分布</h3>' + bars([0, 1, 2, 3, 4, 5].map(function (s) {
+        return { label: s + ' 分', value: (d.scoreDist && d.scoreDist[s]) || 0, cls: s >= 4 ? 'green' : '' };
+      }));
+      $('statsBox').innerHTML = html;
+    } catch (e) { $('statsBox').innerHTML = '<p class="msg err">统计加载失败：' + esc(e.message) + '</p>'; }
+  }
+  $('btnRefreshStats').addEventListener('click', loadStats);
+
+  /* ================= 形式标记模型 ================= */
+  $('btnModelSingle').addEventListener('click', function () {
+    var text = $('modelText').value, lang = document.querySelector('input[name="modelLang"]:checked').value;
+    if (!text.trim()) { $('modelSingleResult').innerHTML = '<p class="msg err">请先粘贴一段文本。</p>'; return; }
+    var r = analyze(text, lang);
+    $('modelSingleResult').innerHTML = (lang === 'zh' ? zhCards(r) : enCards(r)) +
+      '<div class="note">' + (lang === 'zh'
+        ? '中文重叠 ' + r.reduplications + ' 处，重复率 ' + fmt(r.repeatRate) + '%。'
+        : '形式标记密度 <strong>' + fmt(r.indirectIndex) + '</strong>（' + indirectLevel(r.indirectIndex) + '），代词密度 ' + fmt(r.substDensity) + '，重复率 ' + fmt(r.repeatRate) + '%。') + '</div>';
+  });
+  $('btnModelPair').addEventListener('click', function () {
+    var en = $('modelPairEn').value, zh = $('modelPairZh').value;
+    if (!en.trim() || !zh.trim()) { $('modelPairResult').innerHTML = '<p class="msg err">请把英文和中文都贴上。</p>'; return; }
+    var re = analyzeEn(en), rz = analyzeZh(zh);
+    var dir = document.querySelector('input[name="modelDir"]:checked').value;
+    var verdict = '英文形式标记密度 ' + fmt(re.indirectIndex) + '（' + indirectLevel(re.indirectIndex) + '）、代词密度 ' + fmt(re.substDensity) +
+      '；中文重叠 ' + rz.reduplications + ' 处、重复率 ' + fmt(rz.repeatRate) + '%、等长分句对 ' + rz.parallelPairs + ' 对。' +
+      (dir === 'en2zh' ? '英译汉时看：形态与功能词的信息有没有转成语序与虚词，主谓骨架有没有转成话题结构。'
+                       : '汉译英时看：话题与省略有没有补成主谓齐全的刚性句，歧义有没有靠形式定式。');
+    $('modelPairResult').innerHTML = '<h3>英文</h3>' + enCards(re) + '<h3>中文</h3>' + zhCards(rz) +
+      '<div class="note green"><strong>对照结论：</strong>' + esc(verdict) + '</div>';
+  });
+  function renderModelRef() {
+    var rows = [
+      { label: '绪论 15 组', a: analyzeExamples(byChapter(9)) },
+      { label: '第一章 15 组', a: analyzeExamples(byChapter(10)) },
+      { label: '第二章 15 组', a: analyzeExamples(byChapter(11)) },
+      { label: '45 组全部', a: analyzeExamples(EXAMPLES) }
+    ].map(function (g) {
+      return '<tr><td>' + g.label + '</td><td>' + g.a.en.units + '</td><td><strong>' + fmt(g.a.en.indirectIndex) + '</strong>（' + indirectLevel(g.a.en.indirectIndex) + '）</td><td>' +
+        fmt(g.a.en.substDensity) + '</td><td>' + fmt(g.a.en.repeatRate) + '%</td><td>—</td><td>' + g.a.zh.reduplications +
+        '</td><td>' + fmt(g.a.zh.repeatRate) + '%</td><td>' + g.a.zh.parallelPairs + '</td></tr>';
+    }).join('');
+    $('modelRefTable').innerHTML = '<div style="overflow-x:auto;"><table class="wall"><thead><tr><th>组别</th><th>英文词数</th><th>形式标记密度</th><th>代词密度</th><th>英文重复率</th><th>中文—</th><th>中文重叠</th><th>中文重复率</th><th>等长分句对</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  $('btnModelRef').addEventListener('click', renderModelRef);
+
+  /* ================= 启动 ================= */
+  renderTheoryMetrics();
+  renderClsGroups();
+  renderConv();
+  renderHyps();
+  renderQuiz();
+  renderModelRef();
+  initGate();
+})();
+
+</script>
+</body>
+</html>
