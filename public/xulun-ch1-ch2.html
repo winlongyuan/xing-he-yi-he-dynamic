@@ -947,9 +947,7 @@ var EXAMPLES = [{"id": "9-1", "chapter": 9, "section": "一、对比的意义", 
       var data = await api('/api/votes?chapter=' + CHAPTER);
       var dist = {};
       HYPS.forEach(function (h) { dist[h.id] = { confirm: 0, refute: 0, unsure: 0, total: 0 }; });
-      (data.items || []).forEach(function (r) {
-        if (dist[r.hypothesis] && CHOICE_LABEL[r.choice]) { dist[r.hypothesis][r.choice]++; dist[r.hypothesis].total++; }
-      });
+      Object.keys(data.tally||{}).forEach(function(k){ if(dist[k]) dist[k]=data.tally[k]; });
       HYPS.forEach(function (h) {
         var d = dist[h.id], el = $('vote-' + h.id);
         if (el) el.textContent = '全班投票（共 ' + d.total + ' 票）：证实 ' + d.confirm + ' · 证伪 ' + d.refute + ' · 存疑 ' + d.unsure;
