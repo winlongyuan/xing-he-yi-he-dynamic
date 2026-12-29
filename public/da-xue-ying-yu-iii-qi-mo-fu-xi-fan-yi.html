@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>大学英语III期末复习课件 · 翻译专题</title>
+<style>
+:root{
+  --bg:#eef2f5; --card:#ffffff; --ink:#16232f; --muted:#5b6b7a;
+  --teal:#0d6e63; --teal-soft:#e2f1ee; --amber:#b45309; --amber-soft:#fdf0e0;
+  --blue:#1d4e89; --blue-soft:#e6eef8; --line:#d7e0e8; --red:#b3261e; --red-soft:#fbeae9;
+  --shadow:0 2px 14px rgba(22,35,47,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10161d;--card:#1a232f;--ink:#e8eef4;--muted:#9db0c1;--teal:#4cc2b2;--teal-soft:#14302c;
+  --amber:#f0b26b;--amber-soft:#38270f;--blue:#8db8e8;--blue-soft:#16283f;--line:#2c3a48;--red:#f19a94;--red-soft:#3a1a18;
+  --shadow:0 2px 14px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  font-size:1.06rem;line-height:1.75;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.en{font-family:Georgia,"Times New Roman",serif}
+header.hero{background:linear-gradient(135deg,#0b3b4f,#0d6e63);color:#fff;padding:2.2rem 1.2rem 1.8rem}
+.hero .wrap{max-width:1060px;margin:0 auto}
+.hero h1{margin:0 0 .4rem;font-size:2rem;line-height:1.3}
+.hero p{margin:.2rem 0;opacity:.92}
+.hero .route{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.hero .route span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  padding:.25rem .8rem;border-radius:999px;font-size:.95rem}
+nav.bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+  box-shadow:var(--shadow)}
+nav.bar .wrap{max-width:1060px;margin:0 auto;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.5rem 1rem}
+nav.bar a{color:var(--ink);text-decoration:none;padding:.45rem .8rem;border-radius:.55rem;font-weight:600;min-height:2.4rem;display:inline-flex;align-items:center}
+nav.bar a:hover{background:var(--teal-soft)}
+nav.bar .spacer{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:.55rem;padding:.45rem .9rem;min-height:2.4rem;font-weight:600}
+button:hover{border-color:var(--teal);color:var(--teal)}
+main{max-width:1060px;margin:0 auto;padding:1.2rem 1rem 3rem}
+section.unit{margin-top:2.2rem;scroll-margin-top:4.5rem}
+.unit-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem 1rem;margin-bottom:.4rem}
+.unit-head .no{background:var(--teal);color:#fff;font-weight:700;border-radius:.5rem;padding:.15rem .7rem}
+.unit-head h2{margin:0;font-size:1.55rem}
+.unit-head .theme{color:var(--muted)}
+article.block{background:var(--card);border:1px solid var(--line);border-radius:1rem;
+  box-shadow:var(--shadow);padding:1.3rem 1.4rem;margin:1rem 0}
+.block h3{margin:.1rem 0 .6rem;font-size:1.2rem}
+.tag{display:inline-block;font-size:.85rem;font-weight:700;border-radius:999px;padding:.1rem .7rem;vertical-align:middle;margin-right:.5rem}
+.tag.ec{background:var(--blue-soft);color:var(--blue)}
+.tag.ce{background:var(--amber-soft);color:var(--amber)}
+.why{background:var(--teal-soft);border-radius:.7rem;padding:.6rem 1rem;margin:.6rem 0 1rem}
+.why b{color:var(--teal)}
+.src{font-size:1.22rem;line-height:1.9;margin:.8rem 0}
+.src sup{color:var(--teal);font-weight:700;font-size:.72em;margin-right:.15em}
+.src.zh{font-size:1.18rem}
+.reveal-btn{background:var(--teal);color:#fff;border-color:var(--teal);font-size:1.02rem;padding:.55rem 1.3rem}
+.reveal-btn:hover{color:#fff;opacity:.9}
+.answer{display:none;margin-top:1.1rem;border-top:2px dashed var(--line);padding-top:1rem}
+.answer.open{display:block}
+.answer h4{margin:1.1rem 0 .4rem;font-size:1.05rem;color:var(--teal)}
+.answer h4:first-child{margin-top:0}
+.ref{font-size:1.18rem;line-height:1.9;background:var(--blue-soft);border-radius:.7rem;padding:.9rem 1.1rem;margin:.4rem 0}
+.ref.zh{background:var(--amber-soft)}
+ul.tips{margin:.3rem 0;padding-left:1.3rem}
+ul.tips li{margin:.45rem 0}
+ul.tips .en, .ref .en{font-weight:600}
+code.k{background:var(--teal-soft);color:var(--teal);border-radius:.35rem;padding:.05rem .45rem;
+  font-family:Georgia,serif;font-weight:700;white-space:nowrap}
+.vocab{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0}
+.vocab span{border:1px solid var(--line);border-radius:.55rem;padding:.25rem .7rem;font-size:.98rem}
+.vocab b{font-family:Georgia,serif}
+.pitfall{background:var(--red-soft);border-radius:.7rem;padding:.6rem 1rem;margin-top:.8rem}
+.pitfall b{color:var(--red)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:1rem}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--teal-soft)}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:720px){
+  .summary-grid{grid-template-columns:1fr}
+  .hero h1{font-size:1.55rem}
+  .src{font-size:1.1rem}
+  article.block{padding:1rem}
+  table,thead,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tr{border:1px solid var(--line);border-radius:.6rem;margin-bottom:.6rem;padding:.3rem}
+  td{border:none;padding:.3rem .6rem}
+}
+footer{color:var(--muted);text-align:center;padding:1.5rem 1rem 2.5rem;font-size:.95rem}
+@media print{
+  nav.bar,.reveal-btn{display:none}
+  .answer{display:block!important}
+  body{background:#fff}
+  article.block{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>大学英语III 期末复习 · 翻译专题</h1>
+    <p>四个单元，每单元两题：一道课文段落英译汉，一道课后汉译英。先让学生自己译，再点开参考译文讲技巧。</p>
+    <div class="route">
+      <span>Unit 1 连接还是交谈</span><span>Unit 2 郑和</span>
+      <span>Unit 3 旅行的目的</span><span>Unit 4 工作者还是劳作者</span>
+    </div>
+  </div>
+</header>
+
+<nav class="bar" aria-label="单元导航">
+  <div class="wrap">
+    <a href="#u1">Unit 1</a><a href="#u2">Unit 2</a><a href="#u3">Unit 3</a><a href="#u4">Unit 4</a>
+    <a href="#summary">考前小结</a>
+    <span class="spacer"></span>
+    <button type="button" id="fontDown" aria-label="减小字号">A−</button>
+    <button type="button" id="fontUp" aria-label="增大字号">A＋</button>
+    <button type="button" id="toggleAll">全部展开译文</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================= Unit 1 ================= -->
+<section class="unit" id="u1">
+  <div class="unit-head"><span class="no">Unit 1</span>
+    <h2 class="en">Connection or conversation?</h2><span class="theme">主题：数字时代，人与人是“连接”还是“交谈”</span></div>
+
+  <article class="block">
+    <h3><span class="tag ec">英译汉 · 课文段落</span>“浅尝”与“畅饮”一段</h3>
+    <div class="why"><b>选段理由：</b>这是全篇的论点核心段，<span class="en">sips / swallow</span> 的比喻是作者的标志性说法；让步状语、形式主语、定语从句都集中在这一段，最像期末翻译题的选段。</div>
+    <p class="src en"><sup>1</sup>We are tempted to think that our little “sips” of online connection add up to a big swallow of real conversation. <sup>2</sup>No, they don’t. <sup>3</sup>Even though all of these sips have their places – in politics, commerce, romance, and friendship, I would claim, no matter how valuable they are, it’s impossible for them to substitute for real conversation, where people exchange ideas and share viewpoints dynamically.</p>
+    <button type="button" class="reveal-btn">显示参考译文与讲解</button>
+    <div class="answer">
+      <h4>参考译文</h4>
+      <p class="ref zh">我们很容易以为，网上联系时那些小小的“浅尝”，累积起来就能成为一次真正的交谈的“畅饮”。其实不然。尽管这些“浅尝”在政治、商业、恋爱和友谊中都有其一席之地，但我认为，无论它们多么有价值，都不可能替代真正的交谈——在真正的交谈中，人们动态地交换思想、分享观点。</p>
+      <h4>逐句技巧</h4>
+      <ul class="tips">
+        <li><b>第1句 · 比喻保留 + 引号：</b><code class="k">sip</code> 本义“小口喝”，<code class="k">swallow</code> “一大口咽下”。译文保留喝的意象，用“浅尝／畅饮”对应，并加引号提示是比喻，不要译成“小连接／大连接”。</li>
+        <li><b><code class="k">be tempted to think</code></b> 不是“被诱惑去想”，而是“很容易以为、忍不住觉得”。</li>
+        <li><b><code class="k">add up to</code></b> “累积起来等于”，译“累积起来就能成为”。</li>
+        <li><b>第2句 · 短句单独成句：</b><span class="en">No, they don’t.</span> 译“其实不然”，保留作者的断然语气，不要并入下一句。</li>
+        <li><b>第3句 · 长句拆解：</b>先找主干 <span class="en">it’s impossible for them to substitute for real conversation</span>（形式主语 <span class="en">it</span> + <span class="en">for sb to do</span>）；前面 <span class="en">Even though…</span> 与 <span class="en">no matter how valuable they are</span> 是两层让步，译文用“尽管……但……无论……”理顺。</li>
+        <li><b><code class="k">have their places</code></b> “有其一席之地”，不要直译“有它们的地方”。</li>
+        <li><b><code class="k">where</code> 定语从句</b>修饰 <span class="en">real conversation</span>，译文用破折号引出“在真正的交谈中……”，比“在那里”自然。</li>
+      </ul>
+      <h4>重点词组</h4>
+      <div class="vocab">
+        <span><b>be tempted to do</b> 很容易做…</span><span><b>add up to</b> 累积成</span>
+        <span><b>have one’s place</b> 有一席之地</span><span><b>substitute for</b> 替代</span>
+        <span><b>no matter how</b> 无论多么</span><span><b>dynamically</b> 动态地、生动地</span>
+      </div>
+      <div class="pitfall"><b>易错点：</b><span class="en">connection</span> 在本课与 <span class="en">conversation</span> 对举，译“连接／联系”；<span class="en">conversation</span> 译“交谈、对话”，不要把两者都译成“交流”，否则全文的对立就消失了。</div>
+    </div>
+  </article>
+
+  <article class="block">
+    <h3><span class="tag ce">汉译英 · 课后练习</span>互联网经济</h3>
+    <p class="src zh">近年来，随着互联网技术的迅猛发展，互联网经济已成为一个热门话题。以电子商务为代表的互联网经济已成为中国经济发展的重要引擎（driving force）。我国政府提出了“互联网＋”的概念，以推动互联网与医疗、交通、教育、金融、公共服务等领域的结合。这将为互联网经济的发展提供更多发展机遇和更广阔的发展空间。</p>
+    <button type="button" class="reveal-btn">显示参考译文与讲解</button>
+    <div class="answer">
+      <h4>参考译文</h4>
+      <p class="ref en">In recent years, with the rapid development of Internet technology, the Internet economy has become a hot topic. Represented by e-commerce, the Internet economy has become an important driving force for China’s economic development. The Chinese government has put forward the concept of “Internet Plus” to promote the integration of the Internet with such fields as medical care, transportation, education, finance and public services. This will provide more opportunities and broader space for the development of the Internet economy.</p>
+      <h4>逐句技巧</h4>
+      <ul class="tips">
+        <li><b>“近年来”</b>句首状语 <code class="k">In recent years</code>，谓语用现在完成时 <span class="en">has become</span>，与“已成为”呼应。</li>
+        <li><b>“随着……”</b>用 <code class="k">with + 名词短语</code>：<span class="en">with the rapid development of…</span>，不要逐字译成 <span class="en">following</span> 开头的流水句。</li>
+        <li><b>“以电子商务为代表的”</b>是定语，用过去分词短语前置：<code class="k">Represented by e-commerce</code>，比 <span class="en">which is represented by</span> 更简洁。</li>
+        <li><b>“引擎”</b>题目已给 <code class="k">driving force</code>，照用；“……发展的引擎”译 <span class="en">a driving force for…</span>。</li>
+        <li><b>“提出了……概念，以推动……”</b>：<code class="k">put forward the concept of…</code> + 不定式表目的 <code class="k">to promote…</code>。</li>
+        <li><b>“与……等领域的结合”</b>名词化：<span class="en">the integration of the Internet with such fields as…</span>；列举最后一项前用 <span class="en">and</span>，不再加 <span class="en">etc.</span>。</li>
+        <li><b>“这将为……提供”</b>：<span class="en">This will provide… for…</span>，<span class="en">This</span> 指代上一句的举措。</li>
+      </ul>
+      <h4>重点词组</h4>
+      <div class="vocab">
+        <span><b>e-commerce</b> 电子商务</span><span><b>driving force</b> 引擎、推动力</span>
+        <span><b>put forward</b> 提出</span><span><b>Internet Plus</b> 互联网＋</span>
+        <span><b>integration</b> 结合、融合</span><span><b>public services</b> 公共服务</span>
+      </div>
+      <div class="pitfall"><b>易错点：</b>“我国政府”译 <span class="en">the Chinese government</span>，不要译 <span class="en">our country’s government</span>；“发展空间”译 <span class="en">space for development</span>，不要译 <span class="en">development space</span> 硬拼。</div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Unit 2 ================= -->
+<section class="unit" id="u2">
+  <div class="unit-head"><span class="no">Unit 2</span>
+    <h2 class="en">Zheng He, the great ancient Chinese explorer</h2><span class="theme">主题：中国古代航海家郑和的七次远航</span></div>
+
+  <article class="block">
+    <h3><span class="tag ec">英译汉 · 课文段落</span>结尾评价段</h3>
+    <div class="why"><b>选段理由：</b>全文的收束与评价，<span class="en">whether…or…</span> 让步结构、省略关系词的定语从句、现在分词作结果状语全在一句里，是考查长句拆解的典型段落。</div>
+    <p class="src en"><sup>1</sup>Today, whether people view Zheng He as an emblem of Chinese diplomacy or as a symbol of the country’s spirit of adventure and bravery, one thing is for certain: Zheng He remains one of the greatest explorers in world history, and the voyages he led stand among the great wonders in the history of ocean navigation, contributing significantly to the progress of human civilization.</p>
+    <button type="button" class="reveal-btn">显示参考译文与讲解</button>
+    <div class="answer">
+      <h4>参考译文</h4>
+      <p class="ref zh">今天，无论人们把郑和视为中国外交的象征，还是视为这个国家冒险与勇敢精神的标志，有一点是确定无疑的：郑和依然是世界历史上最伟大的探险家之一，他所率领的远航是海洋航行史上的一大奇迹，为人类文明的进步作出了重大贡献。</p>
+      <h4>逐句技巧</h4>
+      <ul class="tips">
+        <li><b>先找主干：</b>整段只有一句。主干是 <span class="en">one thing is for certain</span>，冒号后是它所指的内容；前面 <span class="en">whether…or…</span> 是让步状语从句。</li>
+        <li><b><code class="k">whether…or…</code></b> 译“无论……还是……”，两个 <code class="k">as</code> 结构平行：<span class="en">view Zheng He as… or as…</span>，译文保留平行。</li>
+        <li><b><code class="k">emblem / symbol</code></b> 同义避重复，译文用“象征／标志”错开。</li>
+        <li><b><code class="k">one thing is for certain</code></b> 固定说法“有一点是确定无疑的”，不要译“一个东西是确定的”。</li>
+        <li><b><code class="k">the voyages he led</code></b> 省略了关系代词 <span class="en">that/which</span> 的定语从句，译“他所率领的远航”。</li>
+        <li><b><code class="k">stand among the great wonders</code></b> 意译“是……的一大奇迹／位列……奇迹之列”，不要直译“站在奇迹中间”。</li>
+        <li><b><code class="k">contributing significantly to…</code></b> 现在分词短语作结果状语，译文独立成小句“为……作出了重大贡献”。</li>
+      </ul>
+      <h4>重点词组</h4>
+      <div class="vocab">
+        <span><b>view…as…</b> 把…视为…</span><span><b>emblem / symbol</b> 象征</span>
+        <span><b>diplomacy</b> 外交</span><span><b>for certain</b> 确定无疑</span>
+        <span><b>voyage</b> 远航</span><span><b>contribute to</b> 为…作贡献</span>
+      </div>
+      <div class="pitfall"><b>易错点：</b><span class="en">remains one of the greatest explorers</span> 中 <span class="en">one of + 最高级 + 复数名词</span>，译“最伟大的探险家之一”，不要漏“之一”。</div>
+    </div>
+  </article>
+
+  <article class="block">
+    <h3><span class="tag ce">汉译英 · 课后练习</span>中央电视台春节联欢晚会</h3>
+    <p class="src zh">中央电视台春节联欢晚会（Spring Festival Gala）自1983年举办以来，已成为中国人生活中不可缺少的文化消费品和一个重要的文化符号。虽然众口难调，但必须承认的是，“春晚”已成为一项“新民俗”。它不仅是一台晚会，更是一种仪式与象征，一种文化与标签，一种情感与寄托。随着新媒体的出现，“春晚”也在与时俱进，以满足大众日渐多样化的需求。</p>
+    <button type="button" class="reveal-btn">显示参考译文与讲解</button>
+    <div class="answer">
+      <h4>参考译文</h4>
+      <p class="ref en">Since it was first held in 1983, the Spring Festival Gala of China Central Television (CCTV) has become an indispensable cultural product and an important cultural symbol in the lives of the Chinese people. Although it is hard to please everyone, it must be admitted that the Gala has become a “new folk custom.” It is not merely a gala show, but also a ritual and a symbol, a culture and a label, and a carrier of people’s emotions and hopes. With the emergence of new media, the Gala is also keeping pace with the times to meet the public’s increasingly diverse needs.</p>
+      <h4>逐句技巧</h4>
+      <ul class="tips">
+        <li><b>“自1983年举办以来”</b>：<code class="k">Since it was first held in 1983</code>，主句用现在完成时 <span class="en">has become</span>——<span class="en">since</span> 从句与完成时是固定搭配，必考。</li>
+        <li><b>“不可缺少的”</b>一个词 <code class="k">indispensable</code>，比 <span class="en">cannot be lacked</span> 地道。</li>
+        <li><b>“众口难调”</b>成语意译：<code class="k">it is hard to please everyone</code>，不要逐字译“很多嘴很难调”。</li>
+        <li><b>“必须承认的是”</b>：<code class="k">it must be admitted that…</code>，形式主语结构。</li>
+        <li><b>“不仅是……更……”</b>：<code class="k">not merely… but also…</code>；后面三个“一种……”排比，译文保留名词排比 <span class="en">a ritual and a symbol, a culture and a label…</span>。</li>
+        <li><b>“情感与寄托”</b>抽象名词处理：<span class="en">a carrier of people’s emotions and hopes</span>（情感与希望的载体）。</li>
+        <li><b>“与时俱进”</b>固定译法 <code class="k">keep pace with the times</code>；“日渐多样化” <code class="k">increasingly diverse</code>。</li>
+      </ul>
+      <h4>重点词组</h4>
+      <div class="vocab">
+        <span><b>Spring Festival Gala</b> 春晚</span><span><b>indispensable</b> 不可缺少的</span>
+        <span><b>folk custom</b> 民俗</span><span><b>ritual</b> 仪式</span>
+        <span><b>new media</b> 新媒体</span><span><b>keep pace with the times</b> 与时俱进</span>
+      </div>
+      <div class="pitfall"><b>易错点：</b>“中央电视台”译 <span class="en">China Central Television (CCTV)</span>；后文“春晚”可简称为 <span class="en">the Gala</span>，避免每句重复全称。</div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Unit 3 ================= -->
+<section class="unit" id="u3">
+  <div class="unit-head"><span class="no">Unit 3</span>
+    <h2 class="en">The surprising purpose of travel</h2><span class="theme">主题：旅行的真正目的——距离与差异激发创造力</span></div>
+
+  <article class="block">
+    <h3><span class="tag ec">英译汉 · 课文段落</span>结尾段：距离与差异</h3>
+    <div class="why"><b>选段理由：</b>全文结论段，点题句 <span class="en">distance and difference are the secret cornerstones of creativity</span> 是最可能被抽考的句子；双重否定、习语、省略也都集中于此。</div>
+    <p class="src en"><sup>1</sup>So, let’s not pretend that travel doesn’t have its drawbacks, or that we endure jet lag for pleasure. <sup>2</sup>We don’t spend 10 hours lost in the Louvre because we like it, and the view from the top of Machu Picchu probably doesn’t make up for the trouble of lost luggage. <sup>3</sup>(More often than not, I need a vacation after my vacation.) <sup>4</sup>We travel because we need to, because distance and difference are the secret cornerstones of creativity. <sup>5</sup>When we get home, home is still the same. <sup>6</sup>But something in our mind has been changed, and that changes everything.</p>
+    <button type="button" class="reveal-btn">显示参考译文与讲解</button>
+    <div class="answer">
+      <h4>参考译文</h4>
+      <p class="ref zh">所以，我们不必假装旅行没有缺点，也不必假装我们忍受时差反应是为了享乐。我们在卢浮宫里迷路般地待上10个小时，并不是因为喜欢这样；马丘比丘山顶的景色，恐怕也弥补不了行李丢失带来的麻烦。（我常常在度假之后，还需要再休个假。）我们旅行，是因为我们需要旅行，因为距离与差异是创造力的秘密基石。当我们回到家时，家依然如故；但我们心中的某种东西已经改变，而这改变了一切。</p>
+      <h4>逐句技巧</h4>
+      <ul class="tips">
+        <li><b>第1句 · 双重否定：</b><span class="en">let’s not pretend that travel doesn’t have…</span> 字面“不要假装旅行没有缺点”，译文顺成“不必假装旅行没有缺点”，保留 <span class="en">or that…</span> 的平行结构。</li>
+        <li><b><code class="k">drawback</code></b> “缺点、弊端”；<code class="k">jet lag</code> “时差反应”；<code class="k">endure</code> “忍受”。</li>
+        <li><b>第2句 · <code class="k">lost in the Louvre</code></b> 是过去分词作伴随状语，“迷路般地待在卢浮宫里”；<code class="k">make up for</code> “弥补”。</li>
+        <li><b>第3句 · 习语：</b><code class="k">more often than not</code> = <span class="en">usually</span>“常常、往往”，不要按字面译“比不……更经常”。</li>
+        <li><b>第4句 · 省略：</b><span class="en">because we need to</span> 省略了 <span class="en">travel</span>，译文补出“因为我们需要旅行”；<code class="k">cornerstone</code> 本义“基石”，比喻保留。</li>
+        <li><b>第5–6句 · 对照收束：</b><span class="en">home is still the same / something… has been changed</span>，译文用“依然如故／已经改变”对照，末句短句独立，保留力度。</li>
+      </ul>
+      <h4>重点词组</h4>
+      <div class="vocab">
+        <span><b>pretend</b> 假装</span><span><b>drawback</b> 缺点</span>
+        <span><b>jet lag</b> 时差反应</span><span><b>make up for</b> 弥补</span>
+        <span><b>more often than not</b> 常常</span><span><b>cornerstone</b> 基石</span>
+      </div>
+      <div class="pitfall"><b>易错点：</b>专名 <span class="en">the Louvre</span> 卢浮宫、<span class="en">Machu Picchu</span> 马丘比丘，用通行译名；<span class="en">probably</span> 译“恐怕”，语气不要丢。</div>
+    </div>
+  </article>
+
+  <article class="block">
+    <h3><span class="tag ce">汉译英 · 课后练习</span>丽江古城</h3>
+    <p class="src zh">丽江古城坐落在玉龙雪山（Yulong Snow Mountain）脚下，是一座风景秀丽的历史文化名城，也是我国保存完好的少数民族古城之一。随着丽江旅游业的发展，到丽江古城观光游览的中外游客日益增多。1997年12月，丽江古城申报世界文化遗产（World Cultural Heritage Site）获得成功，成为中国第一批被列入世界文化遗产名录的历史文化名城。</p>
+    <button type="button" class="reveal-btn">显示参考译文与讲解</button>
+    <div class="answer">
+      <h4>参考译文</h4>
+      <p class="ref en">Located at the foot of Yulong Snow Mountain, the Old Town of Lijiang is a picturesque historic and cultural city and one of the best-preserved ancient towns of ethnic minorities in China. With the development of tourism in Lijiang, an increasing number of Chinese and foreign tourists come to visit the old town. In December 1997, Lijiang’s application for World Cultural Heritage status was approved, and the old town became one of the first historic and cultural cities in China to be inscribed on the World Cultural Heritage List.</p>
+      <h4>逐句技巧</h4>
+      <ul class="tips">
+        <li><b>“坐落在……脚下”</b>：过去分词短语作状语 <code class="k">Located at the foot of…</code>，主句再说“是一座……名城”，避免一句里两个谓语打架。</li>
+        <li><b>“风景秀丽”</b>一个词 <code class="k">picturesque</code>；“历史文化名城” <span class="en">a historic and cultural city</span>。</li>
+        <li><b>“……之一”</b>：<code class="k">one of the + 最高级 + 复数名词</code>——<span class="en">one of the best-preserved ancient towns</span>；“保存完好” <code class="k">well-preserved / best-preserved</code>。</li>
+        <li><b>“中外游客日益增多”</b>：主语换成游客数量 <span class="en">an increasing number of Chinese and foreign tourists</span>，“日益”用 <span class="en">increasing</span> 形容词化。</li>
+        <li><b>“申报……获得成功”</b>：名词化 + 被动 <span class="en">application… was approved</span>，比 <span class="en">applied successfully</span> 更正式。</li>
+        <li><b>“被列入……名录”</b>：被动语态 <code class="k">be inscribed on the… List</code>，这是世界遗产的固定说法；“第一批”译 <span class="en">one of the first… to be inscribed</span>。</li>
+      </ul>
+      <h4>重点词组</h4>
+      <div class="vocab">
+        <span><b>be located at the foot of</b> 坐落在…脚下</span><span><b>picturesque</b> 风景秀丽的</span>
+        <span><b>ethnic minorities</b> 少数民族</span><span><b>well-preserved</b> 保存完好的</span>
+        <span><b>tourism</b> 旅游业</span><span><b>be inscribed on the list</b> 被列入名录</span>
+      </div>
+      <div class="pitfall"><b>易错点：</b>“丽江古城”官方译名 <span class="en">the Old Town of Lijiang</span>；时间“1997年12月”译 <span class="en">In December 1997</span>，月份在前、年份在后。</div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Unit 4 ================= -->
+<section class="unit" id="u4">
+  <div class="unit-head"><span class="no">Unit 4</span>
+    <h2 class="en">Will you be a worker or a laborer?</h2><span class="theme">主题：“工作者”与“劳作者”的区别——兴趣是否与职业一致</span></div>
+
+  <article class="block">
+    <h3><span class="tag ec">英译汉 · 课文段落</span>定义段：劳作、游戏与工作</h3>
+    <div class="why"><b>选段理由：</b>全篇的核心定义段，<span class="en">labor / play / work</span> 三分在此确立；倒装、主语从句、<span class="en">not…but…</span>、<span class="en">while</span> 对比一应俱全，园丁与市长的例子也最容易被抽考。</div>
+    <p class="src en"><sup>1</sup>Between labor and play stands work. <sup>2</sup>People are labeled as workers if their personal interests coincide with the jobs society pays them to do; what is necessary labor from the point of view of society is voluntary play from the individual’s personal point of view. <sup>3</sup>Whether a job is to be designated as labor or work depends, not on the job itself, but on the tastes of the individual who undertakes it. <sup>4</sup>The difference does not, for example, correlate with the difference between a manual and mental job or between jobs with low or high income; a gardener covered in dirt in a greenhouse may be a worker while a well-dressed city mayor may prove to be an unhappy laborer!</p>
+    <button type="button" class="reveal-btn">显示参考译文与讲解</button>
+    <div class="answer">
+      <h4>参考译文</h4>
+      <p class="ref zh">在“劳作”（labor）与“游戏”（play）之间，是“工作”（work）。如果一个人的个人兴趣与社会付钱请他做的工作相一致，他就被称为“工作者”（worker）；从社会角度看是必要的劳作，从个人角度看则是自愿的游戏。一份职业究竟应归为劳作还是工作，不取决于职业本身，而取决于从事它的人的喜好。例如，这种区别与体力劳动和脑力劳动的区别无关，也与收入高低无关；温室里满身泥土的园丁可能是工作者，而衣着光鲜的市长却可能是一个不快乐的劳作者！</p>
+      <h4>先讲清三个词（本课的钥匙）</h4>
+      <ul class="tips">
+        <li><code class="k">labor</code> 被迫的<strong>劳作</strong>——为生计不得不做；<code class="k">play</code> <strong>游戏</strong>——纯属个人乐趣；<code class="k">work</code> <strong>工作</strong>——兴趣与职业一致。译文必须把三者分开，不能都译“工作”。</li>
+      </ul>
+      <h4>逐句技巧</h4>
+      <ul class="tips">
+        <li><b>第1句 · 倒装：</b><span class="en">Between labor and play stands work.</span> 介词短语前置引起主谓倒装，译文顺成“在……之间，是……”。</li>
+        <li><b>第2句 · 条件 + 主语从句：</b><code class="k">be labeled as</code> “被称为”；<code class="k">coincide with</code> “与……一致”；分号后 <span class="en">what is necessary labor…</span> 是 <span class="en">what</span> 引导的主语从句，译“从社会角度看是必要的劳作，从个人角度看则是……”。</li>
+        <li><b>第3句 · <code class="k">whether</code> 主语从句：</b><span class="en">Whether a job is to be designated as…</span> 作主语，谓语 <span class="en">depends on</span>；<code class="k">not…but…</code> 译“不取决于……而取决于……”。</li>
+        <li><b>第4句 · <code class="k">correlate with</code></b> “与……相关”，否定式译“与……无关”；<code class="k">manual / mental</code> “体力的／脑力的”。</li>
+        <li><b><code class="k">covered in dirt</code></b> 过去分词作后置定语，译“满身泥土的”；<code class="k">while</code> 表对比“而”；<code class="k">prove to be</code> “结果是、原来是”。</li>
+      </ul>
+      <h4>重点词组</h4>
+      <div class="vocab">
+        <span><b>be labeled as</b> 被称为</span><span><b>coincide with</b> 与…一致</span>
+        <span><b>from the point of view of</b> 从…角度看</span><span><b>designate as</b> 把…归为</span>
+        <span><b>depend on</b> 取决于</span><span><b>correlate with</b> 与…相关</span>
+        <span><b>undertake</b> 从事、承担</span><span><b>prove to be</b> 结果是</span>
+      </div>
+      <div class="pitfall"><b>易错点：</b><span class="en">the tastes of the individual</span> 中 <span class="en">taste</span> 是“喜好、品味”，不是“味道”；<span class="en">greenhouse</span> “温室”，不要译“绿房子”。</div>
+    </div>
+  </article>
+
+  <article class="block">
+    <h3><span class="tag ce">汉译英 · 课后练习</span>大学生社会实践</h3>
+    <p class="src zh">近年来，社会的发展和就业形势的变化对大学生提出了更高的要求。越来越多的大学生不再局限于学习书本知识，而是利用业余时间积极投身于社会实践活动。通过社会实践活动，他们可以提高分析问题和解决问题的能力，更深入地了解社会，增强社会责任感。同时，参加社会实践活动还可以帮助他们认识到自身的不足，明确未来努力的方向。</p>
+    <button type="button" class="reveal-btn">显示参考译文与讲解</button>
+    <div class="answer">
+      <h4>参考译文</h4>
+      <p class="ref en">In recent years, social development and changes in the employment situation have placed higher demands on college students. More and more students are no longer confined to learning from textbooks; instead, they actively take part in social practice in their spare time. Through social practice, they can improve their ability to analyze and solve problems, gain a deeper understanding of society, and enhance their sense of social responsibility. At the same time, social practice can also help them recognize their own shortcomings and clarify the direction of their future efforts.</p>
+      <h4>逐句技巧</h4>
+      <ul class="tips">
+        <li><b>“对……提出了更高的要求”</b>：<code class="k">place higher demands on…</code>，主语是“发展和变化”两个名词，谓语用复数 <span class="en">have placed</span>。</li>
+        <li><b>“不再局限于”</b>：<code class="k">be no longer confined to + 动名词</code>；“而是”用 <code class="k">instead</code> 衔接后半句。</li>
+        <li><b>“投身于”</b>：<code class="k">take part in / engage in</code>；“业余时间” <span class="en">in their spare time</span>。</li>
+        <li><b>“通过……”</b>：<code class="k">Through social practice</code> 介词短语作状语，后面三个动词平行：<span class="en">improve…, gain…, and enhance…</span>。</li>
+        <li><b>“更深入地了解社会”</b>动词名词化：<span class="en">gain a deeper understanding of society</span>，比 <span class="en">know society more deeply</span> 更书面。</li>
+        <li><b>“认识到自身的不足”</b>：<span class="en">recognize their own shortcomings</span>；“明确……方向” <code class="k">clarify the direction of…</code>。</li>
+      </ul>
+      <h4>重点词组</h4>
+      <div class="vocab">
+        <span><b>employment situation</b> 就业形势</span><span><b>place demands on</b> 对…提出要求</span>
+        <span><b>be confined to</b> 局限于</span><span><b>social practice</b> 社会实践</span>
+        <span><b>sense of social responsibility</b> 社会责任感</span><span><b>shortcoming</b> 不足</span>
+      </div>
+      <div class="pitfall"><b>易错点：</b>“书本知识”译 <span class="en">learning from textbooks / book knowledge</span>；“能力”后接不定式 <span class="en">ability to analyze and solve problems</span>，两个动词共用一个 <span class="en">to</span>。</div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Summary ================= -->
+<section class="unit" id="summary">
+  <div class="unit-head"><span class="no">考前小结</span><h2>翻译题的通用打法</h2></div>
+  <div class="summary-grid">
+    <article class="block">
+      <h3><span class="tag ec">英译汉三步</span></h3>
+      <ul class="tips">
+        <li><b>先找主干：</b>长句先圈主谓宾，再处理从句与插入语（Unit 2、Unit 4 都是这样拆的）。</li>
+        <li><b>比喻保留意象：</b><span class="en">sips / swallow、cornerstone</span> 译“浅尝／畅饮、基石”，加引号即可。</li>
+        <li><b>习语整体译：</b><span class="en">more often than not、have one’s place、one thing is for certain</span> 不能逐词译。</li>
+        <li><b>短句不合并：</b><span class="en">No, they don’t.</span> 这类短句单独译，保留语气。</li>
+      </ul>
+    </article>
+    <article class="block">
+      <h3><span class="tag ce">汉译英三步</span></h3>
+      <ul class="tips">
+        <li><b>先定主语谓语：</b>汉语流水句先切成“谁做什么”，一句话一个主干。</li>
+        <li><b>“随着／通过”</b>用介词短语：<span class="en">with the development of… / through…</span>。</li>
+        <li><b>时态对信号词：</b>“近年来、已成为”→现在完成时；“自……以来”→<span class="en">since</span> + 完成时。</li>
+        <li><b>成语意译：</b>众口难调 <span class="en">hard to please everyone</span>；与时俱进 <span class="en">keep pace with the times</span>。</li>
+      </ul>
+    </article>
+  </div>
+  <article class="block">
+    <h3>八题高频表达速记</h3>
+    <table>
+      <thead><tr><th>表达</th><th>意思</th><th>出自</th></tr></thead>
+      <tbody>
+        <tr><td class="en">add up to / substitute for</td><td>累积成／替代</td><td>Unit 1 课文</td></tr>
+        <tr><td class="en">driving force / put forward</td><td>引擎、推动力／提出</td><td>Unit 1 汉译英</td></tr>
+        <tr><td class="en">whether…or… / contribute to</td><td>无论…还是…／为…作贡献</td><td>Unit 2 课文</td></tr>
+        <tr><td class="en">indispensable / keep pace with the times</td><td>不可缺少的／与时俱进</td><td>Unit 2 汉译英</td></tr>
+        <tr><td class="en">make up for / more often than not</td><td>弥补／常常</td><td>Unit 3 课文</td></tr>
+        <tr><td class="en">one of the best-preserved… / be inscribed on</td><td>保存最完好的…之一／被列入</td><td>Unit 3 汉译英</td></tr>
+        <tr><td class="en">coincide with / depend on</td><td>与…一致／取决于</td><td>Unit 4 课文</td></tr>
+        <tr><td class="en">place demands on / be confined to</td><td>对…提出要求／局限于</td><td>Unit 4 汉译英</td></tr>
+      </tbody>
+    </table>
+  </article>
+</section>
+
+</main>
+<footer>大学英语III期末复习课件 · 课文段落与汉译英练习均出自教材 Unit 1–4</footer>
+
+<script>
+(function(){
+  var answers = document.querySelectorAll('.answer');
+  document.querySelectorAll('.reveal-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var box = btn.nextElementSibling;
+      var open = box.classList.toggle('open');
+      btn.textContent = open ? '收起参考译文与讲解' : '显示参考译文与讲解';
+    });
+  });
+  var allBtn = document.getElementById('toggleAll');
+  var allOpen = false;
+  allBtn.addEventListener('click', function(){
+    allOpen = !allOpen;
+    answers.forEach(function(box){ box.classList.toggle('open', allOpen); });
+    document.querySelectorAll('.reveal-btn').forEach(function(btn){
+      btn.textContent = allOpen ? '收起参考译文与讲解' : '显示参考译文与讲解';
+    });
+    allBtn.textContent = allOpen ? '全部收起译文' : '全部展开译文';
+  });
+  var scale = 100;
+  function applyScale(){ document.documentElement.style.fontSize = scale + '%'; }
+  document.getElementById('fontUp').addEventListener('click', function(){
+    if (scale < 140) { scale += 10; applyScale(); }
+  });
+  document.getElementById('fontDown').addEventListener('click', function(){
+    if (scale > 80) { scale -= 10; applyScale(); }
+  });
+})();
+</script>
+</body>
+</html>
